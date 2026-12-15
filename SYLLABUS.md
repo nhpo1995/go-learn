@@ -44,13 +44,13 @@ Bài 1.1: môi trường, toolchain, native binary/runtime, chương trình đ�
 
 | Bài | Trang in (trang PDF) | Việc người học làm |
 | --- | --- | --- |
-| 1.1 | 1–4 (25–28) | Trả lời hai câu đang chờ rồi thực hành tạo module và chạy chương trình. Phần so sánh với Java và câu hỏi GC là phần tutor bổ sung. |
+| 1.1 | 1–4 (25–28) | Học cách build và chạy qua một ví dụ, sau đó tự tạo module và chạy chương trình. Phần so sánh với Java và câu hỏi GC là phần tutor bổ sung. |
 | 1.2 | 5–7 (29–31) | Dự đoán tác động của một thay đổi xuống dòng, thử format và build, rồi đọc chẩn đoán của vet trên ví dụ trong sách. Có thể dùng kết quả cho bài tập 3 cuối chương. |
 | 1.3 | 8–15 (32–39) | Chia thành hai phiên nếu cần. Thử Playground, đọc Makefile và thực hiện target clean trong thư mục bài tập. Giải thích phạm vi cam kết tương thích, sau đó đối chiếu ba bài tập trang 14–15 và ghi phần còn thiếu. |
 
 ### Tiêu chí hoàn thành bài 1.1
 
-- Giải thích bằng lời của mình cả hai câu hỏi về triển khai service và garbage collection trong mục “Điểm tiếp tục chính xác” của [hồ sơ tiến độ](LEARNING_PROGRESS.md).
+- Giải thích bằng lời của mình cách chạy file đã build và vai trò của runtime. Có thể thể hiện qua trao đổi khi thực hành.
 - Tự tạo module và chương trình đầu tiên, chạy bằng `go run .`, build bằng `go build .`, rồi chạy trực tiếp file vừa build. Đối chiếu đầu ra của hai lần chạy. Xem [bài thực hành](practice/hello/README.md).
 
 ### Bài dự đoán chuẩn bị cho chương 12

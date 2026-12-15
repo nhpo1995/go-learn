@@ -1,6 +1,6 @@
 # Bài 1.1 · Chạy chương trình Go đầu tiên
 
-Làm phần này trên máy tính sau khi tutor đã nhận xét hai câu trả lời đang chờ. Mở PowerShell trong thư mục `practice/hello/`.
+Làm phần này trên máy tính sau khi đã học cách build và chạy. Mở PowerShell trong thư mục `practice/hello/`.
 
 1. Chạy `go version` và ghi lại kết quả. Nếu PowerShell chưa nhận lệnh, kiểm tra cài đặt Go và biến `PATH`, rồi mở lại terminal.
 2. Khởi tạo module bằng `go mod init example.com/hello`. Nếu tiếp tục một lần làm dở và đã có `go.mod`, dùng lại module đó.

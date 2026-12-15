@@ -1,6 +1,6 @@
 # Hướng dẫn làm việc trong Go Systems & Tools Engineering
 
-Trước mỗi phiên, đọc [syllabus sách](SYLLABUS.md), [hướng dẫn tutor](TUTOR_INSTRUCTIONS.md) và [hồ sơ tiến độ](LEARNING_PROGRESS.md) ở gốc workspace. Tiếp tục từ câu hỏi và bài thực hành trong hồ sơ đó. Dùng roadmap ở đây để chọn mục tiêu ứng dụng.
+Trước mỗi phiên, đọc [syllabus sách](SYLLABUS.md), [hướng dẫn tutor](TUTOR_INSTRUCTIONS.md) và [hồ sơ tiến độ](LEARNING_PROGRESS.md) ở gốc workspace. Dạy từ điểm dừng theo hướng dẫn tutor. Khi người học báo chưa học, giải thích ý đầu tiên trước khi dùng câu hỏi đã lưu. Dùng roadmap ở đây để chọn mục tiêu ứng dụng.
 
 - Dùng tài liệu trong repo để theo dõi chương trình và tiến độ giữa các phiên.
 - Đặt syllabus, module, đề bài, lab, mốc dự án và tiêu chí đánh giá trong `phases/`.

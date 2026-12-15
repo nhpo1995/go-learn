@@ -29,7 +29,7 @@ Sau mỗi nhóm nội dung, chọn bài trong phần *Exercises* cuối chương
 
 ### Chương 1 · Môi trường và chương trình đầu tiên
 
-- Bài 1.1 dùng [tiêu chí về runtime và build](../../SYLLABUS.md#tiêu-chí-hoàn-thành-bài-11) và [bài thực hành hello](../../practice/hello/README.md). Mở [hồ sơ tiến độ](../../LEARNING_PROGRESS.md) để tiếp tục đúng câu hỏi đang chờ.
+- Bài 1.1 dùng [tiêu chí về runtime và build](../../SYLLABUS.md#tiêu-chí-hoàn-thành-bài-11) và [bài thực hành hello](../../practice/hello/README.md). Mở [hồ sơ tiến độ](../../LEARNING_PROGRESS.md) để xác định phần cần giảng tiếp.
 - Bài 1.2 dự kiến học fmt, vet và semicolon insertion. Bài 1.3 dự kiến học công cụ, compatibility và thực hành cuối chương. Các tuần ở bảng trên là nhịp tham khảo. Tutor chia bài theo phiên 15–25 phút và đối chiếu toàn bộ chương trước khi xác nhận hoàn thành.
 
 Mỗi module ghi câu hỏi trung tâm, kiến thức cần học, phần tài liệu cần đọc và tiêu chí đánh giá.
