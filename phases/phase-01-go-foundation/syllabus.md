@@ -12,6 +12,8 @@ Kiểu dữ liệu, slice, map, con trỏ, interface và xử lý lỗi.
 
 Phase 01 dùng [*Learning Go*, ấn bản 2](https://www.oreilly.com/library/view/learning-go-2nd/9781098139285/) của Jon Bodner (O’Reilly Media, 2024) làm nguồn chính cho lý thuyết và bài tập cuối chương. Số trang dưới đây là số in trong sách.
 
+Các nhóm tuần là lịch tham khảo của DevTree. Chọn từng hoạt động khi đã tới chương tương ứng trong PDF, kể cả khi các hoạt động trong cùng tuần nằm cách xa nhau trong sách.
+
 | Tuần | Mục tiêu | Phần cần đọc |
 | --- | --- | --- |
 | 1 | Tạo Go module, build và kiểm tra mã | Ch. 1, phần cài Go và chương trình đầu tiên (tr. 1–7). |
@@ -24,6 +26,11 @@ Phase 01 dùng [*Learning Go*, ấn bản 2](https://www.oreilly.com/library/vie
 Sau mỗi nhóm nội dung, chọn bài trong phần *Exercises* cuối chương tương ứng để luyện lại mục tiêu vừa học.
 
 ## Module
+
+### Chương 1 · Môi trường và chương trình đầu tiên
+
+- Bài 1.1 dùng [tiêu chí về runtime và build](../../SYLLABUS.md#tiêu-chí-hoàn-thành-bài-11) và [bài thực hành hello](../../practice/hello/README.md). Mở [hồ sơ tiến độ](../../LEARNING_PROGRESS.md) để tiếp tục đúng câu hỏi đang chờ.
+- Bài 1.2 dự kiến học fmt, vet và semicolon insertion. Bài 1.3 dự kiến học công cụ, compatibility và thực hành cuối chương. Các tuần ở bảng trên là nhịp tham khảo. Tutor chia bài theo phiên 15–25 phút và đối chiếu toàn bộ chương trước khi xác nhận hoàn thành.
 
 Mỗi module ghi câu hỏi trung tâm, kiến thức cần học, phần tài liệu cần đọc và tiêu chí đánh giá.
 
