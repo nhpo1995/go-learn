@@ -1,0 +1,244 @@
+[
+  {
+    "id": "k16-1",
+    "before": "release-0.2",
+    "title": "Type, Kind và Value",
+    "body": "reflect.Type giữ danh tính kiểu runtime. Kind phân nhóm thao tác như Int, Struct hoặc Pointer. reflect.Value chứa giá trị và thông tin có thể đọc, sửa. Hai defined type có thể cùng Kind mà Type khác.",
+    "edge": "Dùng TypeOf khi cần phân biệt chính xác ID và int. Dùng Kind để chọn cách truy cập an toàn. Gọi Int trên Kind string sẽ panic, nên kiểm tra trước.",
+    "flow": [
+      "ID(7)",
+      "Type main.ID",
+      "Kind int",
+      "đọc số"
+    ],
+    "expected": [
+      "main.ID int",
+      "int int"
+    ],
+    "question": "Cùng Kind có chắc cùng Type?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Kind chỉ là họ dữ liệu, không giữ tên định nghĩa riêng.",
+    "topics": [
+      "410 · Reflection Lets You Work with Types at Runtime",
+      "411 · Types, Kinds, and Values"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"reflect\"\n\nfunc main() {\n\ttype ID int\n\tv := reflect.ValueOf(ID(7))\n\tfmt.Println(v.Type(), v.Kind())\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"reflect\"\n\nfunc main() {\n\ttype ID int\n\tv := reflect.ValueOf(int(7))\n\tfmt.Println(v.Type(), v.Kind())\n}\n"
+    ],
+    "practice": "Đổi ID về int, in Type và Kind rồi so với defined type.",
+    "trace": "ValueOf giữ giá trị với kiểu động main.ID. Type phản ánh cả tên được định nghĩa, còn Kind gộp ID vào họ int để chọn cách đọc. Chuyển sang int làm Type đổi nhưng Kind giữ nguyên.",
+    "debug": "Nếu nhánh xử lý số bỏ sót ID, xem bạn đang so Type hay Kind. Nếu nghiệp vụ phải phân biệt ID và Amount, việc chỉ so Kind lại làm gộp sai hai kiểu.",
+    "caseText": "type Alias = int và type ID int khác nhau thế nào khi dùng reflect.TypeOf so với int?",
+    "feedback": "Alias có cùng Type với int. ID có Type riêng. Cả hai có Kind int nên đều có thể đọc bằng phương thức Int khi Value hợp lệ."
+  },
+  {
+    "id": "k16-2",
+    "before": "release-0.2",
+    "title": "Tạo giá trị, nil và CanSet",
+    "body": "reflect.New(t) tạo con trỏ đến giá trị mới của t. ValueOf(&x).Elem() đi tới ô x có thể sửa. ValueOf(x) chứa bản sao thường không set được. Kiểm tra CanSet trước Set.",
+    "edge": "ValueOf(nil) trả Value không hợp lệ, kiểm tra IsValid trước. IsNil chỉ hợp lệ cho chan, func, interface, map, pointer hoặc slice. Typed nil vẫn cho Value hợp lệ với Kind con trỏ.",
+    "flow": [
+      "&x",
+      "ValueOf",
+      "Elem",
+      "CanSet",
+      "cập nhật x"
+    ],
+    "expected": [
+      "1",
+      "7"
+    ],
+    "question": "Có nên gọi IsNil ngay trên mọi Value?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "IsNil sẽ panic với Value không hợp lệ hoặc kind không hỗ trợ nil.",
+    "topics": [
+      "415 · Make New Values",
+      "417 · Use Reflection to Check If an Interface’s Value Is nil"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"reflect\"\n\nfunc main() {\n\tx := 1\n\tv := reflect.ValueOf(x)\n\tif v.CanSet() {\n\t\tv.SetInt(7)\n\t}\n\tfmt.Println(x)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"reflect\"\n\nfunc main() {\n\tx := 1\n\tv := reflect.ValueOf(&x).Elem()\n\tif v.CanSet() {\n\t\tv.SetInt(7)\n\t}\n\tfmt.Println(x)\n}\n"
+    ],
+    "practice": "Lấy ô có thể sửa qua địa chỉ của x. Chỉ gọi SetInt khi CanSet.",
+    "trace": "ValueOf(x) nhận bản sao của số nên CanSet=false. Vì có kiểm tra, chương trình bỏ qua SetInt và x giữ 1. Đi qua &x rồi Elem mới lấy được ô gốc có thể sửa.",
+    "debug": "Nếu reflection panic, kiểm tra IsValid trước, sau đó Kind, IsNil khi hợp lệ và CanSet trước khi ghi. Field chưa export không trở nên ghi được chỉ vì struct gốc có địa chỉ.",
+    "caseText": "reflect.ValueOf((*int)(nil)) có hợp lệ không? Gọi Elem trên nó cho gì?",
+    "feedback": "Bản thân Value hợp lệ, Kind pointer và IsNil=true. Elem trên con trỏ nil trả Value không hợp lệ. Phải kiểm tra lại trước khi đọc số."
+  },
+  {
+    "id": "k16-3",
+    "before": "release-0.2",
+    "title": "Marshaler và struct tag",
+    "body": "Marshaler phản chiếu cần kiểm tra đầu vào là struct, duyệt trường bằng NumField, lấy metadata từ Type.Field và dữ liệu từ Value.Field. Tag.Lookup phân biệt tag vắng với tag có chuỗi rỗng.",
+    "edge": "Bỏ trường không export, kiểm tra Kind trước khi đọc và báo lỗi khi gặp kiểu chưa hỗ trợ. So output với encoding/json trên fixture. Tránh tự ghép JSON bằng nối chuỗi nếu chưa xử lý escape.",
+    "flow": [
+      "struct",
+      "metadata từng field",
+      "chọn tên tag",
+      "giá trị",
+      "encode"
+    ],
+    "expected": [
+      "\"name\" true",
+      "\"\" false"
+    ],
+    "question": "Chỉ dùng Tag.Get có phân biệt thiếu tag và tag rỗng?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Get có thể trả chuỗi rỗng cho cả hai. Lookup cung cấp thêm bool.",
+    "topics": [
+      "417 · Use Reflection to Write a Data Marshaler"
+    ],
+    "programs": [
+      "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n)\n\nfunc main() {\n\ttype Row struct {\n\t\tName string `json:\"name\"`\n\t}\n\tv, ok := reflect.TypeOf(Row{}).Field(0).Tag.Lookup(\"json\")\n\tfmt.Printf(\"%q %t\", v, ok)\n}\n",
+      "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n)\n\nfunc main() {\n\ttype Row struct {\n\t\tName string `json:\"name\"`\n\t}\n\tv, ok := reflect.TypeOf(Row{}).Field(0).Tag.Lookup(\"xml\")\n\tfmt.Printf(\"%q %t\", v, ok)\n}\n"
+    ],
+    "practice": "Đọc tag xml không có trên trường Name và ghi cả giá trị lẫn cờ.",
+    "trace": "TypeOf(Row{}).Field(0) trả thông tin mô tả trường Name. Tag.Lookup đọc metadata khai báo, không đọc dữ liệu của một instance. Tên tag json khác tên trường trong Go.",
+    "debug": "Nếu thấy tag rỗng, in đồng thời chuỗi tag gốc và cờ ok. Kiểm tra cặp nháy bên trong backtick, chạy go vet trên file và chỉ đọc value của trường được phép.",
+    "caseText": "Với tag json:\"-\" thì Lookup(\"json\") trả gì và một marshaler theo quy ước JSON nên làm gì?",
+    "feedback": "Nhận chuỗi \"-\" cùng true. Đây là tag có mặt nhưng yêu cầu bỏ qua. Phân biệt với thiếu tag, khi đó có thể dùng tên mặc định."
+  },
+  {
+    "id": "k16-4",
+    "before": "release-0.2",
+    "title": "Gọi hàm và dựng kiểu lúc chạy",
+    "body": "Value.Call nhận danh sách reflect.Value. Kiểm tra NumIn, kiểu tham số và kết quả để tránh panic. MakeFunc dựng hàm theo chữ ký đã biết. StructOf tạo kiểu struct từ danh sách StructField.",
+    "edge": "Reflection không gắn method mới tùy ý vào kiểu đã tạo. Mất kiểm tra lúc compile và tăng chi phí tra cứu, nên ưu tiên hàm thường hoặc generic khi biết trước kiểu. Cache metadata nếu đo thấy cần.",
+    "flow": [
+      "hàm",
+      "kiểm tra chữ ký",
+      "Call",
+      "đọc kết quả"
+    ],
+    "expected": [
+      "3",
+      "6"
+    ],
+    "question": "Có thể dùng MakeFunc để gắn method mới trực tiếp vào int?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "MakeFunc tạo giá trị hàm, không thay đổi method set của kiểu.",
+    "topics": [
+      "422 · Build Functions with Reflection to Automate Repetitive Tasks",
+      "423 · You Can Build Structs with Reflection, but Don’t",
+      "424 · Reflection Can’t Make Methods",
+      "424 · Use Reflection Only if It’s Worthwhile"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"reflect\"\n\nfunc main() {\n\tf := reflect.ValueOf(func(n int) int { return n + 1 })\n\tout := f.Call([]reflect.Value{reflect.ValueOf(2)})\n\tfmt.Println(out[0].Int())\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"reflect\"\n\nfunc main() {\n\tf := reflect.ValueOf(func(n int) int { return n + 1 })\n\tout := f.Call([]reflect.Value{reflect.ValueOf(5)})\n\tfmt.Println(out[0].Int())\n}\n"
+    ],
+    "practice": "Gọi hàm với đối số 5 và kiểm tra chữ ký trước khi Call.",
+    "trace": "Call yêu cầu một slice Value, mỗi ô ứng với một tham số thực. Hàm nhận int và trả int. Dù chỉ có một kết quả, Call vẫn trả slice nên phải đọc phần tử đầu rồi mới gọi Int.",
+    "debug": "Nếu Call panic, so NumIn, In(i) và kiểu Value thực. Kiểm tra AssignableTo trước khi gọi, chỉ Convert khi đã xác nhận chuyển kiểu phù hợp với nghiệp vụ.",
+    "caseText": "Hàm nhận int, bạn đưa reflect.ValueOf(int32(2)). Cùng biểu diễn một số có đủ để gọi trực tiếp không?",
+    "feedback": "Không. int32 không tự gán cho int. Cần chọn đúng kiểu trước khi Call, kể cả khi con số nhỏ."
+  },
+  {
+    "id": "k16-5",
+    "before": "release-0.2",
+    "title": "Kích thước, căn chỉnh và padding",
+    "body": "unsafe.Sizeof đo số byte của giá trị trực tiếp, không đi theo dữ liệu tham chiếu. Offsetof đo khoảng từ đầu struct đến trường. Compiler có thể chèn padding trước trường và ở cuối để thỏa căn chỉnh.",
+    "edge": "Đổi thứ tự byte và int64 rồi đo trên GOARCH đích, không hard-code layout làm hợp đồng file. Probe dùng byte có alignment 1 để kết quả độc lập kiến trúc.",
+    "flow": [
+      "đầu struct",
+      "byte đầu",
+      "khoảng chứa mảng",
+      "offset trường kế"
+    ],
+    "expected": [
+      "1 2",
+      "3 4"
+    ],
+    "question": "Sizeof(slice) có tính hết mảng đằng sau?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Đo mô tả slice, không tính vùng cấp phát mà nó tham chiếu.",
+    "topics": [
+      "425 · unsafe Is Unsafe",
+      "426 · Using Sizeof and Offsetof"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"unsafe\"\n\nfunc main() {\n\tvar v struct {\n\t\tA [1]byte\n\t\tB byte\n\t}\n\tfmt.Println(unsafe.Offsetof(v.B), unsafe.Sizeof(v))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"unsafe\"\n\nfunc main() {\n\tvar v struct {\n\t\tA [3]byte\n\t\tB byte\n\t}\n\tfmt.Println(unsafe.Offsetof(v.B), unsafe.Sizeof(v))\n}\n"
+    ],
+    "practice": "Tăng mảng đầu lên 3 byte, đo lại offset và kích thước.",
+    "trace": "Mảng một byte đứng trước B, hai trường cùng yêu cầu alignment 1. B bắt đầu ở offset 1 và tổng là 2. Đổi B sang kiểu có yêu cầu căn chỉnh lớn hơn mới thấy rõ khoảng trống do padding.",
+    "debug": "Đặt byte, int64, byte cạnh nhau rồi đổi thành int64, byte, byte. Đo cả Alignof, Offsetof và Sizeof trên cùng GOARCH. Cần tính cả khoảng trống cuối struct chứ không cộng riêng kích thước field.",
+    "caseText": "Nếu hai struct có cùng tổng kích thước field, Sizeof của chúng có luôn bằng nhau không?",
+    "feedback": "Không. Thứ tự field có thể đổi lượng padding giữa các trường và cuối struct. Ghi layout thực trên máy đích trước khi chọn thứ tự.",
+    "extension": "So offset từng trường, alignment và kích thước hai struct trên chính máy bạn. Tính số byte trống giữa các trường và cuối struct. Kết quả phụ thuộc kiến trúc."
+  },
+  {
+    "id": "k16-6",
+    "before": "release-0.2",
+    "title": "Đọc nhị phân có giới hạn",
+    "body": "Ép vùng byte thành struct có thể sai do độ dài, alignment, padding và endian. Kiểm tra đủ byte rồi dùng encoding/binary với thứ tự do định dạng quy định. Không dùng unsafe để phá ranh giới trường không export.",
+    "edge": "CanInterface giúp phát hiện giới hạn truy cập field. Dùng go vet ./... và kiểm tra checkptr khi phù hợp trong module lab. Công cụ không chứng minh mọi truy cập địa chỉ hợp lệ. Giữ unsafe ngoài sản phẩm khi có API an toàn.",
+    "flow": [
+      "01 02",
+      "chọn thứ tự byte",
+      "1×256+2 hoặc 2×256+1"
+    ],
+    "expected": [
+      "258",
+      "513"
+    ],
+    "question": "Dữ liệu chỉ một byte, gọi Uint16 trực tiếp có an toàn?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "API cần tối thiểu hai byte. Trả lỗi trước khi đọc.",
+    "topics": [
+      "428 · Using unsafe to Convert External Binary Data",
+      "432 · Accessing Unexported Fields",
+      "433 · Using unsafe Tools"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"encoding/binary\"\n\nfunc main() {\n\tfmt.Println(binary.BigEndian.Uint16([]byte{1, 2}))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"encoding/binary\"\n\nfunc main() {\n\tfmt.Println(binary.LittleEndian.Uint16([]byte{1, 2}))\n}\n"
+    ],
+    "practice": "Đọc cùng hai byte theo little endian. Thêm kiểm tra độ dài rồi thử riêng dữ liệu chỉ có một byte.",
+    "trace": "Hai byte 01 và 02 có trọng số khác nhau tùy thứ tự. Big endian đặt byte đầu ở hàng 256 nên ra 258. Dữ liệu không đổi khi đổi bộ giải mã. Chỉ cách diễn giải thay đổi.",
+    "debug": "Nếu số lớn bất thường, in hai byte dạng hex và kiểm tra đặc tả định dạng trước khi đổi endian. Nếu chương trình panic với dữ liệu ngắn, kiểm len trước mọi lần đọc.",
+    "caseText": "Với hai byte 0x00 và 0x80, cách đọc nào cho 128 và cách đọc nào cho 32768?",
+    "feedback": "Big endian cho 0×256 + 128 = 128. Little endian cho 128×256 + 0 = 32768. Một fixture đối xứng như 01 01 không bắt được lỗi chọn endian."
+  },
+  {
+    "id": "k16-7",
+    "before": "release-0.2",
+    "title": "Cgo và quyền sở hữu bộ nhớ",
+    "body": "Cgo nối Go với thư viện C. Trong file riêng đặt khai báo C ngay trước import \"C\". Chuyển kiểu theo chữ ký C, kiểm tra giới hạn số và quy ước trả lỗi. Cuộc gọi qua biên có chi phí nên cần đo trước khi tối ưu.",
+    "edge": "Ghi rõ allocator và nơi giải phóng. Với C.CString thường cần C.free sau khi bên C dùng xong. Không để C giữ con trỏ Go khi không thỏa quy tắc pinning. Probe thuần Go minh họa thu hẹp kiểu, chưa gọi C. Xem go doc cmd/cgo và go env CGO_ENABLED CC.",
+    "flow": [
+      "giá trị Go",
+      "kiểm tra miền kiểu C",
+      "gọi hàm",
+      "đọc kết quả",
+      "giải phóng"
+    ],
+    "expected": [
+      "255",
+      "0"
+    ],
+    "question": "Binary thuần Go chạy đúng có chứng minh đã kiểm thử liên kết C?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Phải build đường cgo với compiler C phù hợp và chạy cùng fixture ở hai bản.",
+    "topics": [
+      "433 · Cgo Is for Integration, Not Performance"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 255\n\tfmt.Println(uint8(n))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 256\n\tfmt.Println(uint8(n))\n}\n"
+    ],
+    "practice": "Thử giá trị 256 với kiểu đích 8 bit. Thêm bước kiểm tra miền trước khi chuyển.",
+    "trace": "Ép biến 255 vào uint8 giữ nguyên các bit thấp. Với 256, tám bit thấp bằng 0. Đây chỉ là ví dụ Go về thu hẹp số, không chứng minh độ rộng mọi kiểu C. Xác nhận kiểu và miền trước khi đi qua biên.",
+    "debug": "Nếu file import C bị bỏ qua, kiểm tra CGO_ENABLED, compiler và build constraint. Đọc tài liệu hàm C xem bên nào cấp phát, ai giữ và lúc nào được giải phóng. Không tự giải phóng con trỏ mượn.",
+    "caseText": "Hàm C chỉ đọc chuỗi trong thời gian gọi và không giữ lại. Khi nào có thể giải phóng chuỗi được tạo bằng C.CString?",
+    "feedback": "Sau khi lời gọi dùng nó cuối cùng hoàn tất, theo đúng hợp đồng cấp phát. Nếu hàm lưu con trỏ để xử lý sau thì phải chờ tín hiệu hoàn tất khác. Go GC không tự giải phóng vùng cấp bằng C.CString."
+  }
+]

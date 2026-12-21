@@ -1,0 +1,214 @@
+[
+  {
+    "id": "k11-1",
+    "before": "release-0.1",
+    "title": "Chạy thử, cài công cụ và định dạng import",
+    "body": "go run . chạy tạm package, còn go install đường-dẫn@phiên-bản cài executable vào GOBIN hoặc vị trí mặc định. Chọn phiên bản công cụ cố định để tái lập kết quả giữa các máy.",
+    "edge": "gofmt chuẩn hóa cú pháp, goimports còn thêm và bỏ import theo cách sử dụng. Xem goimports -d trên file thử trước khi ghi. Kiểm tra go env GOBIN GOPATH nếu cài xong vẫn không gọi được.",
+    "flow": [
+      "mã nguồn",
+      "goimports",
+      "danh sách import",
+      "build"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Muốn chạy một lần mà không cài binary vào GOBIN dùng gì?",
+    "right": "go run",
+    "wrong": "go install",
+    "why": "run chạy bản tạm. install đặt binary để gọi lại.",
+    "topics": [
+      "263 · Using go run to Try Out Small Programs",
+      "264 · Adding Third-Party Tools with go install",
+      "266 · Improving Import Formatting with goimports"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.Contains(\"fmt.Print(1)\", \"fmt.\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.Contains(\"print(1)\", \"fmt.\"))\n}\n"
+    ],
+    "practice": "Bỏ tiền tố fmt trong đoạn chuỗi. Thử goimports -d trên bản sao file thật nếu đã có tool.",
+    "trace": "Contains chỉ nhận ra đoạn chữ fmt. trong một chuỗi. Nó không phân tích cú pháp. goimports xem các định danh thực sự được dùng, có thể thêm import thiếu và bỏ import thừa rồi định dạng file.",
+    "debug": "Nếu go install báo thành công mà terminal vẫn không tìm thấy tool, xem go env GOBIN GOPATH và Get-Command tên-tool -All. Khi GOBIN trống, kiểm tra thư mục bin dưới GOPATH đầu tiên.",
+    "caseText": "Trong file chỉ có chú thích chứa fmt.Println, có cần import fmt không?",
+    "feedback": "Không. Chú thích không tạo tham chiếu đến package. Thêm import thừa sẽ khiến compiler từ chối build."
+  },
+  {
+    "id": "k11-2",
+    "before": "release-0.1",
+    "title": "Chọn công cụ kiểm tra chất lượng",
+    "body": "go vet tìm mẫu có khả năng sai. staticcheck bổ sung phân tích tính đúng và mã thừa. revive áp quy tắc phong cách có cấu hình. golangci-lint phối hợp nhiều linter. Ghi rõ phiên bản, rule và dòng nguồn trước khi sửa.",
+    "edge": "govulncheck đối chiếu thông tin lỗ hổng đã công bố với dependency và đường gọi có thể tiếp cận. Kết quả sạch không chứng minh an toàn tuyệt đối. Chạy trên fixture được phép. Probe mô phỏng cổng CI theo mã thoát.",
+    "flow": [
+      "fmt",
+      "vet và lint",
+      "kiểm tra dependency",
+      "quyết định đóng gói"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Lint sạch có chứng minh logic nghiệp vụ đúng không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Phân tích tĩnh chỉ kiểm tra các mẫu và quy tắc đã biết. Cần test hành vi.",
+    "topics": [
+      "267 · Using Code-Quality Scanners",
+      "268 · staticcheck",
+      "269 · revive",
+      "270 · golangci-lint",
+      "272 · Using govulncheck to Scan for Vulnerable Dependencies"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\tcodes := []int{0, 0, 0}\n\tfmt.Println(slices.Max(codes) == 0)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\tcodes := []int{0, 1, 0}\n\tfmt.Println(slices.Max(codes) == 0)\n}\n"
+    ],
+    "practice": "Mô phỏng một bước lint lỗi giữa hai bước thành công, bắt pipeline dừng.",
+    "trace": "Với danh sách mã thoát không âm trong ví dụ, giá trị lớn nhất bằng 0 nghĩa là mọi bước đều thành công. Đây không phải chứng cứ từng công cụ đã được gọi. Phải ghi riêng tên lệnh và trạng thái chưa chạy.",
+    "debug": "Nếu pipeline xanh sau một lệnh lỗi, lưu $LASTEXITCODE ngay sau từng lệnh. Lệnh kế có thể ghi đè mã trước. Công cụ chưa cài phải ghi thiếu thay vì mặc định cho 0.",
+    "caseText": "go vet sạch nhưng một test báo tổng tiền sai. Có thể bỏ qua test vì kiểm tra tĩnh đã qua không?",
+    "feedback": "Không. vet kiểm mẫu nghi ngờ trong mã. Muốn biết tổng tiền đúng phải có input và kỳ vọng độc lập với công thức đang kiểm."
+  },
+  {
+    "id": "k11-3",
+    "before": "release-1.0",
+    "title": "Nhúng tài nguyên",
+    "body": "Import embed, đặt //go:embed help.txt ngay trước biến package kiểu string hoặc []byte. Nếu chỉ dùng directive thì blank import embed. embed.FS chứa nhiều file và hỗ trợ ReadFile.",
+    "edge": "Mẫu thư mục mặc định bỏ tên bắt đầu bằng dấu chấm hoặc gạch dưới khi duyệt con. Tiền tố all: thay đổi quy tắc đó. Tài nguyên nằm trong binary cho tới khi build lại. Probe mô phỏng bản chụp.",
+    "flow": [
+      "help A",
+      "build",
+      "file đổi B",
+      "binary vẫn A"
+    ],
+    "expected": [
+      "A",
+      "B"
+    ],
+    "question": "Đổi file nhúng trên đĩa sau build có cập nhật help ngay?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Bản nhúng được compiler đưa vào executable lúc build.",
+    "topics": [
+      "274 · Embedding Content into Your Program",
+      "277 · Embedding Hidden Files"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsrc := \"A\"\n\tsaved := src\n\tsrc = \"B\"\n\tfmt.Println(saved)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsrc := \"A\"\n\t\tsrc = \"B\"\n\tfmt.Println(src)\n}\n"
+    ],
+    "practice": "Đọc chuỗi nguồn sau thay đổi thay vì bản sao. Tự thử embed với một file help nhỏ.",
+    "trace": "saved nhận giá trị chuỗi trước khi src bị gán lại. Minh họa này tương ứng với thời điểm compiler đọc file nhúng. Muốn kiểm chứng embed thật, phải build rồi chạy chính binary cũ sau khi sửa tài nguyên.",
+    "debug": "Nếu build báo không có file khớp, kiểm tra pattern tương đối với thư mục package và tên file. Nếu chạy go run sau khi thay file, Go có thể build lại nên bạn đã đổi cả hai điều kiện.",
+    "caseText": "Một thư mục docs có guide.txt và .draft. Nhúng cả thư mục docs có tự lấy .draft không?",
+    "feedback": "Theo quy tắc duyệt thư mục mặc định, tên bắt đầu bằng dấu chấm bị bỏ. Dùng all:docs nếu thực sự cần và kiểm tra danh sách nhúng để tránh lộ dữ liệu riêng.",
+    "extension": "Nhúng cùng thư mục theo hai cách có và không có all:. Đổi file sau khi build. So nội dung ở binary cũ và lần go run biên dịch lại, kèm trạng thái file ẩn."
+  },
+  {
+    "id": "k11-4",
+    "before": "release-1.0",
+    "title": "Sinh mã có kiểm soát",
+    "body": "//go:generate khai báo lệnh sinh mã. go generate ./... chạy các directive, còn go build không tự chạy chúng. Chỉ chạy generator đã kiểm tra trong module tin cậy.",
+    "edge": "Đặt target generate riêng hoặc cho build phụ thuộc generate. Dùng phiên bản tool cố định và chạy hai lần để kiểm tra kết quả có ổn định. Probe so phiên bản nguồn và file sinh.",
+    "flow": [
+      "schema đổi",
+      "generate",
+      "mã mới",
+      "build"
+    ],
+    "expected": [
+      "false",
+      "true"
+    ],
+    "question": "Thay template rồi chỉ go test có chắc sinh lại file không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Cần bước generate tường minh.",
+    "topics": [
+      "278 · Using go generate",
+      "281 · Working with go generate and Makefiles"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tschema := 2\n\tgenerated := 1\n\tfmt.Println(schema == generated)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tschema := 2\n\tgenerated := 2\n\tfmt.Println(schema == generated)\n}\n"
+    ],
+    "practice": "Đồng bộ phiên bản file sinh, thêm một lượt đổi schema để phát hiện file cũ.",
+    "trace": "Hai biến mô phỏng version schema và file được sinh. Dù so sánh ra false, mã cũ vẫn có thể build được. Cần lệnh riêng để thực thi generator và kiểm tra chênh lệch.",
+    "debug": "Nếu generate không chạy, kiểm tra directive phải bắt đầu đúng bằng //go:generate. Dùng go generate -n để xem kế hoạch và -x để xem lệnh thật trong module tin cậy.",
+    "caseText": "Build luôn thành công sau khi đổi schema nhưng output vẫn cũ. Làm sao phát hiện generator bị quên trong CI?",
+    "feedback": "Chạy generator cố định version trên checkout thử sạch rồi so diff các file sinh dự kiến. Nếu có thay đổi chưa đưa vào nguồn, dừng pipeline và ghi tên file.",
+    "extension": "Lab tạo generator Go chỉ ghi version.go trong thư mục tạm. Thử chạy trước generate, xem kế hoạch bằng -n, rồi generate và chạy lại. Chú ý lần nào thực sự đổi nội dung."
+  },
+  {
+    "id": "k11-5",
+    "before": "release-1.0",
+    "title": "Build info, build tags và cross-build",
+    "body": "go version -m đọc metadata của file đã build, runtime/debug.ReadBuildInfo đọc trong tiến trình. GOOS và GOARCH chọn đích. Tên file như term_windows.go ràng buộc nền tảng.",
+    "edge": "//go:build đặt ở đầu file trước dòng trống để thêm điều kiện. Chỉ một backend phù hợp nên cung cấp mỗi symbol. Cross-build có cgo cần toolchain đích. Kiểm tra trên máy đích trước khi ghi đã chạy.",
+    "flow": [
+      "OS và CPU",
+      "lọc file",
+      "liên kết",
+      "chạy smoke test riêng"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Build thành công trên máy khác có chứng minh PTY hoạt động?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Lựa chọn file lúc build không kiểm chứng khả năng tương tác lúc chạy.",
+    "topics": [
+      "281 · Reading the Build Info Inside a Go Binary",
+      "283 · Building Go Binaries for Other Platforms",
+      "284 · Using Build Tags"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.HasSuffix(\"term_windows.go\", \"_windows.go\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.HasSuffix(\"term_linux.go\", \"_windows.go\"))\n}\n"
+    ],
+    "practice": "Kiểm tra suffix Windows trên tên file Linux. So với go list khi đổi GOOS ở terminal thử.",
+    "extension": "Tạo hai backend trong thư mục thử, lần lượt có //go:build demo và //go:build !demo. Cả hai khai báo cùng hằng backend. So go list và go list -tags=demo, build hai bản, đọc go version -m và chạy cả hai.",
+    "trace": "Tên kết thúc _windows.go thể hiện ràng buộc ngầm. Phép HasSuffix chỉ kiểm tra tên. Go còn xét GOOS, GOARCH, tag và các điều kiện trong file trước khi quyết định biên dịch.",
+    "debug": "Khi thiếu hoặc trùng symbol theo môi trường, dùng go list -f '{{.GoFiles}} {{.IgnoredGoFiles}}' với đúng tags. Tìm trường hợp không file nào hoặc hai file cùng khai báo một symbol.",
+    "caseText": "Một file tên ui_windows.go có thêm //go:build demo. Trên Linux truyền -tags=demo có đủ để chọn file không?",
+    "feedback": "Không. Điều kiện nền tảng từ tên file và biểu thức build phải cùng được thỏa. Dùng một backend khác cho Linux."
+  },
+  {
+    "id": "k11-6",
+    "before": "release-0.1",
+    "title": "Đối chiếu phiên bản công cụ",
+    "body": "Ghi go version và go env GOTOOLCHAIN trong mỗi lần chạy CI. Test với phiên bản tối thiểu được module hỗ trợ và phiên bản đích. Kiểm tra toolchain thực, vì Go có thể chọn bản khác theo cấu hình.",
+    "edge": "go help liệt kê chủ đề. go help build giải thích flag của lệnh, go doc mô tả API package. Khi hai máy cho log khác, ghi cả go.mod, workspace và phiên bản thực tế.",
+    "flow": [
+      "chọn môi trường",
+      "xác nhận phiên bản",
+      "test",
+      "so kết quả"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Tra ý nghĩa flag -tags của build ở đâu?",
+    "right": "go help build",
+    "wrong": "go doc strings",
+    "why": "Trợ giúp lệnh đi cùng toolchain đang dùng, còn go doc dành cho API.",
+    "topics": [
+      "285 · Testing Versions of Go",
+      "286 · Using go help to Learn More About Go Tooling"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"go/version\"\n\nfunc main() {\n\tfmt.Println(version.IsValid(\"go1.23\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"go/version\"\n\nfunc main() {\n\tfmt.Println(version.IsValid(\"1.23\"))\n}\n"
+    ],
+    "practice": "Thử chuỗi phiên bản thiếu tiền tố go và kiểm tra bằng version.IsValid.",
+    "trace": "go/version.IsValid nhận chuỗi phiên bản toolchain có tiền tố go. Nó không cài SDK và không cho biết module đang dùng bản nào. Dòng go trong go.mod có cú pháp khác tên toolchain.",
+    "debug": "Nếu go version khác bản bạn tưởng đã chọn, chạy trong chính thư mục module, xem go env GOTOOLCHAIN GOMOD GOWORK. So cấu hình với log CI.",
+    "caseText": "go.mod ghi go 1.23 nhưng máy build bằng Go mới hơn. Có thể kết luận chương trình đã chạy trên đúng 1.23 chưa?",
+    "feedback": "Chưa. Mức ngôn ngữ và toolchain thực thi là hai thông tin khác nhau. Cần thêm log go version và một lượt test với toolchain mục tiêu."
+  }
+]

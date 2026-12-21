@@ -1,0 +1,308 @@
+[
+  {
+    "id": "k13-1",
+    "before": "hello-1.0",
+    "title": "Reader, Writer và EOF",
+    "body": "io.Reader điền byte vào slice do bên gọi cấp và trả n,err. Luôn xử lý n byte trước khi xét lỗi, vì lần đọc cuối có thể có cả dữ liệu và io.EOF. io.Writer nhận byte và trả số ghi cùng lỗi.",
+    "edge": "io.Copy nối Reader với Writer. Với nhập từng dòng, bufio.Scanner tách token. Scan trả true cho dòng rỗng có dấu xuống dòng. Khi false, kiểm tra Err để phân biệt lỗi với hết dữ liệu bình thường.",
+    "flow": [
+      "stdin",
+      "Scan lấy dòng",
+      "Text đọc token",
+      "false thì kiểm tra Err"
+    ],
+    "expected": [
+      "true <nil>",
+      "false <nil>"
+    ],
+    "question": "Đọc được n=3 và EOF. Bỏ ba byte có đúng?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "EOF báo không còn dữ liệu tiếp, ba byte vừa đọc vẫn hợp lệ.",
+    "topics": [
+      "319 · io and Friends"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\nimport \"bufio\"\n\nfunc main() {\n\ts := bufio.NewScanner(strings.NewReader(\"\\n\"))\n\tfmt.Println(s.Scan(), s.Err())\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\nimport \"bufio\"\n\nfunc main() {\n\ts := bufio.NewScanner(strings.NewReader(\"\"))\n\tfmt.Println(s.Scan(), s.Err())\n}\n"
+    ],
+    "practice": "Thử nguồn rỗng và dòng rỗng, so Scan và Err. Thêm một dòng cuối không newline.",
+    "trace": "Scanner mặc định tách theo dòng. Nguồn chỉ có một dấu xuống dòng vẫn tạo một token với Text rỗng. Nguồn không có byte nào không tạo token. EOF thông thường làm Scan dừng và Err vẫn nil.",
+    "debug": "Nếu vòng đọc dừng sớm ở dòng dài, kiểm tra Err sau vòng. Khi cần tăng giới hạn, cấu hình Buffer trước lần Scan đầu và đặt trần phù hợp. Writer có thể báo lỗi khi chỉ ghi được một phần.",
+    "caseText": "Nguồn chứa An nhưng không kết thúc bằng xuống dòng. Scan có trả An trước khi dừng không?",
+    "feedback": "Có. Phần cuối còn byte vẫn là một dòng. Thử gọi Scan hai lần, ghi Text sau lần true và kiểm tra Err sau lần false."
+  },
+  {
+    "id": "k13-2",
+    "before": "utility-1.0",
+    "title": "Thời điểm, khoảng thời gian và đồng hồ",
+    "body": "time.Time biểu diễn một thời điểm, Duration là số nano giây có dấu. time.Unix nhận giây và phần nano giây. UTC đổi cách biểu diễn múi giờ, không đổi thời điểm. Format dùng mốc mẫu của Go như time.RFC3339.",
+    "edge": "time.Now có thể mang phần monotonic giúp time.Since đo khoảng trôi qua dù đồng hồ hệ thống chỉnh lại. Dữ liệu serialize không giữ phần này. Để so thời điểm dùng Equal thay vì so mọi trường bằng ==.",
+    "flow": [
+      "Unix 0",
+      "UTC",
+      "Format",
+      "1970-01-01T00:00:00Z"
+    ],
+    "expected": [
+      "1970-01-01T00:00:00Z",
+      "1970-01-01T00:01:00Z"
+    ],
+    "question": "Đo latency nội bộ nên dùng gì?",
+    "right": "time.Since(start)",
+    "wrong": "Trừ hai chuỗi giờ",
+    "why": "Since tận dụng đồng hồ đơn điệu khi có, còn chuỗi đã mất dữ liệu đó.",
+    "topics": [
+      "324 · time",
+      "326 · Monotonic Time"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"time\"\n\nfunc main() {\n\tfmt.Println(time.Unix(0, 0).UTC().Format(time.RFC3339))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"time\"\n\nfunc main() {\n\tfmt.Println(time.Unix(60, 0).UTC().Format(time.RFC3339))\n}\n"
+    ],
+    "practice": "Biểu diễn thời điểm sau epoch một phút bằng UTC, kiểm tra cả giây trước epoch.",
+    "trace": "Unix(0,0) dùng giây và phần nano giây kể từ epoch. UTC chọn múi giờ biểu diễn. Layout RFC3339 in Z vì offset là 0. Đổi 60 ở tham số giây làm tăng đúng một phút.",
+    "debug": "Nếu thời gian lệch hàng nghìn lần, kiểm tra input là giây hay mili giây. UnixMilli nhận mili giây. time.Duration(60) chỉ là 60 nano giây, không phải 60 giây.",
+    "caseText": "Hai time.Time hiển thị 07:00 ở UTC+7 và 00:00 UTC cùng ngày. Có cùng thời điểm không?",
+    "feedback": "Có. Dùng Equal so hai thời điểm. So trực tiếp bằng == còn xét biểu diễn location và dữ liệu monotonic nếu có."
+  },
+  {
+    "id": "k13-3",
+    "before": "monitor-0.1",
+    "title": "Timer và ticker",
+    "body": "Timer phát tín hiệu một lần sau hạn, ticker lặp theo nhịp và có thể bỏ tick nếu bên nhận chậm. Đừng suy số lần xử lý chỉ từ số khoảng đã trôi qua.",
+    "edge": "Stop ngăn lần phát tương lai, không đóng kênh Ticker.C. Dùng select với Done để vòng đọc thoát. Probe kiểm tra hạn bằng thời gian cố định để không cần chờ thật.",
+    "flow": [
+      "bắt đầu",
+      "cộng 200 ms",
+      "so now với hạn",
+      "đến hạn mới xử lý"
+    ],
+    "expected": [
+      "false",
+      "true"
+    ],
+    "question": "Chỉ gọi ticker.Stop có khiến range ticker.C tự kết thúc?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Stop không close channel. Cần đường dừng riêng.",
+    "topics": [
+      "327 · Timers and Timeouts"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"time\"\n\nfunc main() {\n\tstart := time.Unix(0, 0)\n\tnow := start.Add(199 * time.Millisecond)\n\tfmt.Println(!now.Before(start.Add(200 * time.Millisecond)))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"time\"\n\nfunc main() {\n\tstart := time.Unix(0, 0)\n\tnow := start.Add(200 * time.Millisecond)\n\tfmt.Println(!now.Before(start.Add(200 * time.Millisecond)))\n}\n"
+    ],
+    "practice": "Đưa đồng hồ giả đến đúng hạn 200 ms, so thêm trường hợp 201 ms.",
+    "trace": "Before chỉ đúng nếu now nhỏ hơn mốc đích. Dấu ! đảo kết quả nên đúng tại thời điểm bằng hoặc sau hạn. Probe dùng mốc cố định để kiểm biên, không đo lịch chạy thật của scheduler.",
+    "debug": "Nếu luôn quét đúng nhịp dù sự kiện tới liên tục, kiểm tra có đang dùng ticker thay cho timer đặt lại không. Với timeout, ghi mốc tạo timer và thời điểm nhận tín hiệu.",
+    "caseText": "Ticker bị bên đọc chậm bỏ mất nhịp. Lấy số tick nhận được nhân chu kỳ có phản ánh chính xác thời gian trôi qua không?",
+    "feedback": "Không. Tính từ thời điểm bắt đầu bằng đồng hồ phù hợp. Ticker chủ yếu dùng để báo thời điểm cần thử làm việc.",
+    "extension": "Trong đồng hồ ảo của testing/synctest (Go 1.25+), so thời điểm ticker phát hai nhịp và timer phát một lần. Sau Stop, dùng select kiểm tra kênh có còn giá trị hay đã đóng."
+  },
+  {
+    "id": "k13-4",
+    "before": "task-0.2",
+    "title": "JSON và struct tag",
+    "body": "Marshal chuyển trường export sang JSON. Tag json đặt tên bên ngoài, dấu trừ bỏ trường. omitempty bỏ giá trị rỗng theo quy tắc của encoder, bao gồm false và 0. Đừng dùng nó nếu API cần gửi false tường minh.",
+    "edge": "Unmarshal cần con trỏ để ghi kết quả. Field bị bỏ qua có thể giữ giá trị cũ khi tái dùng struct. Giải mã vào biến mới và validate trước khi thay dữ liệu đang chạy.",
+    "flow": [
+      "struct",
+      "chọn trường export",
+      "áp tag",
+      "JSON"
+    ],
+    "expected": [
+      "{} <nil>",
+      "{\"done\":true} <nil>"
+    ],
+    "question": "Trường viết thường thêm tag có tự được Marshal không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Tag không biến trường unexported thành exported.",
+    "topics": [
+      "327 · encoding/json",
+      "327 · Using Struct Tags to Add Metadata",
+      "329 · Unmarshaling and Marshaling"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"encoding/json\"\n\nfunc main() {\n\tv := struct {\n\t\tDone bool `json:\"done,omitempty\"`\n\t}{false}\n\tb, err := json.Marshal(v)\n\tfmt.Println(string(b), err)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"encoding/json\"\n\nfunc main() {\n\tv := struct {\n\t\tDone bool `json:\"done,omitempty\"`\n\t}{true}\n\tb, err := json.Marshal(v)\n\tfmt.Println(string(b), err)\n}\n"
+    ],
+    "practice": "Đặt Done thành true để trường xuất hiện. Thử bỏ omitempty khi Done bằng false.",
+    "trace": "Done là trường export. Tag đổi tên thành done và yêu cầu bỏ khi giá trị rỗng. false là rỗng với bool nên output là object không có khóa. nil ở phần cuối là lỗi Marshal không có.",
+    "debug": "Nếu payload thiếu một giá trị 0 quan trọng, xem tag omitempty trước khi nghi đường truyền. Thử marshal cả false và true rồi so tên khóa.",
+    "caseText": "Giải mã {} vào struct đang có Done=true. Giá trị sau giải mã có chắc thành false không?",
+    "feedback": "Không. Trường vắng không ghi đè giá trị đang có. Dùng DTO mới nếu muốn các trường chưa gửi bắt đầu từ zero value."
+  },
+  {
+    "id": "k13-5",
+    "before": "api-0.1",
+    "title": "JSON stream và giới hạn body",
+    "body": "Encoder ghi một giá trị kèm newline vào Writer. Decoder đọc từ Reader và có thể giữ dữ liệu đệm. Lặp Decode đến io.EOF cho stream. Với mảng lớn, đọc Token mở rồi dùng More và Decode từng phần tử.",
+    "edge": "Nếu endpoint chỉ nhận một object, kiểm tra lần đọc tiếp là io.EOF, từ chối dữ liệu thừa. Dùng DisallowUnknownFields với DTO nghiêm và MaxBytesReader trước khi giải mã body HTTP.",
+    "flow": [
+      "hai giá trị",
+      "Decode lần 1 thành công",
+      "lần 2 còn dữ liệu",
+      "từ chối nếu chỉ nhận một"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Một lần Decode thành công bảo đảm đã hết stream?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Decoder dừng khi hoàn tất một giá trị.",
+    "topics": [
+      "330 · JSON, Readers, and Writers",
+      "331 · Encoding and Decoding JSON Streams"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\nimport \"io\"\nimport \"encoding/json\"\n\nfunc main() {\n\td := json.NewDecoder(strings.NewReader(\"1\"))\n\tvar n int\n\t_ = d.Decode(&n)\n\tfmt.Println(d.Decode(&n) == io.EOF)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\nimport \"io\"\nimport \"encoding/json\"\n\nfunc main() {\n\td := json.NewDecoder(strings.NewReader(\"1 2\"))\n\tvar n int\n\t_ = d.Decode(&n)\n\tfmt.Println(d.Decode(&n) == io.EOF)\n}\n"
+    ],
+    "practice": "Thêm giá trị thứ hai vào stream và phát hiện dữ liệu thừa bằng Decode.",
+    "trace": "Decode đầu đọc số 1. Lần thứ hai tìm một giá trị JSON mới. Khi hết dữ liệu chỉ còn khoảng trắng, nó trả io.EOF. Nếu có 2, Decode lần sau thành công và phép so EOF là false.",
+    "debug": "Nếu false, hãy xem err thật. Có thể có object thứ hai hợp lệ hoặc ký tự rác gây lỗi cú pháp. Đừng bỏ lỗi lần đọc đầu trong handler thật.",
+    "caseText": "Một endpoint chỉ nhận một object. Sau object hợp lệ là vài dấu cách và xuống dòng. Có cần từ chối không?",
+    "feedback": "Không. Khoảng trắng hợp lệ trước EOF. Chỉ chấp nhận khi lần đầu thành công và lần đọc tiếp trả đúng io.EOF, không chấp nhận lỗi khác."
+  },
+  {
+    "id": "k13-6",
+    "before": "api-0.1",
+    "title": "Tùy biến đọc JSON",
+    "body": "Kiểu có UnmarshalJSON([]byte) error tự kiểm soát dữ liệu vào, thường dùng pointer receiver. Parse sang giá trị tạm, kiểm tra miền rồi mới gán để lỗi không làm đổi đối tượng.",
+    "edge": "Nếu gọi json.Unmarshal trên chính receiver có method đó sẽ lặp đệ quy. Dùng kiểu nền riêng không có method hoặc DTO trung gian. Probe tận dụng parser thời gian có sẵn.",
+    "flow": [
+      "chuỗi ngày",
+      "UnmarshalJSON",
+      "kiểm tra RFC3339",
+      "time.Time hoặc lỗi"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Có nên gán dữ liệu mới trước khi validate xong?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Nếu một bước sau lỗi, receiver có thể đã đổi một phần.",
+    "topics": [
+      "332 · Custom JSON Parsing"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"encoding/json\"\nimport \"time\"\n\nfunc main() {\n\tvar t time.Time\n\terr := json.Unmarshal([]byte(\"\\\"2024-01-01T00:00:00Z\\\"\"), &t)\n\tfmt.Println(err == nil)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"encoding/json\"\nimport \"time\"\n\nfunc main() {\n\tvar t time.Time\n\terr := json.Unmarshal([]byte(\"\\\"bad\\\"\"), &t)\n\tfmt.Println(err == nil)\n}\n"
+    ],
+    "practice": "Đưa ngày sai định dạng qua json.Unmarshal. Ghi kiểu lỗi và thử lại với múi giờ khác.",
+    "trace": "Chuỗi truyền cho Unmarshal là dữ liệu JSON có cả dấu nháy bao ngoài. &t cho phép decoder gọi UnmarshalJSON của *time.Time. Chuỗi có thể là JSON hợp lệ nhưng không đúng định dạng thời gian.",
+    "debug": "Tách kiểm tra json.Valid khỏi kiểm tra lỗi của kiểu đích. Nếu tự cài UnmarshalJSON và thấy gọi lại vô hạn, xem kiểu trung gian có còn cùng tập method không.",
+    "caseText": "Trong method của *Event, thay biến trung gian bằng type Alias = Event có ngăn đệ quy không?",
+    "feedback": "Không. Alias vẫn là cùng kiểu. type Raw Event tạo kiểu mới không mang các method được định nghĩa trên Event, thích hợp để giải mã trung gian rồi validate."
+  },
+  {
+    "id": "k13-7",
+    "before": "monitor-0.1",
+    "title": "HTTP client và vòng đời response",
+    "body": "Tạo request với context rồi truyền tới Client.Do. Tái dùng Client và Transport để tận dụng kết nối. Kiểm tra err trước, sau đó StatusCode. 500 có thể về qua một kết nối hoàn toàn bình thường.",
+    "edge": "Khi nhận response thành công, đóng Body. Đọc đến EOF khi phù hợp để tái dùng kết nối, giới hạn dữ liệu không tin cậy. Trong vòng lặp dài dùng hàm riêng mỗi lượt. Probe chỉ xét status bằng response giả.",
+    "flow": [
+      "request",
+      "response",
+      "xét status",
+      "đóng Body"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "err nil có đồng nghĩa endpoint UP?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Lỗi truyền tải tách biệt mã trạng thái ứng dụng.",
+    "topics": [
+      "336 · net/http",
+      "336 · The Client"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"net/http\"\n\nfunc main() {\n\tr := &http.Response{StatusCode: 204, Body: http.NoBody}\n\tdefer r.Body.Close()\n\tfmt.Println(r.StatusCode/100 == 2)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"net/http\"\n\nfunc main() {\n\tr := &http.Response{StatusCode: 503, Body: http.NoBody}\n\tdefer r.Body.Close()\n\tfmt.Println(r.StatusCode/100 == 2)\n}\n"
+    ],
+    "practice": "Thử status 503, giữ Body được đóng. Kiểm tra thêm 299 và 300.",
+    "trace": "StatusCode chia nguyên cho 100 cho ra nhóm trạng thái. 204 thuộc nhóm 2 dù không có nội dung. http.NoBody cung cấp Body rỗng có thể đóng. Probe đang dựng response, chưa gọi server.",
+    "debug": "Nếu nhận DOWN nhưng err nil, xem status. Nếu timeout, kiểm tra deadline của request và Client.Timeout. Không truy cập resp.Body khi Do thất bại. Đóng ngay trong một lần thử.",
+    "caseText": "GET trả 404 với body mô tả lỗi và Do không báo lỗi. Có cần đóng body trước khi thử endpoint kế tiếp không?",
+    "feedback": "Có. HTTP ngoài nhóm thành công vẫn có response và sở hữu tài nguyên. Đọc trong giới hạn nếu cần chẩn đoán rồi đóng.",
+    "extension": "Client gửi request đến server tạm trên loopback. Cả 200 và 404 đều có response hợp lệ. Quan sát body từng ca và vị trí đóng body trước khi xử lý request tiếp theo."
+  },
+  {
+    "id": "k13-8",
+    "before": "api-0.1",
+    "title": "Handler, mux và ResponseController",
+    "body": "ServeMux chọn handler cho request. Handler nhận ResponseWriter và *Request. Đặt Header trước WriteHeader. Lần Write đầu có thể ngầm gửi 200 nếu chưa chọn status. Handler có thể chạy đồng thời nên phải bảo vệ state dùng chung.",
+    "edge": "Middleware bọc handler tiếp theo. ResponseController yêu cầu flush hoặc đặt deadline nếu writer hỗ trợ. Kiểm tra lỗi thay vì giả định mọi wrapper đều hỗ trợ. Dùng httptest để không mở cổng.",
+    "flow": [
+      "mux",
+      "handler",
+      "chốt status",
+      "ghi body"
+    ],
+    "expected": [
+      "201",
+      "400"
+    ],
+    "question": "Sau khi ghi body có thể đổi 200 thành 500 bằng WriteHeader?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Status cuối cùng đã được gửi khi ghi body lần đầu trong phản hồi thông thường.",
+    "topics": [
+      "337 · The Server",
+      "342 · ResponseController"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"net/http/httptest\"\n\nfunc main() {\n\tw := httptest.NewRecorder()\n\tw.WriteHeader(201)\n\tw.WriteHeader(500)\n\tfmt.Println(w.Code)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"net/http/httptest\"\n\nfunc main() {\n\tw := httptest.NewRecorder()\n\tw.WriteHeader(400)\n\tw.WriteHeader(500)\n\tfmt.Println(w.Code)\n}\n"
+    ],
+    "practice": "Ghi 400 trước 500 rồi kiểm tra status qua recorder.",
+    "extension": "So writer hỗ trợ Flush với wrapper chỉ nhúng http.ResponseWriter. Gọi http.NewResponseController(w).Flush() và dùng errors.Is để nhận http.ErrNotSupported. Wrapper có Unwrap có thể cho controller tìm lại writer gốc.",
+    "trace": "Recorder lưu status đầu 201. Lệnh WriteHeader(500) sau đó không thể thay phản hồi đã chốt. Kiểm tra validation trước khi ghi dòng đầu. Trên server thật, một số mã thông tin 1xx có quy tắc riêng.",
+    "debug": "Nếu log báo 500 mà client nhận 200, tìm lệnh Write hoặc Encode đầu tiên. Với middleware stream, xem wrapper có chuyển tiếp Flush hoặc có Unwrap cho controller không.",
+    "caseText": "Handler cần trả JSON lỗi 400 nhưng đã Encode một phần dữ liệu thành công. Gọi WriteHeader(400) muộn có sửa được không?",
+    "feedback": "Không. Khi có thể, kiểm tra và chuẩn bị response trước khi bắt đầu ghi. Với stream cần thiết kế tín hiệu lỗi trong giao thức sau khi đã chốt status."
+  },
+  {
+    "id": "k13-9",
+    "before": "api-0.1",
+    "title": "Log có cấu trúc",
+    "body": "slog tách mức log, thông điệp và thuộc tính. Logger.With thêm trường dùng chung như request ID. Handler chọn định dạng JSON hoặc text và lọc theo level trước khi xuất.",
+    "edge": "Middleware ghi method, path, status và duration sau khi handler xong. Không ghi credential hoặc body riêng tư. Kiểm tra trường theo tên thay vì so chuỗi chứa timestamp.",
+    "flow": [
+      "sự kiện",
+      "lọc level",
+      "thêm thuộc tính",
+      "handler ghi"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Cần log cùng request ID cho nhiều dòng thì dùng gì?",
+    "right": "Logger.With",
+    "wrong": "Ghép ID thủ công vào từng message",
+    "why": "With giữ thuộc tính có tên và tránh quên trường ở mỗi lần gọi.",
+    "topics": [
+      "344 · Structured Logging"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"io\"\nimport \"context\"\nimport \"log/slog\"\n\nfunc main() {\n\th := slog.NewJSONHandler(io.Discard, nil)\n\tfmt.Println(h.Enabled(context.Background(), slog.LevelInfo))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"io\"\nimport \"context\"\nimport \"log/slog\"\n\nfunc main() {\n\th := slog.NewJSONHandler(io.Discard, nil)\n\tfmt.Println(h.Enabled(context.Background(), slog.LevelDebug))\n}\n"
+    ],
+    "practice": "Thử LogLevel Debug và thay đổi ngưỡng bằng HandlerOptions.",
+    "trace": "Enabled kiểm tra mức lọc trước khi ghi. Handler mặc định chấp nhận Info trở lên. io.Discard loại dữ liệu đã ghi nên nhìn stdout trống không đủ để kết luận handler có bật mức đó hay không.",
+    "debug": "Nếu thiếu dòng debug, xem ngưỡng của HandlerOptions rồi kiểm tra đích Writer. Dùng buffer trong test và giải mã JSON để kiểm tra khóa, không cố định thời gian hiện tại.",
+    "caseText": "Khi tạo child := logger.With(\"request_id\",\"A\") rồi ghi bằng logger gốc, trường mới có tự xuất hiện không?",
+    "feedback": "Không. With trả logger mang thuộc tính mới. Truyền đúng child qua chuỗi xử lý của request đó."
+  }
+]

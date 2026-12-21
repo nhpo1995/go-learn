@@ -1,0 +1,69 @@
+{
+  "title": "Giải mã thành công đã đủ để lưu?",
+  "rule": "JSON thiếu trường số vẫn có thể giải mã thành 0 trên struct mới. Đọc vào bản tạm, kiểm tra ID duy nhất và nextID lớn hơn mọi ID rồi mới công bố. Chỉ coi lỗi file vắng là kho mới.",
+  "detail": "Trường export mới được encoding/json xử lý mặc định. Khi ghi, đóng file tạm cùng thư mục, kiểm tra lỗi rồi thay thế và dọn tệp thừa. Không giả định Rename luôn nguyên tử trên Windows.",
+  "tip": "Interface lưu kiểu động và giá trị. Một *Store nil gán vào interface vẫn mang kiểu, nên so sánh interface với nil có thể bỏ sót lỗi khởi tạo. Dùng stub trả lỗi Save để thử rollback.",
+  "paths": [
+    [
+      "Thiếu nextID",
+      "JSON {}",
+      "NextID = 0",
+      "từ chối dù parse được"
+    ],
+    [
+      "Kho mới",
+      "{\"NextID\":1}",
+      "NextID = 1",
+      "hợp lệ nếu chưa có ID"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tvar x struct{ NextID int }\n\terr := json.Unmarshal([]byte(\"{}\"), &x)\n\tfmt.Println(x.NextID, err)\n}\n",
+    "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tvar x struct{ NextID int }\n\terr := json.Unmarshal([]byte(\"{\\\"NextID\\\":1}\"), &x)\n\tfmt.Println(x.NextID, err)\n}\n"
+  ],
+  "outputs": [
+    "0 <nil>",
+    "1 <nil>"
+  ],
+  "signature": "ValidIDs(ids []int,next int) bool",
+  "spec": "Các ID và next phải dương. ID duy nhất, mọi ID nhỏ hơn next.",
+  "cases": [
+    [
+      "nil,1",
+      "true"
+    ],
+    [
+      "[]int{1,3},4",
+      "true"
+    ],
+    [
+      "[]int{1,1},3",
+      "false"
+    ],
+    [
+      "[]int{3},3",
+      "false"
+    ],
+    [
+      "nil,0",
+      "false"
+    ]
+  ],
+  "question": "JSON đọc được, ID là 2 và 9, nextID là 4. Làm gì?",
+  "answers": [
+    "Giữ byte cũ và báo lỗi",
+    "Ghi lại ngay",
+    "Dùng 4 vì chưa trùng"
+  ],
+  "why": "Bộ cấp ID phải tiến qua cả ID lớn nhất. Nếu dùng 4 sẽ có nguy cơ cấp lại 9.",
+  "experiment": "Trong t.TempDir(), lưu byte trước thử nghiệm. Cho Save trả lỗi rồi đọc lại file và so bằng bytes.Equal. Thử riêng JSON hỏng cú pháp và JSON sai ID.",
+  "transfer": {
+    "question": "Một *Store nil được gán vào interface. Điều gì còn có mặt?",
+    "answers": [
+      "Kiểu động *Store",
+      "Một Store đã cấp phát",
+      "Không còn kiểu động"
+    ],
+    "why": "Interface khác nil vì vẫn mang kiểu. Gọi method có thể lỗi nếu method truy cập qua con trỏ nil."
+  }
+}

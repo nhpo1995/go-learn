@@ -1,0 +1,65 @@
+{
+  "title": "Ai đóng results khi có ba người gửi?",
+  "rule": "Mỗi worker nhận một job rồi chờ gửi kết quả. Không có collector, cả ba có thể kẹt. Producer đóng jobs khi hết việc. Một goroutine đợi WaitGroup hoàn tất mới đóng results, collector đọc song song.",
+  "detail": "Khác việc chỉ giới hạn queue của Executor, số worker quyết định số request đang chạy. Cho cả nơi phát job và nơi gửi kết quả đường thoát qua ctx.Done(). Hủy không tự kết thúc goroutine.",
+  "tip": "Nếu Wait đứng mãi, vẽ chỗ gửi bị chặn. Lab dùng channel không buffer, không receiver và nhánh default để quan sát khả năng gửi mà không treo.",
+  "paths": [
+    [
+      "Chưa hủy",
+      "worker → gửi bị chặn",
+      "đợi collector",
+      "nhận xong mới tiếp tục"
+    ],
+    [
+      "Đã hủy",
+      "worker → gửi bị chặn",
+      "Done sẵn sàng",
+      "return → Done của WaitGroup"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tout := make(chan int)\n\tstop := true\n\tif stop {\n\t\tcancel()\n\t}\n\tselect {\n\tcase out <- 1:\n\t\tfmt.Println(\"sent\")\n\tcase <-ctx.Done():\n\t\tfmt.Println(\"stop\")\n\tdefault:\n\t\tfmt.Println(\"blocked\")\n\t}\n}\n",
+    "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tout := make(chan int)\n\tstop := false\n\tif stop {\n\t\tcancel()\n\t}\n\tselect {\n\tcase out <- 1:\n\t\tfmt.Println(\"sent\")\n\tcase <-ctx.Done():\n\t\tfmt.Println(\"stop\")\n\tdefault:\n\t\tfmt.Println(\"blocked\")\n\t}\n}\n"
+  ],
+  "outputs": [
+    "stop",
+    "blocked"
+  ],
+  "signature": "PoolSize(jobs int) int",
+  "spec": "Tạo tối đa ba worker, không nhiều hơn số job. Đầu vào không dương trả 0.",
+  "cases": [
+    [
+      "6",
+      "3"
+    ],
+    [
+      "2",
+      "2"
+    ],
+    [
+      "0",
+      "0"
+    ],
+    [
+      "-1",
+      "0"
+    ]
+  ],
+  "question": "Worker đầu tiên kết thúc trong khi hai worker còn gửi. Đóng results ngay được không?",
+  "answers": [
+    "Không, có thể panic",
+    "Được vì có buffer",
+    "Được khi jobs đóng"
+  ],
+  "why": "Đóng jobs chỉ báo hết đầu vào. Gửi vào kênh đã đóng gây panic dù còn dung lượng.",
+  "experiment": "Dùng barrier giữ ba request đầu, đo active dưới mutex rồi mở barrier. Hủy một lượt khác khi job thứ tư đang chờ. Thêm timeout cho test.",
+  "transfer": {
+    "question": "Khi không có receiver, channel không buffer và chưa hủy, nhánh nào của probe chạy?",
+    "answers": [
+      "default",
+      "Gửi thành công",
+      "Done"
+    ],
+    "why": "Không case giao tiếp nào sẵn sàng. default chỉ dùng để quan sát, tránh vòng lặp bận trong worker."
+  }
+}

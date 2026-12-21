@@ -1,0 +1,65 @@
+{
+  "title": "Hai người cùng sửa phiên bản 1 thì ai thắng?",
+  "rule": "Đặt điều kiện ID và version trực tiếp trong UPDATE, tăng version trong cùng lệnh. Kiểm tra RowsAffected. Nếu 0, xác định ID còn tồn tại trong giao dịch để phân biệt xung đột với thiếu dữ liệu.",
+  "detail": "Khác giao dịch được Spring tự bao quanh, ở đây dùng BeginTx, defer Rollback, mọi câu lệnh đi qua tx, kiểm tra cả lỗi Commit. Hủy context của giao dịch khi hết hạn. Shutdown có hạn chờ riêng, cần tín hiệu hủy việc đang chạy nếu quá hạn.",
+  "tip": "Nếu move thất bại mà hàng đầu vẫn đổi, tìm lệnh gọi db thay cho tx. Lab mô hình hóa điều kiện version sau commit đầu, không mô phỏng khóa SQLite.",
+  "paths": [
+    [
+      "PATCH đầu",
+      "DB v1 · yêu cầu v1",
+      "khớp → ghi v2",
+      "200 sau commit"
+    ],
+    [
+      "PATCH trễ",
+      "DB v2 · yêu cầu v1",
+      "0 hàng khớp",
+      "ID còn → 409"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tstored, want := 1, 1\n\tfmt.Println(stored == want)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tstored, want := 2, 1\n\tfmt.Println(stored == want)\n}\n"
+  ],
+  "outputs": [
+    "true",
+    "false"
+  ],
+  "signature": "Status(exists bool,current,want int) int",
+  "spec": "Giả sử DB hoạt động bình thường. Thiếu task trả 404, lệch version trả 409, khớp và commit thành công trả 200.",
+  "cases": [
+    [
+      "false,0,1",
+      "404"
+    ],
+    [
+      "true,2,1",
+      "409"
+    ],
+    [
+      "true,2,2",
+      "200"
+    ],
+    [
+      "true,2,3",
+      "409"
+    ]
+  ],
+  "question": "Move hai ID, ID sau thiếu, ID trước đã UPDATE qua tx. Làm gì?",
+  "answers": [
+    "Rollback cả nhóm",
+    "Commit hàng đầu",
+    "Gửi 200 rồi sửa sau"
+  ],
+  "why": "Một yêu cầu chuyển nhóm phải thành công hoặc thất bại toàn bộ. UPDATE trong tx chưa phải commit.",
+  "experiment": "Chặn ngay sau UPDATE đầu, tiêm lỗi rồi kiểm tra trạng thái từ kết nối thứ hai sau rollback. Lặp lại với context bị hủy.",
+  "transfer": {
+    "question": "UPDATE khớp nhưng Commit báo lỗi. Trả thành công ngay được không?",
+    "answers": [
+      "Không, chưa xác nhận ghi bền",
+      "Được vì có RowsAffected",
+      "Được nếu log đã ghi"
+    ],
+    "why": "RowsAffected mô tả câu lệnh. Phải kiểm tra kết quả giao dịch trước khi xác nhận."
+  }
+}

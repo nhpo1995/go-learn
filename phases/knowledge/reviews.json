@@ -1,0 +1,162 @@
+[
+  {
+    "chapter": 1,
+    "items": [
+      "Chạy Hello trên Playground nếu muốn, giữ ngoại lệ đã bỏ qua. Không chia sẻ công khai mã cá nhân.",
+      "Viết clean cho đúng tên binary ở thư mục thử, kiểm tra còn nguyên nguồn.",
+      "Đổi indent và xuống dòng, so go fmt với lỗi parse và vet."
+    ],
+    "question": "Giải thích vì sao file exe vẫn chạy sau khi sửa nguồn sai.",
+    "reason": "File đã liên kết tồn tại độc lập với mã nguồn hiện tại."
+  },
+  {
+    "chapter": 2,
+    "items": [
+      "Gán biến nguyên 20 sang số thực bằng chuyển kiểu, so hai kết quả.",
+      "Dùng một hằng chưa định kiểu cho cả int và float64, sau đó cố định kiểu hằng.",
+      "Thử giá trị lớn nhất của byte, int32 và uint64 rồi tăng biến một đơn vị."
+    ],
+    "question": "Tại sao gán hằng vượt giới hạn bị từ chối còn biến có thể tràn?",
+    "reason": "Hằng được kiểm tra khả năng biểu diễn lúc compile. Phép toán trên biến tuân theo độ rộng kiểu."
+  },
+  {
+    "chapter": 3,
+    "items": [
+      "Từ năm lời chào đa ngôn ngữ tr.65, lấy ba vùng theo vị trí 1–2, 2–4 và 4–5. In cả nguồn và ba slice để kiểm tra ranh giới.",
+      "In rune thứ tư trong chuỗi có ký tự nhiều byte, đối chiếu với chỉ mục byte.",
+      "Tạo Employee với firstName, lastName và id. Khởi tạo theo thứ tự, theo tên trường và dùng var rồi gán từng trường. In cả ba bản."
+    ],
+    "question": "Khi nào hai slice khác độ dài vẫn đổi dữ liệu của nhau?",
+    "reason": "Khi chúng nhìn vào các ô chồng lấn của cùng mảng. Chỉ độ dài riêng không tạo bản sao."
+  },
+  {
+    "chapter": 4,
+    "items": [
+      "Dùng for tạo slice 100 số nguyên ngẫu nhiên trong khoảng 0 đến 100. Ghi rõ hai đầu miền và lưu input để có thể thử lại.",
+      "Phân loại theo chia hết cho 2, cho 3, cho cả hai hoặc không thuộc nhóm nào. Kiểm tra 6 chỉ in nhãn của nhóm chia hết cho cả hai.",
+      "Khai báo total ngoài vòng, cho i chạy 0 đến 9, dùng total := total + i trong thân. In trong và ngoài vòng, tìm biến bị che rồi sửa."
+    ],
+    "question": "Đổi := thành = luôn hợp lệ không?",
+    "reason": "Cần có biến đích trong phạm vi và giá trị gán được. Khai báo mới và gán lại có ý nghĩa khác nhau."
+  },
+  {
+    "chapter": 5,
+    "items": [
+      "Thêm kết quả error cho phép chia trong máy tính, thử mẫu số 0.",
+      "Viết fileLen nhận tên file, trả số byte và error. Dùng defer đóng file. Thử file rỗng và đường dẫn thiếu.",
+      "Viết hàm tạo closure thêm tiền tố, so hai tiền tố khác nhau."
+    ],
+    "question": "Khi nào defer thấy giá trị cuối?",
+    "reason": "Khi thân hàm deferred đọc biến được bắt lúc thực thi. Đối số thông thường được tính khi đăng ký."
+  },
+  {
+    "chapter": 6,
+    "items": [
+      "Tạo Person với tên, họ và tuổi. So MakePerson trả giá trị với MakePersonPointer trả con trỏ. Chạy go build -gcflags=\"-m\" để đọc phân tích escape.",
+      "Viết UpdateSlice sửa ô cuối và GrowSlice append. In []string trước, bên trong và sau mỗi lời gọi, so khi còn hoặc hết cap.",
+      "Đo thời gian dựng slice 10 triệu Person khi đổi GOGC, ghi số chu kỳ với GODEBUG=gctrace=1. So đặt trước capacity với tăng dần. Thử nhỏ trước nếu máy hạn chế và ghi rõ cỡ chưa thử."
+    ],
+    "question": "Vì sao hàm sửa được ô nhưng không đổi len của bên gọi?",
+    "reason": "Header được truyền bằng bản sao trong khi mảng có thể dùng chung."
+  },
+  {
+    "chapter": 7,
+    "items": [
+      "Team chứa tên đội và danh sách cầu thủ. League chứa Teams và Wins ánh xạ tên đội tới số lần thắng. Tự dựng dữ liệu cho nhiều đội.",
+      "MatchResult nhận tên và điểm của hai đội, cập nhật Wins. Ranking trả tên đội theo số trận thắng. Tự nêu quy ước nếu bằng nhau rồi gọi từ main.",
+      "Ranker chỉ có Ranking trả []string. RankPrinter nhận Ranker và io.Writer, dùng io.WriteString in mỗi tên một dòng. Gọi từ main và thử bằng bộ đệm."
+    ],
+    "question": "Tại sao truyền *League được nhưng League có thể không được?",
+    "reason": "Nếu method cần thiết chỉ có pointer receiver thì chỉ tập method của con trỏ chứa nó."
+  },
+  {
+    "chapter": 8,
+    "items": [
+      "Viết hàm nhân đôi cho các kiểu số theo đề, thử kiểu số tự định nghĩa.",
+      "Printable kết hợp fmt.Stringer và kiểu nền int hoặc float64. Định nghĩa hai kiểu thỏa và thử in bằng hàm generic.",
+      "Cài danh sách liên kết đơn với T comparable, Add nối cuối, Insert chèn theo vị trí và Index trả -1 khi không có. Thử cả danh sách rỗng."
+    ],
+    "question": "Khi nào constraint any quá rộng?",
+    "reason": "Khi thân hàm cần một toán tử hoặc method không có trên tất cả kiểu."
+  },
+  {
+    "chapter": 9,
+    "items": [
+      "Dùng sentinel cho ID nhân viên sai và kiểm tra qua errors.Is.",
+      "Viết lỗi tên trường trống và dùng errors.As để lấy tên đó.",
+      "Gộp nhiều lỗi validation, bảo đảm vẫn tìm thấy từng nguyên nhân."
+    ],
+    "question": "Vì sao đổi %w thành %v làm hỏng kiểm tra nguyên nhân?",
+    "reason": "Thông điệp vẫn có thể giống nhau nhưng liên kết unwrap đã mất."
+  },
+  {
+    "chapter": 10,
+    "items": [
+      "Tạo module có Add nhận và trả int. Gắn tag v1.0.0 trong repo thử. Đây là bản thay thế cục bộ cho yêu cầu xuất bản trong sách.",
+      "Thêm Go doc cho package và Add kèm liên kết giải thích phép cộng của Math Is Fun ở tr.261, kiểm tra bằng go doc rồi gắn tag v1.0.1.",
+      "Định nghĩa Number kết hợp Integer và Float của golang.org/x/exp/constraints. Đổi Add sang generic, kiểm tra số nguyên và thực, cập nhật path /v2 và tag v2.0.0."
+    ],
+    "question": "Vì sao cần kiểm tra lại với workspace tắt?",
+    "reason": "Tham chiếu cục bộ có thể che lỗi version hoặc dependency chưa công bố."
+  },
+  {
+    "chapter": 11,
+    "items": [
+      "Nhúng english_rights.txt và các bản dịch UDHR theo mẫu LANGUAGE_rights.txt. Nhận một đối số chọn ngôn ngữ và in đúng tài liệu. Nếu dùng fixture tự viết, ghi rõ đây là bài thay thế.",
+      "Dùng go install với phiên bản staticcheck đã chọn. Chạy trên chương trình và sửa các chẩn đoán, ghi lại lần chạy sau.",
+      "Cross-build Windows ARM64. Nếu đang trên Windows ARM64, nhắm Linux AMD64. Ghi riêng kết quả build và bằng chứng chạy trên đích."
+    ],
+    "question": "Có cần chạy generate trước mọi lần chạy binary?",
+    "reason": "Chỉ khi cần tái sinh đầu vào build. Binary có sẵn không chạy generator."
+  },
+  {
+    "chapter": 12,
+    "items": [
+      "Dùng hai goroutine gửi mỗi bên 10 số qua một kênh, goroutine thứ ba in đủ 20. Hàm chỉ thoát sau khi in xong, xác nhận không còn worker.",
+      "Hai goroutine gửi mỗi bên 10 số qua kênh riêng. select đọc đủ, in số kèm nguồn, loại kênh cạn và đợi cả hai goroutine thoát.",
+      "Dùng sync.OnceValue tạo và cache map[int]float64 chứa math.Sqrt cho khóa 0 đến 99999. Gọi đồng thời, kiểm tra khóa đầu và cuối, ghi số lần thực sự dựng map. Tra bảng đã cache theo bước 1000 trong miền khóa."
+    ],
+    "question": "Làm sao phát hiện worker kẹt gửi sau khi caller bỏ đi?",
+    "reason": "Chặn collector trên fixture, hủy rồi chờ số worker còn sống về 0 trong hạn. Nếu không, kiểm tra đường thoát ở send."
+  },
+  {
+    "chapter": 13,
+    "items": [
+      "Viết server local trả giờ RFC3339, tiêm đồng hồ cố định khi test.",
+      "Thêm middleware log IP dạng JSON trên dữ liệu thử, kiểm tra tên trường.",
+      "Chọn JSON theo Accept, mặc định text khi thiếu header. Kiểm tra trường day_of_week, day_of_month, month, year, hour, minute và second trên cùng một thời điểm cố định."
+    ],
+    "question": "Tại sao phải đặt Content-Type trước Write?",
+    "reason": "Lần ghi đầu có thể chốt header và status nên thay đổi sau đó không tới client."
+  },
+  {
+    "chapter": 14,
+    "items": [
+      "Tạo hàm nhận giới hạn thời gian tính bằng ms, trả middleware func(http.Handler) http.Handler. Xác minh handler thấy deadline và tín hiệu hủy.",
+      "Cộng số ngẫu nhiên trong [0, 100000000) tới khi gặp 1234 hoặc hết 2 giây. In tổng, số lượt và nguyên nhân dừng. Dùng nguồn giả để thử cả hai nhánh.",
+      "Dùng middleware đọc log_level từ query và lưu mức debug hoặc info vào context. Viết hàm lấy mức cho Log. Thiếu hoặc sai mức thì không in gì."
+    ],
+    "question": "Hủy có chứng minh tác vụ đã kết thúc chưa?",
+    "reason": "Chưa. Cần đợi xác nhận worker đã dọn tài nguyên và trả về."
+  },
+  {
+    "chapter": 15,
+    "items": [
+      "Viết unit test cho Simple Web App của sách hoặc fixture tương đương. Ghi nhánh chưa phủ.",
+      "Tái hiện race trên bản sao thử, sửa và chạy lại cùng tải.",
+      "Fuzz parser, lưu input gây lỗi làm regression test."
+    ],
+    "question": "Khi nào test xanh vẫn chưa đủ?",
+    "reason": "Khi chưa chạy đúng tag, ca biên, đường tranh chấp hoặc assertion chưa kiểm tra hành vi cần thiết."
+  },
+  {
+    "chapter": 16,
+    "items": [
+      "Viết ValidateStringLength nhận struct và kiểm tra minStrlen của trường string. Bỏ qua trường kiểu khác và trường không tag. Từ chối đầu vào không phải struct, trả nil nếu hợp lệ và dùng errors.Join gom lỗi.",
+      "Đo layout OrderInfo và phiên bản sắp xếp lại, ghi GOARCH và offset thật.",
+      "Thử mini_calc của sách trong module cgo tách biệt. Ghi pending khi thiếu compiler C."
+    ],
+    "question": "Khi nào giữ cách đọc binary chuẩn thay vì ép con trỏ?",
+    "reason": "Khi cần tính di động, kiểm tra độ dài và quy định byte order rõ ràng, tránh phụ thuộc padding của máy."
+  }
+]

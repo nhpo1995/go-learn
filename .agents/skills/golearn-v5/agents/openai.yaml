@@ -1,0 +1,4 @@
+interface:
+  display_name: "GoLearn V6"
+  short_description: "Soạn và review bài tự học Go theo dự án V6"
+  default_prompt: "Dùng $golearn-v5 để triển khai và review bài V6, tách kiến thức khỏi project, rà 16 chương, giữ nguyên tiến độ học."

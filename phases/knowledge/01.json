@@ -1,0 +1,213 @@
+[
+  {
+    "id": "k1-1",
+    "before": "hello-0.1",
+    "title": "Toolchain và môi trường",
+    "body": "Go CLI điều phối compiler, linker và công cụ kiểm tra. Sau khi cài bộ Go đúng OS và CPU, mở terminal mới và chạy go version. Trên Windows, Get-Command go -All cho biết bản nào được PATH chọn.",
+    "edge": "So với JDK, go env GOOS GOARCH cho biết đích build. runtime.GOOS phản ánh đích của chương trình đã biên dịch. Nếu IDE và terminal lệch nhau, so đường dẫn SDK trước khi cài lại.",
+    "flow": [
+      "PATH",
+      "go version",
+      "compiler và linker",
+      "binary"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Hai terminal báo phiên bản khác nhau. Kiểm tra gì trước?",
+    "right": "Đường dẫn go",
+    "wrong": "Tên package",
+    "why": "Shell có thể giữ PATH cũ, tên package không chọn chương trình go.",
+    "topics": [
+      "1 · Installing the Go Tools",
+      "2 · Troubleshooting Your Go Installation",
+      "2 · Go Tooling"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"runtime\"\n\nfunc main() {\n\tfmt.Println(runtime.GOOS != \"\")\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"runtime\"\n\nfunc main() {\n\tfmt.Println(runtime.GOOS == \"unknown\")\n}\n"
+    ],
+    "practice": "So runtime.GOOS với chuỗi \"unknown\" bằng phép bằng. Chỉ in kết quả bool. Sau đó kiểm tra tên đích riêng bằng go env GOOS.",
+    "trace": "runtime.GOOS là tên hệ điều hành đích khi biên dịch, ví dụ windows hoặc linux. Toán tử != kiểm tra khác nhau. Tên đích có giá trị nên so với chuỗi rỗng cho true. Muốn biết đích nào, hãy in riêng runtime.GOOS.",
+    "debug": "Nếu go không được nhận diện, mở PowerShell mới và chạy Get-Command go -All. Nếu tìm được, so go version, go env GOROOT và đường dẫn SDK của IDE.",
+    "caseText": "Máy có hai SDK. Terminal báo phiên bản mới nhưng IDE báo phiên bản cũ. Cần lấy bằng chứng nào trước khi cài lại?",
+    "feedback": "So đường dẫn executable, SDK dự án và go version trong cùng thư mục. Nếu đường dẫn giống mà version khác, kiểm tra go env GOTOOLCHAIN và dòng go trong go.mod."
+  },
+  {
+    "id": "k1-2",
+    "before": "hello-0.1",
+    "title": "Module, package và điểm vào",
+    "body": "Trong thư mục trống, go mod init example.com/demo tạo go.mod đặt danh tính module. Các file cùng package trong một thư mục được biên dịch chung. Chương trình chạy được cần package main và func main() không tham số, không kết quả.",
+    "edge": "go run . biên dịch và chạy tạm. go build -o demo.exe . tạo file dùng lại chứa Go runtime. Sửa nguồn rồi chạy file cũ để phân biệt mã trên đĩa với binary đã liên kết.",
+    "flow": [
+      "go.mod + file .go",
+      "package main",
+      "linker",
+      "demo.exe"
+    ],
+    "expected": [
+      "build 1",
+      "build 2"
+    ],
+    "question": "Sửa nguồn thành bản 3 rồi chỉ chạy file đã build bản 2. Thấy gì?",
+    "right": "Bản 2",
+    "wrong": "Bản 3",
+    "why": "Hệ điều hành nạp byte đã build. Nó không tra lại nguồn.",
+    "topics": [
+      "3 · Your First Go Program",
+      "3 · Making a Go Module",
+      "4 · go build"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"build\", 1)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"build\", 2)\n}\n"
+    ],
+    "practice": "Đặt phiên bản trong biến nguyên có giá trị 2 rồi in cùng nhãn build. Build một lần, sửa biến trong nguồn rồi so go run với binary.",
+    "trace": "Trình biên dịch tìm hàm main trong package main. import \"fmt\" cho phép gọi Println để in hai đối số, cách nhau một khoảng trắng và kết thúc bằng xuống dòng. Chữ build chỉ là dữ liệu in ra.",
+    "debug": "Nếu go run probe.go chạy nhưng go build . lỗi, kiểm tra go env GOMOD và số file có func main. Lệnh theo file chỉ chọn file được nêu, còn dấu chấm chọn cả package.",
+    "caseText": "Đặt hai file có main vào cùng một thư mục module. Tại sao chạy riêng từng file được mà build dấu chấm thất bại?",
+    "feedback": "Package chỉ có thể khai báo main một lần. Trong module thử chỉ giữ một điểm vào hoặc tách hai chương trình thành hai thư mục. Kiểm tra lại bằng go build . sau khi tách.",
+    "extension": "Lab build bản A trong thư mục tạm, sửa file thành B và chạy lại cả hai cách. Đọc log theo thứ tự. go run . phải in B trong khi binary cũ vẫn in A."
+  },
+  {
+    "id": "k1-3",
+    "before": "hello-0.1",
+    "title": "Định dạng và lỗi Printf",
+    "body": "Go chèn dấu chấm phẩy sau một số token cuối dòng. Xuống dòng trước dấu { sau điều kiện if có thể kết thúc câu sớm. go fmt ./... chuẩn hóa file parse được, không sửa cú pháp sai.",
+    "edge": "go vet ./... phân tích mẫu đáng ngờ như %d thiếu số. Printf nhận danh sách đối số linh hoạt nên compiler có thể chấp nhận. Thử bỏ đối số ở bản sao rồi so go build với go vet.",
+    "flow": [
+      "nguồn",
+      "parse",
+      "fmt chuẩn hóa",
+      "vet đối chiếu format"
+    ],
+    "expected": [
+      "n=2",
+      "n=5"
+    ],
+    "question": "Thiếu đối số %d, công cụ nào phân tích format?",
+    "right": "go vet",
+    "wrong": "go fmt",
+    "why": "fmt tập trung hình thức. vet kiểm tra quan hệ giữa chuỗi format và đối số.",
+    "topics": [
+      "5 · go fmt",
+      "7 · go vet"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"n=%d\", 2)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"n=%d\", 5)\n}\n"
+    ],
+    "practice": "Đổi giá trị thành 5, giữ đúng format n=%d. Sau khi test qua, bỏ riêng đối số để xem chẩn đoán vet.",
+    "trace": "Printf đọc n= như văn bản và dùng %d cho một số nguyên hệ thập phân. Khác Println, nó không tự xuống dòng. go fmt là lệnh định dạng nguồn, khác package fmt dùng khi chạy.",
+    "debug": "Nếu thấy %!d(MISSING), đếm placeholder và đối số. Nếu thấy expected ... khi format, kiểm tra cú pháp và dấu ngoặc trước. Chạy go vet probe.go sau khi sửa.",
+    "caseText": "Đổi đối số từ số 2 thành chuỗi \"2\" nhưng giữ %d. Tại sao lỗi chỉ xuất hiện khi vet hoặc chạy?",
+    "feedback": "Chữ ký nhận đối số linh hoạt nên compiler vẫn nhận chuỗi. %d yêu cầu số nguyên. So với %s cho chuỗi, kiểm tra vet và stdout sau sửa.",
+    "extension": "So mã thoát khi build và vet cùng một file thiếu đối số. Lab chủ ý để vet báo lỗi, sau đó sửa đối số và kiểm tra lại. PASS nghĩa là nó phát hiện đúng cả hai trạng thái."
+  },
+  {
+    "id": "k1-4",
+    "before": "hello-0.2",
+    "title": "IDE và môi trường chạy",
+    "body": "VS Code dùng extension Go và gopls để hiểu package. GoLand quản lý SDK và cấu hình chạy. Mở thư mục chứa go.mod rồi so working directory, SDK và biến môi trường với terminal.",
+    "edge": "Playground chạy trên sandbox, có giới hạn thời gian và tài nguyên. Không đưa mã riêng lên đó. Theo lựa chọn của bạn, dùng bản chạy local thay thế và giữ ghi chú đã bỏ qua.",
+    "flow": [
+      "thư mục IDE",
+      "module được nhận diện",
+      "SDK được chọn",
+      "log chạy"
+    ],
+    "expected": [
+      "app",
+      "lib"
+    ],
+    "question": "Chỉ IDE báo không thấy module. Nên kiểm tra gì?",
+    "right": "Thư mục mở và SDK",
+    "wrong": "Đổi Println thành Printf",
+    "why": "Module phụ thuộc thư mục và cấu hình công cụ. Cách in không đổi vị trí go.mod.",
+    "topics": [
+      "8 · Choose Your Tools",
+      "8 · Visual Studio Code",
+      "9 · GoLand",
+      "10 · The Go Playground"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"path/filepath\"\n\nfunc main() {\n\tfmt.Println(filepath.Base(\"demo/app\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"path/filepath\"\n\nfunc main() {\n\tfmt.Println(filepath.Base(\"demo/lib\"))\n}\n"
+    ],
+    "practice": "Đổi đường dẫn thành demo/lib rồi in phần cuối bằng filepath.Base. Thử thay cả thư mục cha.",
+    "trace": "filepath.Base chỉ lấy thành phần cuối của path. Nó có thể trả app dù thư mục không tồn tại. Khi chạy từ IDE, đường dẫn tương đối được giải theo thư mục làm việc mà IDE chọn.",
+    "debug": "Dùng Get-Location và go env GOMOD ở hai terminal. Trong cấu hình Run, kiểm tra Working directory, file đích và package đích tách biệt.",
+    "caseText": "Terminal đọc được ./config.json, IDE báo thiếu file dù chạy cùng binary. Kiểm tra giả thuyết này thế nào?",
+    "feedback": "In thư mục hiện hành bằng os.Getwd ở cả hai lần chạy và kiểm tra lỗi trả về. Đặt cùng thư mục làm việc rồi thử lại mà không thay nội dung file.",
+    "extension": "Chạy cùng một binary từ hai thư mục có file config.txt khác nhau. Quan sát dữ liệu được đọc khi dùng đường dẫn tương đối, rồi đối chiếu với working directory trong IDE."
+  },
+  {
+    "id": "k1-5",
+    "before": "hello-0.2",
+    "title": "Makefile và quan hệ phụ thuộc",
+    "body": "Dòng build: vet yêu cầu Make cập nhật vet trước khi chạy recipe build. Recipe thường bắt đầu bằng tab. Make dùng timestamp để xét target file, còn .PHONY buộc target hành động được xét dù có file trùng tên.",
+    "edge": "Mặc định là mục tiêu đầu phù hợp hoặc .DEFAULT_GOAL. Dùng make -n build để xem kế hoạch ở lab này. Lệnh lỗi thường chặn target phụ thuộc. File exe cũ có thể vẫn còn.",
+    "flow": [
+      "fmt",
+      "vet",
+      "nếu mã 0 mới build",
+      "binary mới"
+    ],
+    "expected": [
+      "build",
+      "stop"
+    ],
+    "question": "make vet có tự gọi build phụ thuộc vào vet?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Make đi từ mục tiêu được yêu cầu về các điều kiện tiên quyết, không chạy mọi bên sử dụng nó.",
+    "topics": [
+      "12 · Makefiles"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tok := true\n\tif ok {\n\t\tfmt.Println(\"build\")\n\t} else {\n\t\tfmt.Println(\"stop\")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\texitCode := 1\n\tif exitCode == 0 {\n\t\tfmt.Println(\"build\")\n\t} else {\n\t\tfmt.Println(\"stop\")\n\t}\n}\n"
+    ],
+    "practice": "Thay biến bool bằng mã thoát nguyên của vet. Thử mã 1 trước, chỉ in stop. Cho chạy build khi mã là 0. Sau khi test qua, tự thử thêm mã 0 và 2.",
+    "trace": "Biến ok mô phỏng lệnh kiểm tra thành công. Nhánh if chỉ cho thấy quyết định chạy hay dừng. Với Make thật, dòng build: vet khai báo quan hệ và dòng có tab bên dưới mới là lệnh build.",
+    "debug": "Chạy make -n build để xem kế hoạch. Sau khi chạy thật, ghi ngay $LASTEXITCODE. Nếu gặp missing separator hãy kiểm tra tab đầu dòng recipe, không sửa mã Go theo lỗi này.",
+    "caseText": "Trong thư mục thử có file tên clean, Make báo up to date dù muốn chạy lệnh dọn. Vì sao và sửa ở đâu?",
+    "feedback": "Make coi tên đó là target file đã có. Khai báo clean trong .PHONY để mỗi lần yêu cầu đều chạy recipe. Xem kế hoạch trước rồi kiểm tra chỉ binary thử bị dọn.",
+    "extension": "Cần GNU Make trên PATH. Lab này tự tạo Makefile thử riêng. Lần đầu vet lỗi nên log không được có bước build. Sau khi thêm đối số, build chạy. Đây là fixture mẫu, vẫn cần làm phần clean trong lab 1.3 của bạn."
+  },
+  {
+    "id": "k1-6",
+    "before": "hello-0.2",
+    "title": "Tương thích và cập nhật Go",
+    "body": "Cam kết Go 1 tập trung vào mã nguồn đúng đặc tả và API được bảo đảm. Không suy ra định dạng binary, cờ công cụ hay hành vi phụ thuộc lỗi triển khai sẽ giữ nguyên.",
+    "edge": "Trước cập nhật ghi go version, go env GOTOOLCHAIN và go version -m trên binary. Sau nâng cấp chạy lại test và build. Ví dụ so phiên bản theo số, tránh so từ điển.",
+    "flow": [
+      "nguồn cũ",
+      "toolchain mới",
+      "test lại",
+      "build lại"
+    ],
+    "expected": [
+      "1",
+      "-1"
+    ],
+    "question": "Một script hỏng vì cờ lệnh đổi. Đã chứng minh Go phá tương thích nguồn chưa?",
+    "right": "Chưa",
+    "wrong": "Rồi",
+    "why": "Cần tách hợp đồng của công cụ khỏi đặc tả ngôn ngữ và thư viện.",
+    "topics": [
+      "13 · The Go Compatibility Promise",
+      "14 · Staying Up-to-Date"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"go/version\"\n\nfunc main() {\n\tfmt.Println(version.Compare(\"go1.10\", \"go1.9\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"go/version\"\n\nfunc main() {\n\tfmt.Println(version.Compare(\"go1.10\", \"go1.11\"))\n}\n"
+    ],
+    "practice": "So go1.10 với go1.11 bằng API version. Kiểm tra lại với hai phiên bản bằng nhau.",
+    "trace": "version.Compare hiểu 10 là số lớn hơn 9 nên trả 1. Bằng nhau trả 0 và nhỏ hơn trả -1. So chuỗi trực tiếp có thể đặt go1.10 trước go1.9 vì ký tự đầu của phần minor là 1.",
+    "debug": "Kiểm tra version.IsValid trước khi so. Chuỗi sai định dạng có thể cùng được xếp dưới bản hợp lệ. Không dựa vào riêng kết quả 0 để xác nhận hai SDK hợp lệ.",
+    "caseText": "Sau cập nhật, go version đã đổi nhưng go version -m trên demo.exe vẫn báo bản cũ. Có cần hạ SDK không?",
+    "feedback": "Không. Hai lệnh đang đọc toolchain hiện dùng và thông tin đóng trong file đã build. Build ra tên khác, kiểm tra exit code rồi so metadata hai file."
+  }
+]

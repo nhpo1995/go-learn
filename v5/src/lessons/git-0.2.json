@@ -1,0 +1,69 @@
+{
+  "title": "Một rename chiếm bao nhiêu trường?",
+  "rule": "Trong status --porcelain=v1 -z, XY mô tả index và working tree. Với rename, path mới đi trước, sau NUL là path cũ. Parser phải tiêu thụ cả hai trước khi đọc XY tiếp theo.",
+  "detail": "MM có hai nhóm thay đổi trên cùng file. ?? là untracked. Với trạng thái chưa hỗ trợ, giữ raw thay vì kết luận clean. Lỗi chạy Git khác danh sách trống hợp lệ.",
+  "tip": "Thử fixture R kèm hai path rồi ?? kèm một path. Nếu đếm ba thay đổi, kiểm tra con trỏ đọc sau rename. Mỗi worktree trả một kết quả riêng, kể cả khi timeout.",
+  "paths": [
+    [
+      "Sửa",
+      "M  a␀",
+      "đọc một trường",
+      "1 thay đổi"
+    ],
+    [
+      "Đổi tên",
+      "R  b␀a␀",
+      "đọc hai trường",
+      "1 thay đổi"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ts := \"M  a\\x00\"\n\tfmt.Println(strings.Count(s, \"\\x00\"))\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ts := \"R  b\\x00a\\x00\"\n\tfmt.Println(strings.Count(s, \"\\x00\"))\n}\n"
+  ],
+  "outputs": [
+    "1",
+    "2"
+  ],
+  "signature": "FieldsFor(xy string) int",
+  "spec": "Lab hỗ trợ R hoặc C ở một trong hai vị trí dùng 2 trường. M ,  M, MM và ?? dùng 1. Mã sai độ dài trả 0. Mã khác đủ hai byte tạm giữ 1 trường raw.",
+  "cases": [
+    [
+      "\"R \"",
+      "2"
+    ],
+    [
+      "\" C\"",
+      "2"
+    ],
+    [
+      "\"MM\"",
+      "1"
+    ],
+    [
+      "\"??\"",
+      "1"
+    ],
+    [
+      "\"M\"",
+      "0"
+    ]
+  ],
+  "question": "MM a và ?? b. Có bao nhiêu file thay đổi?",
+  "answers": [
+    "2",
+    "3",
+    "1"
+  ],
+  "why": "a vừa staged vừa unstaged vẫn là một file. b là một file untracked.",
+  "experiment": "Dùng fixture gồm R, path mới, path cũ rồi ?? với NUL đúng vị trí. Cho thêm một runner giả trả exit khác 0. Ghi số record và trạng thái từng repo.",
+  "transfer": {
+    "question": "Lệnh Git lỗi và stdout rỗng, hiện gì?",
+    "answers": [
+      "Lỗi riêng tại repo",
+      "Clean",
+      "Dirty"
+    ],
+    "why": "Chưa có kết quả đáng tin cậy. Kiểm tra lỗi process trước khi dùng output."
+  }
+}

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "k4-1",
+    "before": "hello-1.0",
+    "title": "Block, if và che biến",
+    "body": "Go tìm tên từ block gần nhất ra ngoài. if có thể khởi tạo biến trước dấu chấm phẩy. Biến đó sống trong điều kiện, thân if và else. Khác Java, Go cho phép khai báo trùng tên ở block con.",
+    "edge": "Dùng = để sửa biến hiện có. Với := trong block con, tên mới có thể che biến bên ngoài, kể cả err. In giá trị ở cả hai phía dấu ngoặc để chẩn đoán.",
+    "flow": [
+      "n ngoài 1",
+      "n trong 2",
+      "hết block",
+      "đọc lại n ngoài"
+    ],
+    "expected": [
+      "2 1",
+      "2 2"
+    ],
+    "question": "Biến khởi tạo trong if có dùng ở else được không?",
+    "right": "Có",
+    "wrong": "Không",
+    "why": "Cả hai nhánh thuộc phạm vi của câu if.",
+    "topics": [
+      "67 · Blocks",
+      "68 · Shadowing Variables",
+      "71 · if"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tif true {\n\t\tn := 2\n\t\tfmt.Print(n, \" \")\n\t}\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tif true {\n\t\tn = 2\n\t\tfmt.Print(n, \" \")\n\t}\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Sửa để phép gán ở if cập nhật n ngoài block. In n hai lần.",
+    "trace": "Khi vào if, khai báo n mới chỉ có hiệu lực bên trong cặp ngoặc. Print đầu lấy 2 của biến trong. Println sau khi ra khỏi block quay lại biến ngoài vẫn bằng 1.",
+    "debug": "Tìm := gần nhất trước chỗ thấy giá trị cũ. Nếu cùng tên có mặt trong block con, so địa chỉ bằng &n ở hai nơi trong bản thử.",
+    "caseText": "n ngoài bằng 3. Trong if viết n := n + 1 rồi in n. Sau if in n lần nữa. Kết quả?",
+    "feedback": "In 4 rồi 3. Vế phải dùng n ngoài vì n mới chưa bắt đầu phạm vi tại vế phải của chính khai báo."
+  },
+  {
+    "id": "k4-2",
+    "before": "hello-1.0",
+    "title": "Vòng lặp và điểm dừng",
+    "body": "Go dùng for cho bốn dạng. Dạng đầy đủ có khởi tạo, điều kiện và bước sau. Dạng chỉ điều kiện tương đương while. for không điều kiện chạy đến break hoặc return. range đi qua dữ liệu.",
+    "edge": "continue bỏ phần còn lại của lượt, vẫn chạy bước sau ở dạng đầy đủ. Ở vòng chỉ điều kiện, quên cập nhật trước continue có thể làm lặp vô hạn. Khi đọc dòng, kiểm tra Scan và Err riêng.",
+    "flow": [
+      "i = 1",
+      "kiểm tra",
+      "xử lý hoặc bỏ qua",
+      "i++"
+    ],
+    "expected": [
+      "4",
+      "1"
+    ],
+    "question": "break tại i=2 có chạy lượt i=3 không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "break rời vòng hiện tại, continue chỉ kết thúc lượt.",
+    "topics": [
+      "72 · for, Four Ways",
+      "72 · The Complete for Statement",
+      "73 · The Condition-Only for Statement",
+      "74 · The Infinite for Statement",
+      "75 · break and continue"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsum := 0\n\tfor i := 1; i <= 3; i++ {\n\t\tif i == 2 {\n\t\t\tcontinue\n\t\t}\n\t\tsum += i\n\t}\n\tfmt.Println(sum)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsum := 0\n\tfor i := 1; i <= 3; i++ {\n\t\tif i == 2 {\n\t\t\tbreak\n\t\t}\n\t\tsum += i\n\t}\n\tfmt.Println(sum)\n}\n"
+    ],
+    "practice": "Dừng hẳn vòng tại 2 thay vì bỏ qua lượt. So tổng với cách dùng continue.",
+    "trace": "Ba lượt lần lượt đi qua 1, 2 và 3. Tại 2, continue bỏ phép cộng và chuyển tới i++. Vì vậy chỉ 1 và 3 vào tổng. break tại cùng vị trí bỏ luôn lượt cuối.",
+    "debug": "Vòng kiểu for condition không có bước sau tự động. Nếu trước continue chưa cập nhật biến điều khiển, cùng một giá trị sẽ quay lại mãi. Thử ghi i theo từng lượt.",
+    "caseText": "Có switch trong for. break không nhãn đặt trong switch thoát tới đâu?",
+    "feedback": "Ra khỏi switch gần nhất, vòng for vẫn có thể chạy tiếp. Muốn ra khỏi vòng ngoài, đặt nhãn trước for rồi break kèm nhãn."
+  },
+  {
+    "id": "k4-3",
+    "before": "expense-0.1",
+    "title": "range, nhãn và vòng lồng",
+    "body": "Trên slice, range trả index và bản sao phần tử. Muốn ghi lại thì sửa qua index. Trên map nhận key và value. Trên channel nhận từng giá trị đến khi đóng và đọc hết.",
+    "edge": "Với vòng lồng, break chỉ thoát cấu trúc gần nhất. Đặt nhãn trước vòng ngoài và break kèm nhãn để thoát cả hai. Chọn for thường khi cần điều khiển bước nhảy.",
+    "flow": [
+      "vòng ngoài",
+      "vòng trong gặp đích",
+      "break có nhãn",
+      "thoát cả hai"
+    ],
+    "expected": [
+      "[1 2]",
+      "[2 3]"
+    ],
+    "question": "Chỉ lấy một biến range trên slice thì nhận gì?",
+    "right": "Index",
+    "wrong": "Giá trị phần tử",
+    "why": "Giá trị nằm ở vị trí thứ hai. Dùng dấu gạch dưới bỏ index.",
+    "topics": [
+      "76 · The for-range Statement",
+      "82 · Labeling Your for Statements",
+      "83 · Choosing the Right for Statement"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []int{1, 2}\n\tfor i, v := range a {\n\t\tv++\n\t\t_ = i\n\t}\n\tfmt.Println(a)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []int{1, 2}\n\tfor i, v := range a {\n\t\tv++\n\t\ta[i] = v\n\t}\n\tfmt.Println(a)\n}\n"
+    ],
+    "practice": "Tăng từng phần tử thật qua index. Thử slice rỗng.",
+    "trace": "Mỗi lượt nhận bản sao số ở v. v++ tăng bản sao, _ = i chỉ đánh dấu đã bỏ chỉ số. Không có thao tác nào ghi ngược vào a. Với slice con trỏ, sửa đối tượng qua con trỏ lại có thể thấy được.",
+    "debug": "Nếu cần cả đọc và ghi, so a[i] với v ngay sau phép tăng. Khi lồng hai vòng, ghi cặp chỉ số để biết nhãn đã thoát đúng vòng nào.",
+    "caseText": "Vòng ngoài có 3 lượt, vòng trong luôn break ngay sau khi in một dấu chấm. Có bao nhiêu dấu chấm nếu không dùng nhãn và nếu break tới vòng ngoài?",
+    "feedback": "Không nhãn có 3 dấu chấm. Nhãn đặt trước vòng ngoài và break đến nhãn đó chỉ in 1 dấu chấm."
+  },
+  {
+    "id": "k4-4",
+    "before": "utility-1.0",
+    "title": "switch và điều kiện có thứ tự",
+    "body": "switch x so giá trị với các case theo thứ tự và dừng sau nhánh khớp. Một nhánh có thể liệt kê nhiều giá trị. Khác switch cổ điển Java, không cần break sau mỗi nhánh.",
+    "edge": "switch bỏ biểu thức tương đương kiểm tra true. Đặt điều kiện hẹp trước điều kiện rộng. Dùng if khi chỉ có một điều kiện ngắn. fallthrough chạy thân nhánh kế mà không kiểm tra điều kiện của nó.",
+    "flow": [
+      "n = 12",
+      "n ≥ 10 đúng",
+      "chọn lớn",
+      "bỏ nhánh sau"
+    ],
+    "expected": [
+      "large",
+      "small"
+    ],
+    "question": "Đặt n>0 trước n>=10 thì 12 vào nhánh nào?",
+    "right": "n>0",
+    "wrong": "n>=10",
+    "why": "Go lấy nhánh đúng đầu tiên, không tìm điều kiện cụ thể nhất.",
+    "topics": [
+      "84 · switch",
+      "87 · Blank Switches",
+      "89 · Choosing Between if and switch"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 12\n\tswitch {\n\tcase n >= 10:\n\t\tfmt.Println(\"large\")\n\tcase n > 0:\n\t\tfmt.Println(\"small\")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 4\n\tswitch {\n\tcase n >= 10:\n\t\tfmt.Println(\"large\")\n\tcase n > 0:\n\t\tfmt.Println(\"small\")\n\t}\n}\n"
+    ],
+    "practice": "Giảm input còn 4 và thêm nhánh default cho số âm. Kiểm tra thứ tự case.",
+    "trace": "switch không biểu thức thử từng điều kiện như if nối tiếp. Với 12, cả hai điều kiện đều đúng nhưng nhánh đầu được chọn và switch kết thúc. Không cần break thủ công.",
+    "debug": "Nếu nhánh đặc biệt không bao giờ tới, kiểm tra điều kiện tổng quát có đứng trước không. Thử bốn mốc -1, 0, 9, 10 và xem có cần default.",
+    "caseText": "Nếu nhánh large kết thúc bằng fallthrough và case kế kiểm tra n âm, n=12 có chạy thân case kế không?",
+    "feedback": "Có. fallthrough chuyển thẳng vào thân case tiếp theo mà không kiểm tra biểu thức case đó. Không dùng để thay thế chuỗi if độc lập."
+  },
+  {
+    "id": "k4-5",
+    "before": "utility-1.0",
+    "title": "goto và giới hạn phạm vi",
+    "body": "goto chuyển đến nhãn trong cùng hàm. Không được nhảy vào block sâu hơn hoặc vượt qua khai báo khiến một biến mới lọt vào phạm vi mà chưa khởi tạo.",
+    "edge": "Ưu tiên return để thoát hàm và break có nhãn cho vòng lồng. Để thử lỗi, thay n++ bằng m := 2 và thêm m vào Println(n, m). Lệnh goto sẽ nhảy qua khai báo m vào nơi m có hiệu lực.",
+    "flow": [
+      "điều kiện",
+      "goto end",
+      "bỏ qua phép tăng",
+      "in n"
+    ],
+    "expected": [
+      "1",
+      "2"
+    ],
+    "question": "Có thể goto vào giữa thân if từ bên ngoài không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Luồng nhảy không được đi vào block lồng.",
+    "topics": [
+      "89 · goto—Yes, goto"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tif true {\n\t\tgoto end\n\t}\n\tn++\nend:\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tif false {\n\t\tgoto end\n\t}\n\tn++\nend:\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Cho phép thực hiện n++ rồi thay goto bằng if với kết quả tương đương.",
+    "trace": "Nhãn end chỉ vị trí tiếp tục. Khi điều kiện đúng, chương trình nhảy qua n++ nên không có lần tăng nào. Nhãn không tạo một hàm hay một block mới.",
+    "debug": "Nếu compiler báo jumps over declaration, xem biến nào vừa được khai báo giữa goto và nhãn và vẫn còn trong phạm vi tại nhãn. Ưu tiên đổi cấu trúc điều kiện.",
+    "caseText": "Có thể dùng goto từ hàm gọi để tới nhãn trong hàm được gọi không?",
+    "feedback": "Không. Nhãn chỉ thuộc hàm hiện tại. Nếu muốn báo dừng từ hàm con, trả kết quả để bên gọi quyết định."
+  }
+]

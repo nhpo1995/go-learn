@@ -1,0 +1,136 @@
+[
+  {
+    "id": "k14-1",
+    "before": "monitor-0.1",
+    "title": "Context và dữ liệu theo request",
+    "body": "Context truyền tín hiệu dừng, thời hạn và metadata xuyên chuỗi gọi. Đặt ctx context.Context ở vị trí đầu. Dùng request.Context trong handler. Background là gốc không hủy, TODO biểu thị chưa biết context phù hợp.",
+    "edge": "WithValue tạo context con, không sửa cha. Dùng kiểu khóa riêng để tránh đụng tên. Chỉ truyền metadata như request ID. Giá trị nghiệp vụ bắt buộc nên là tham số rõ ràng, không dựa vào thread-local như trong Java.",
+    "flow": [
+      "cha",
+      "WithValue",
+      "con thấy ID",
+      "cha không đổi"
+    ],
+    "expected": [
+      "R",
+      "<nil>"
+    ],
+    "question": "Một child gắn ID có đổi dữ liệu của sibling không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Tra cứu đi từ con lên cha. Thêm giá trị chỉ tạo một nhánh mới.",
+    "topics": [
+      "349 · What Is the Context?",
+      "352 · Values"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\ttype key int\n\tparent := context.Background()\n\tchild := context.WithValue(parent, key(1), \"R\")\n\t_ = child\n\tfmt.Println(child.Value(key(1)))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\ttype key int\n\tparent := context.Background()\n\tchild := context.WithValue(parent, key(1), \"R\")\n\t_ = child\n\tfmt.Println(parent.Value(key(1)))\n}\n"
+    ],
+    "practice": "Đọc từ cha thay vì con, giữ nguyên khóa. Tránh để child thành biến không dùng.",
+    "trace": "WithValue tạo một nút mang cặp key(1) và R. Tìm trên child thấy ngay cặp này. Tìm trên parent không thể đi xuống child. Kiểu khóa cũng tham gia phép so.",
+    "debug": "Nếu Value trả nil, kiểm tra cả giá trị và kiểu khóa, sau đó xem có chỗ tạo Background giữa chuỗi request không. Dùng assertion hai kết quả cho metadata tùy chọn.",
+    "caseText": "Middleware gắn ID bằng khóa kiểu riêng key(1), handler lại lấy bằng số int(1). Có tìm thấy không?",
+    "feedback": "Không. Kiểu động khác nhau nên khóa không bằng nhau. Đóng gói hàm gắn và đọc trong cùng package để tránh lệch khóa."
+  },
+  {
+    "id": "k14-2",
+    "before": "monitor-0.2",
+    "title": "Lan truyền tín hiệu hủy",
+    "body": "WithCancel trả context con và hàm cancel. Khi hủy cha, Done của con đóng theo. Hủy con không hủy cha hoặc sibling. Gọi cancel sớm khi hoàn tất để nhả tài nguyên.",
+    "edge": "ctx.Err cho biết canceled hay deadline exceeded. Với WithCancelCause, context.Cause giữ lý do cụ thể. Hàm cancel chỉ phát tín hiệu, không đợi worker đã thoát.",
+    "flow": [
+      "gốc",
+      "nhánh A và B",
+      "hủy A",
+      "B còn hoạt động"
+    ],
+    "expected": [
+      "false true",
+      "true true"
+    ],
+    "question": "Cần xác nhận worker kết thúc sau cancel bằng gì?",
+    "right": "WaitGroup hoặc tín hiệu hoàn tất",
+    "wrong": "Chỉ gọi cancel lần hai",
+    "why": "Hủy không phải thao tác join. Worker cần thời gian để dọn tài nguyên.",
+    "topics": [
+      "358 · Cancellation"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\troot, stop := context.WithCancel(context.Background())\n\tdefer stop()\n\tchild, cancel := context.WithCancel(root)\n\tdefer cancel()\n\tcancel()\n\tfmt.Println(root.Err() != nil, child.Err() != nil)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\troot, stop := context.WithCancel(context.Background())\n\tdefer stop()\n\tchild, cancel := context.WithCancel(root)\n\tdefer cancel()\n\tstop()\n\tfmt.Println(root.Err() != nil, child.Err() != nil)\n}\n"
+    ],
+    "practice": "Hủy cha rồi kiểm tra cả hai Err. Đổi lại thành hủy riêng con.",
+    "trace": "root có hàm stop và child có cancel. Hủy child chỉ làm child.Err khác nil. Hủy root làm cả hai bị hủy. defer cancel chạy sau khi đã in nên không thay đổi giá trị vừa quan sát.",
+    "debug": "Nếu mọi tác vụ dừng cùng lúc khi một request kết thúc, xem chúng có dùng nhầm một context gốc được hủy chung hay không. Ghi ctx.Err và context.Cause ngay chỗ thoát.",
+    "caseText": "Nếu A và B là hai con của cùng root, hủy A rồi mới hủy root, tại sao B chỉ dừng sau lệnh thứ hai?",
+    "feedback": "Việc hủy truyền từ cha xuống con. Nhánh A không gửi hủy ngược lên cha, nên B còn hoạt động đến khi nhận tín hiệu từ root."
+  },
+  {
+    "id": "k14-3",
+    "before": "monitor-0.1",
+    "title": "Deadline và ngân sách thời gian",
+    "body": "WithDeadline nhận thời điểm tuyệt đối. WithTimeout nhận khoảng từ lúc tạo. Hạn hữu hiệu của con không thể muộn hơn hạn cha. Truyền cùng ngân sách qua retry để tránh kéo dài vô hạn.",
+    "edge": "Đặt defer cancel sau khi tạo. Khi chia chặng, chừa thời gian dọn dữ liệu và trả response. Probe dùng hai mốc tương lai với cùng gốc để so hạn mà không ngủ.",
+    "flow": [
+      "cha còn 2 s",
+      "con xin 5 s",
+      "giới hạn bởi cha",
+      "còn tối đa 2 s"
+    ],
+    "expected": [
+      "1h0m0s",
+      "2h0m0s"
+    ],
+    "question": "Tạo con có timeout dài hơn có kéo dài deadline cha?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Tín hiệu hủy từ cha vẫn lan xuống toàn bộ nhánh.",
+    "topics": [
+      "363 · Contexts with Deadlines"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"time\"\nimport \"context\"\n\nfunc main() {\n\tt := time.Now()\n\tp, c := context.WithDeadline(context.Background(), t.Add(2*time.Hour))\n\tdefer c()\n\ts, k := context.WithDeadline(p, t.Add(1*time.Hour))\n\tdefer k()\n\td, _ := s.Deadline()\n\tfmt.Println(d.Sub(t))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"time\"\nimport \"context\"\n\nfunc main() {\n\tt := time.Now()\n\tp, c := context.WithDeadline(context.Background(), t.Add(2*time.Hour))\n\tdefer c()\n\ts, k := context.WithDeadline(p, t.Add(5*time.Hour))\n\tdefer k()\n\td, _ := s.Deadline()\n\tfmt.Println(d.Sub(t))\n}\n"
+    ],
+    "practice": "Cho con yêu cầu 5 giờ trên ngân sách 2 giờ. In độ dài từ cùng mốc gốc.",
+    "trace": "Cả hai deadline đều tính từ t nên phép trừ không bị sai vì thời gian khởi tạo. Con xin một giờ sớm hơn hạn hai giờ nên chọn một giờ. Đổi thành năm giờ vẫn bị cha giới hạn.",
+    "debug": "Nếu tổng thời gian retry vượt hạn, tìm xem mỗi lần có tạo context từ Background thay vì từ cha ban đầu không. So Deadline ở đầu từng chặng, không chỉ so timeout cấu hình.",
+    "caseText": "Ngân sách chung 2 giây, đã dùng 1,6 giây. Con xin thêm 1 giây. Còn tối đa bao lâu?",
+    "feedback": "Khoảng 0,4 giây, bỏ qua overhead. Hạn tuyệt đối của cha vẫn giữ nguyên, không cộng thêm thời gian cho từng lần thử."
+  },
+  {
+    "id": "k14-4",
+    "before": "monitor-0.2",
+    "title": "Đưa hủy vào code của mình",
+    "body": "Vòng tính toán dài phải kiểm tra ctx.Err tại điểm an toàn. Khi chờ kênh, dùng select với Done. Với HTTP hoặc SQL, truyền context xuống API có hỗ trợ thay vì chỉ kiểm tra lúc bắt đầu.",
+    "edge": "Dừng nhận việc mới, hủy tác vụ đang chạy, chờ hoàn tất rồi mới đóng tài nguyên. Nếu thao tác nền không hỗ trợ hủy, cần giới hạn riêng và mô tả độ trễ dừng.",
+    "flow": [
+      "cancel",
+      "Done đóng",
+      "kiểm tra trong loop",
+      "return lỗi",
+      "báo đã dừng"
+    ],
+    "expected": [
+      "2",
+      "4"
+    ],
+    "question": "Chỉ lưu ctx trong biến mà không dùng có tự dừng loop không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Context là cơ chế hợp tác, không ép goroutine ngừng chạy.",
+    "topics": [
+      "367 · Context Cancellation in Your Own Code"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\tctx, c := context.WithCancel(context.Background())\n\tdefer c()\n\tn := 0\n\tfor i := range 5 {\n\t\tif i == 2 {\n\t\t\tc()\n\t\t}\n\t\tif ctx.Err() != nil {\n\t\t\tbreak\n\t\t}\n\t\tn++\n\t}\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\tctx, c := context.WithCancel(context.Background())\n\tdefer c()\n\tn := 0\n\tfor i := range 5 {\n\t\tif i == 4 {\n\t\t\tc()\n\t\t}\n\t\tif ctx.Err() != nil {\n\t\t\tbreak\n\t\t}\n\t\tn++\n\t}\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Dời tín hiệu hủy tới lượt i=4, kiểm tra không tăng biến đếm sau khi hủy.",
+    "trace": "Lượt 0 và 1 đều tăng n. Tại i=2, cancel diễn ra trước kiểm tra Err, nên vòng thoát trước n++. Chuyển kiểm tra xuống sau n++ làm phát sinh một lần xử lý thừa.",
+    "debug": "Nếu context đã hủy nhưng worker không thoát, tìm lệnh chặn hiện tại. Kiểm tra Err ở đầu vòng không giúp worker đang kẹt giữa một lần nhận hoặc ghi.",
+    "caseText": "Đặt if ctx.Err() != nil trước khi nhận từ kênh rỗng. Nếu hủy ngay sau kiểm tra, worker có chắc thoát không?",
+    "feedback": "Không. Cần đợi việc nhận và Done trong cùng select để tín hiệu hủy có thể giải phóng đúng điểm chặn."
+  }
+]

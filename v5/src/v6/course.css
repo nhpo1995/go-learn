@@ -1,0 +1,355 @@
+.v6 {
+  min-height: 100vh;
+  overflow-wrap: anywhere;
+}
+.v6 a {
+  text-decoration: none;
+  font-weight: 600;
+}
+.v6 a:hover {
+  text-decoration: underline;
+}
+.v6 .top {
+  max-width: 1150px;
+  gap: 24px;
+}
+.v6 .brand {
+  margin-right: auto;
+  color: #162846;
+}
+.v6 .brand small {
+  color: #2456cb;
+}
+.course-index {
+  max-width: 970px;
+  margin: auto;
+  padding: 42px 20px 80px;
+}
+.course-index h1 {
+  margin-top: 8px;
+}
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 16px;
+  background: #132d50;
+  color: white;
+  padding: 22px 26px;
+  margin: 24px 0 36px;
+}
+.resume > svg {
+  width: 32px;
+  height: 32px;
+  color: #95dec9;
+}
+.resume div div {
+  color: #d0dced;
+  font-size: 13px;
+}
+.resume a {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #133359;
+  background: #d4f6eb;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.study-guide {
+  margin: -12px 0 24px;
+  padding: 16px 20px;
+  background: #eef5ff;
+  color: #132d50;
+  line-height: 1.6;
+  border-radius: 14px;
+}
+.study-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.study-guide li {
+  margin: 10px 0;
+}
+.filterbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.v6 .actions {
+  flex-wrap: wrap;
+}
+.filterbar a {
+  padding: 9px 13px;
+  color: #465874;
+  border-radius: 9px;
+}
+.filterbar a[aria-current] {
+  background: #204fc6;
+  color: white;
+}
+.v6 input[type="search"] {
+  border: 1px solid #ccd6e7;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font: inherit;
+  max-width: 100%;
+}
+.v6 .group {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 0;
+  margin: 12px 0;
+}
+.v6 .group summary {
+  padding: 19px 22px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.group summary small {
+  float: right;
+}
+.v6 .course-row {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  color: #22354e;
+  font-weight: 500;
+  border-top: 1px solid #edf0f5;
+}
+.v6 .course-row:hover,
+.vlinks a:hover {
+  background: #f2f7ff;
+  text-decoration: none;
+}
+.course-row span,
+.rail > a,
+.vlinks a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #315bbf;
+}
+.course-row .ptype {
+  color: #026b59;
+  font-weight: 700;
+}
+.course-layout {
+  width: min(1120px, 94%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: 6%;
+}
+.rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: 36px 15px 24px 0;
+  max-height: 100vh;
+  overflow: auto;
+}
+.rail small {
+  display: block;
+  margin-top: 28px;
+}
+.rail h3 {
+  margin: 8px 0 20px;
+}
+.rail p {
+  font-size: 12px;
+}
+.rail .tools {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.rail .tools button {
+  font-size: 12px;
+  padding: 8px 6px;
+}
+.v6 main {
+  min-width: 0;
+}
+.v6 .explain {
+  font-size: 16px;
+}
+.v6 main .meta {
+  flex-wrap: wrap;
+}
+.v6 main pre,
+.goedit {
+  background: #142338;
+  color: #e8f3ff;
+  border-radius: 13px;
+  padding: 18px;
+  tab-size: 2;
+  overflow: auto;
+  white-space: pre;
+  font:
+    500 13px/1.7 "JetBrains Mono",
+    monospace;
+  max-width: 100%;
+}
+.v6 main .cmd code {
+  white-space: pre-wrap;
+}
+.v6 main li {
+  margin: 10px 0;
+}
+.v6 .diagram,
+.v6 section {
+  background: white;
+  border: 1px solid #dbe4f1;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 18px 0;
+}
+.v6 section h3 {
+  margin: 0 0 12px;
+}
+.v6 figcaption {
+  font-size: 12px;
+  font-weight: 600;
+  color: #516486;
+}
+.v6 .diagram ol {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  gap: 24px;
+}
+.v6 .diagram li {
+  margin: 0;
+  flex: 1;
+  position: relative;
+  border-radius: 9px;
+  background: #eaf1ff;
+  padding: 14px;
+  font-weight: 600;
+}
+.v6 .diagram li:last-child {
+  background: #dff7ef;
+  color: #075742;
+}
+.v6 .diagram li + li:before {
+  content: "→";
+  position: absolute;
+  left: -19px;
+  color: #325fc5;
+}
+.vlinks {
+  margin: 16px 0;
+}
+.vlinks a {
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #dce4f3;
+  border-radius: 10px;
+  margin: 6px 0;
+  justify-content: space-between;
+}
+.v6 main summary svg {
+  vertical-align: middle;
+}
+.v6 main footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 840px) {
+  .course-layout {
+    display: block;
+  }
+  .rail {
+    position: static;
+    max-height: none;
+    padding: 18px 0 0;
+  }
+  .rail h3,
+  .rail p,
+  .rail small {
+    display: none;
+  }
+  .rail nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .rail nav button {
+    width: auto;
+    font-size: 12px;
+    margin: 0;
+    padding: 6px 9px;
+  }
+  .rail .tools {
+    margin: 0;
+  }
+  .v6 main {
+    padding-top: 14px;
+  }
+  .v6 .diagram ol {
+    flex-direction: column;
+  }
+  .v6 .diagram li + li:before {
+    content: "↓";
+    top: -24px;
+    left: 50%;
+  }
+}
+@media (max-width: 560px) {
+  .v6 .top {
+    gap: 10px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .v6 .brand {
+    font-size: 17px;
+  }
+  .v6 .brand small,
+  .resume > svg,
+  .group summary small {
+    display: none;
+  }
+  .resume {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+  .resume a {
+    margin-left: 0;
+  }
+  .course-index {
+    padding: 24px 12px;
+  }
+  .filterbar .actions {
+    gap: 1px;
+  }
+  .filterbar a {
+    padding: 8px;
+  }
+  .v6 .course-row {
+    grid-template-columns: 70px minmax(0, 1fr) auto;
+    padding: 12px;
+    gap: 6px;
+  }
+  .course-row span {
+    font-size: 11px;
+  }
+  .v6 main .meta select {
+    margin-left: 0;
+  }
+  .v6 main pre {
+    padding: 12px;
+    font-size: 12px;
+  }
+  .v6 .group summary {
+    font-size: 14px;
+    padding: 15px;
+  }
+}

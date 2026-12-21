@@ -1,0 +1,65 @@
+{
+  "title": "Phím xuống có luôn làm tăng cursor?",
+  "rule": "Bubble Tea chuyển message vào Update. Model mới quyết định View. Giữ cursor trong vùng có dữ liệu và chặn truy cập khi danh sách rỗng. Cursor 0 không chứng minh tồn tại hàng 0.",
+  "detail": "Dùng type switch phân biệt tea.KeyPressMsg và kết quả ghi. Update trả model cùng Cmd nếu cần I/O. View chỉ dựng tea.View từ trạng thái hiện tại.",
+  "tip": "Nếu Space đổi sai hàng, ghi ID của selected item trước khi gửi Cmd. Đánh dấu đang lưu, chờ message thành công mới đổi trạng thái và bỏ chặn.",
+  "paths": [
+    [
+      "Có hai hàng",
+      "cursor 0",
+      "↓ → min(1,1)",
+      "chọn hàng 1"
+    ],
+    [
+      "Chỉ một hàng",
+      "cursor 0",
+      "↓ → min(1,0)",
+      "giữ hàng 0"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\trows := 2\n\tpos := 0\n\tfmt.Println(min(pos+1, rows-1))\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\trows := 1\n\tpos := 0\n\tfmt.Println(min(pos+1, rows-1))\n}\n"
+  ],
+  "outputs": [
+    "1",
+    "0"
+  ],
+  "signature": "Move(pos,delta,n int) int",
+  "spec": "Giới hạn vị trí trong 0..n-1. n bằng 0 trả -1. delta chỉ nhận 1 hoặc -1.",
+  "cases": [
+    [
+      "0,1,3",
+      "1"
+    ],
+    [
+      "2,1,3",
+      "2"
+    ],
+    [
+      "0,-1,2",
+      "0"
+    ],
+    [
+      "0,1,0",
+      "-1"
+    ]
+  ],
+  "question": "Danh sách vừa mất hàng cuối cùng. Space nên làm gì?",
+  "answers": [
+    "Bỏ qua khi rỗng",
+    "Ghi hàng 0",
+    "Đọc hàng -1"
+  ],
+  "why": "Không còn index hợp lệ. Phải kiểm tra danh sách trước khi truy cập.",
+  "experiment": "Gọi Update với Down hai lần trên danh sách hai mục, rồi Space. Tiêm message lỗi lưu. So ID, trạng thái Done và nội dung lỗi trước và sau.",
+  "transfer": {
+    "question": "Nơi nào thích hợp để bắt đầu ghi chậm trong Bubble Tea?",
+    "answers": [
+      "Cmd trả message về Update",
+      "Trong View mỗi lần vẽ",
+      "Vòng lặp chờ trong Update"
+    ],
+    "why": "View có thể chạy lại nhiều lần. Chặn Update làm mất phản hồi phím, Cmd tách công việc khỏi vòng xử lý."
+  }
+}

@@ -1,0 +1,202 @@
+.lessonSelect {
+  width: auto;
+  font-size: 13px;
+  padding: 8px 10px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.exampleTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 12px;
+}
+.exampleTitle h2 {
+  margin: 0;
+}
+.console {
+  background: #162236;
+  color: white;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.console .bar small,
+.console .bar button {
+  margin-left: auto;
+  color: #c2d6f5;
+  font-size: 11px;
+  padding: 0;
+}
+.console button:hover {
+  background: #2d4663;
+}
+.printout {
+  padding: 20px 22px;
+  font:
+    500 15px/1.9 "JetBrains Mono",
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 320px;
+  overflow: auto;
+}
+.printout em {
+  font-style: normal;
+  color: #8cd9ff;
+}
+.printout strong,
+.warn {
+  color: #ffc782;
+}
+.printout b,
+.good {
+  color: #79efd1;
+}
+.tokens {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 18px;
+  align-items: center;
+  margin-top: 14px;
+}
+.tokens code,
+.track code,
+.track b {
+  border-radius: 7px;
+  background: #e8f0ff;
+  color: #204ba6;
+  padding: 5px 12px;
+  justify-self: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.printout form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.printout input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  background: #243550;
+  color: white;
+  border: 1px solid #496188;
+  font: inherit;
+  border-radius: 7px;
+  padding: 5px 10px;
+}
+.printout input::placeholder {
+  color: #b7c5df;
+}
+.printout button {
+  color: #b1efea;
+  font-size: 13px;
+  border: 1px solid #436384;
+  padding: 6px 12px;
+}
+.track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 16px auto;
+}
+.track svg {
+  color: #6c85a6;
+}
+.track b {
+  background: #d9f6ee;
+  color: #11614b;
+}
+.matrix {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: white;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.matrix > div {
+  display: grid;
+  grid-template-columns: 154px 1fr;
+  gap: 16px;
+  padding: 13px 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.matrix > div + div {
+  border-top: 1px solid var(--border);
+}
+.matrix code {
+  color: #244eac;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .printout,
+  .track > * {
+    animation: arrive 0.25s both;
+  }
+  .track > *:nth-child(n + 3) {
+    animation-delay: 0.18s;
+  }
+  .track > *:nth-child(n + 5) {
+    animation-delay: 0.36s;
+  }
+  .track > *:nth-child(n + 7) {
+    animation-delay: 0.54s;
+  }
+}
+@media (max-width: 820px) {
+  .crumb {
+    display: none;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .lessonSelect {
+    font-size: 12px;
+    max-width: 132px;
+    padding: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .exampleTitle .seg button {
+    padding: 6px 9px;
+  }
+  .matrix > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .printout {
+    padding: 15px;
+    font-size: 13px;
+  }
+  .printout button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .examples button {
+    font-size: 12px;
+  }
+  .top .navbtn,
+  .hamb {
+    padding: 6px;
+  }
+  .lessonSelect {
+    max-width: 123px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .brand span {
+    display: none;
+  }
+  .lessonSelect {
+    max-width: 110px;
+  }
+}

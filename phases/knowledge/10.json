@@ -1,0 +1,361 @@
+[
+  {
+    "id": "k10-1",
+    "before": "hello-0.1",
+    "title": "Repository, module và package",
+    "body": "Repo là nơi quản lý phiên bản mã. Module có go.mod và module path làm tiền tố import. Package thường gom các file Go cùng thư mục được chọn cho một lần build. Một repo có thể chứa nhiều module.",
+    "edge": "Dòng go đặt phiên bản Go tối thiểu với toolchain hiện đại và ảnh hưởng ngữ nghĩa ngôn ngữ. require nêu phiên bản dependency yêu cầu, có thể gồm indirect. Dùng go list -m và go list ./... để so hai cấp.",
+    "flow": [
+      "repo",
+      "go.mod",
+      "module path",
+      "package path"
+    ],
+    "expected": [
+      "example.com/app/cmd",
+      "example.com/app/store"
+    ],
+    "question": "Một thư mục con luôn cần go.mod riêng?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Package con thường dùng module cha cho đến ranh giới module khác.",
+    "topics": [
+      "223 · Repositories, Modules, and Packages",
+      "224 · Using go.mod",
+      "225 · Use the go Directive to Manage Go Build Versions",
+      "226 · The require Directive"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tfmt.Println(path.Join(\"example.com/app\", \"cmd\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tfmt.Println(path.Join(\"example.com/app\", \"store\"))\n}\n"
+    ],
+    "practice": "Đổi package con thành store, in import path và so với đường dẫn file trên Windows.",
+    "trace": "path.Join ghép module path và thư mục con bằng dấu / trên mọi nền tảng. Đây mới là thao tác trên chuỗi. Để nhận diện package thật, cần go.mod và ít nhất một file nguồn phù hợp trong thư mục đó.",
+    "debug": "Nếu go list ./... không thấy thư mục con, tìm go.mod lồng bên trong hoặc file bị loại bởi build tag. Chạy go env GOMOD từ cả hai thư mục.",
+    "caseText": "Thư mục app có go.mod, bên trong app/tools có go.mod khác. go test ./... từ app có đương nhiên chạy test tools không?",
+    "feedback": "Không. Ranh giới module con tách khỏi mẫu package của module cha. Kiểm tra lại trong tools hoặc cấu hình workspace phù hợp.",
+    "extension": "Lab tạo hai module lồng nhau. So go list ./... ở thư mục cha với go list -m ở thư mục con. Chỉ package thuộc module đang xét được liệt kê."
+  },
+  {
+    "id": "k10-2",
+    "before": "utility-1.0",
+    "title": "Tách và import package",
+    "body": "Tạo thư mục size trong module, đặt package size và hàm Format. Package main import theo module path cộng /size. Go build theo graph import và chỉ biên dịch file phù hợp đích.",
+    "edge": "Tên export bắt đầu bằng chữ hoa Unicode. Trường viết thường vẫn bị ẩn dù struct đã export. Trong cùng package các file dùng được tên cấp package của nhau, nhưng import chỉ thuộc từng file.",
+    "flow": [
+      "main",
+      "import đường dẫn",
+      "package size",
+      "size.Format"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Import fmt trong a.go có làm b.go dùng được fmt trực tiếp?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Tên import chỉ có phạm vi trong file khai báo.",
+    "topics": [
+      "227 · Building Packages",
+      "227 · Importing and Exporting",
+      "227 · Creating and Accessing a Package"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"go/token\"\n\nfunc main() {\n\tfmt.Println(token.IsExported(\"Format\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"go/token\"\n\nfunc main() {\n\tfmt.Println(token.IsExported(\"format\"))\n}\n"
+    ],
+    "practice": "Dùng tên format viết thường rồi kiểm tra trạng thái export, thử thêm tên ID.",
+    "trace": "token.IsExported kiểm tra chữ cái đầu của định danh. Format qua được bước này nhưng muốn package khác gọi còn phải khai báo nó ở phạm vi package hoặc là thành viên có thể truy cập.",
+    "debug": "Nếu compiler báo undefined, so tên sau dấu chấm, chữ hoa và alias import. Nếu báo package not found, kiểm tra module path trước khi sửa tên hàm.",
+    "caseText": "Package size khai báo type Item struct có trường bytes viết thường. main có đọc item.bytes dù Item được export không?",
+    "feedback": "Không. Khả năng truy cập được xét cho từng định danh. Cần method export hoặc trường được thiết kế công khai.",
+    "extension": "Lab build package có Format rồi đổi sang format trong khi bên gọi vẫn gọi tên cũ. Đọc lỗi undefined và xác định file khai báo cần xem."
+  },
+  {
+    "id": "k10-3",
+    "before": "utility-1.0",
+    "title": "Tên package và tài liệu API",
+    "body": "Tên package nên mô tả một nhiệm vụ và đọc tự nhiên ở chỗ gọi. Alias trong import chỉ đổi tên cục bộ, hữu ích khi hai package cùng tên. Tránh dot import làm mờ nguồn của định danh.",
+    "edge": "Đặt bình luận ngay trước khai báo export, bắt đầu bằng tên và ghi điều kiện lỗi. Tài liệu package đặt trước package clause. Chạy go doc fmt.Println rồi so với go doc fmt.",
+    "flow": [
+      "import path",
+      "tên cục bộ",
+      "định danh export",
+      "lời gọi"
+    ],
+    "expected": [
+      "size",
+      "clock"
+    ],
+    "question": "Đổi alias import có đổi module path không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Alias chỉ thay cách tham chiếu trong file. Tên mặc định đến từ khai báo package, không nhất thiết là phần cuối path.",
+    "topics": [
+      "230 · Naming Packages",
+      "230 · Overriding a Package’s Name",
+      "231 · Documenting Your Code with Go Doc Comments"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tfmt.Println(path.Base(\"example.org/size\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tfmt.Println(path.Base(\"example.org/clock\"))\n}\n"
+    ],
+    "practice": "Đổi đường dẫn import thành example.org/clock và in phần cuối. So với alias do bạn chọn trên một file thật.",
+    "trace": "path.Base chỉ lấy đoạn cuối đường dẫn. Một thư mục tên size vẫn có thể khai báo package units. Khi không đặt alias, dùng units.Format trong file import. go doc hiển thị khai báo và bình luận liên quan.",
+    "debug": "Hai import cùng tên mặc định gây xung đột trong file. Đặt alias cụ thể cho một import. Nếu comment không hiện trong go doc, kiểm tra dòng trống trước khai báo.",
+    "caseText": "Hai file trong cùng package đặt alias khác nhau cho một package nhập có làm nó được khởi tạo hai lần?",
+    "feedback": "Không. Alias thuộc file và chỉ thay cách gọi. Định danh package được nhập không thay đổi.",
+    "extension": "Đường dẫn kết thúc bằng size, package khai báo units, caller dùng alias scale. Kiểm tra ba tên qua go list, go doc và go run."
+  },
+  {
+    "id": "k10-4",
+    "before": "task-0.1",
+    "title": "internal và vòng import",
+    "body": "Thư mục internal chỉ cho phép import từ cây có gốc là cha của internal. app/internal/store dùng được từ app/cmd nhưng không từ sibling bên ngoài app. Khác private của Java, ranh giới này áp dụng lên package.",
+    "edge": "Go cấm vòng import trực tiếp và gián tiếp. Tách kiểu chung xuống package thấp hơn hoặc khai báo interface ở bên dùng để đảo hướng dependency. Vẽ graph rồi chạy go list -deps . để kiểm tra.",
+    "flow": [
+      "cmd",
+      "service",
+      "store",
+      "không import ngược cmd"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "A dùng B, B dùng C, C dùng A có hợp lệ?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Chuỗi phụ thuộc quay lại A dù không có cặp nào import trực tiếp cả hai chiều. Probe chỉ minh họa ranh giới đường dẫn mẫu.",
+    "topics": [
+      "234 · Using the internal Package",
+      "235 · Avoiding Circular Dependencies",
+      "236 · Organizing Your Module"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.HasPrefix(\"app/cmd/\", \"app/\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.HasPrefix(\"other/cmd/\", \"app/\"))\n}\n"
+    ],
+    "practice": "Thử đường dẫn other/cmd/ ngoài cây app. Sau đó tạo hai package thử và kiểm tra giới hạn internal bằng compiler.",
+    "trace": "HasPrefix là mô hình rút gọn cho cây app. Với app/internal/x, compiler kiểm tra bên nhập thuộc cây app. Quy tắc này không áp dụng bằng một phép so tiền tố chuỗi tùy ý của ứng dụng.",
+    "debug": "Nếu báo use of internal package not allowed, đặt hai import path cạnh nhau và đánh dấu phần trước internal. Với import cycle, vẽ mũi tên theo import và tìm cạnh làm quay về đầu.",
+    "caseText": "example.test/app2 có được nhập example.test/app/internal/x vì tên bắt đầu bằng app không?",
+    "feedback": "Không. app2 là một thành phần đường dẫn khác. Với tác vụ cần chia sẻ, đưa API thích hợp ra package công khai thay vì đổi cách viết alias.",
+    "extension": "Cùng module, thử import từ con và từ ngoài cây team. Sau đó tạo vòng a → b → a. Lab chỉ PASS nếu compiler từ chối đúng hai ca vi phạm."
+  },
+  {
+    "id": "k10-5",
+    "before": "task-0.1",
+    "title": "Đổi API và thời điểm khởi tạo",
+    "body": "Khi chuyển kiểu sang package mới, type Old = newpkg.Type giữ danh tính cho caller cũ. Với hàm có thể thêm wrapper chuyển tiếp và chú thích Deprecated. Tránh tạo vòng khi chuyển.",
+    "edge": "Dependency được khởi tạo trước package nhập nó. Biến package được khởi tạo trước init, rồi mới tới main. I/O ngầm trong init khó truyền lỗi và thay stub. Ưu tiên constructor rõ ràng.",
+    "flow": [
+      "biến package",
+      "init",
+      "main",
+      "lần gọi từ ứng dụng"
+    ],
+    "expected": [
+      "3",
+      "5"
+    ],
+    "question": "Khai báo type Old New có giữ nguyên danh tính như alias không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Thiếu dấu bằng tạo defined type mới và không tự nhận method của New.",
+    "topics": [
+      "238 · Gracefully Renaming and Reorganizing Your API",
+      "239 · Avoiding the init Function if Possible"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nvar n = 1\n\nfunc init() { n += 2 }\nfunc main() {\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nvar n = 1\n\nfunc init() { n += 4 }\nfunc main() {\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Cho init tăng n thêm 4 rồi thay init bằng hàm gọi rõ ràng.",
+    "trace": "Biến n được khởi tạo bằng 1 trước khi init chạy. init cộng 2 một lần trước khi main đọc. Nhập package từ nhiều nơi trong một binary không tự nhân số lần chạy init.",
+    "debug": "Đặt log ở initializer, init và main để xem thứ tự. Nếu cần lựa chọn theo cấu hình hoặc xử lý lỗi kết nối, chuyển phần đó ra hàm tạo nhận tham số rõ ràng.",
+    "caseText": "Package B import A, cả hai có init. B có thể giả định A đã khởi tạo khi init của B bắt đầu không?",
+    "feedback": "Có đối với phần khởi tạo đồng bộ. Nếu init của A chỉ khởi chạy một goroutine, Go không đợi goroutine đó xong trước khi sang B."
+  },
+  {
+    "id": "k10-6",
+    "before": "utility-1.0",
+    "title": "Dependency và MVS",
+    "body": "Khi thêm thư viện, kiểm tra module path và API, chọn version rõ ràng với go get trong module thử, xem diff go.mod và go.sum rồi go mod tidy. go.sum chứa dữ liệu kiểm tra nội dung, không phải danh sách khóa phiên bản.",
+    "edge": "MVS chọn mức cao nhất được yêu cầu cho cùng module path trên graph. Không tự chọn bản mới nhất ngoài graph. Probe chỉ xét minor cùng major và patch. Kiểm tra graph bằng go mod graph và go list -m all.",
+    "flow": [
+      "A cần 1.2",
+      "B cần 1.5",
+      "cùng path",
+      "chọn 1.5"
+    ],
+    "expected": [
+      "5",
+      "2"
+    ],
+    "question": "A cần 1.2 và B cần 1.5. Nếu đã có 1.8, MVS tự chọn nó?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Hai yêu cầu chỉ buộc đến 1.5. Phải yêu cầu cập nhật để nâng thêm.",
+    "topics": [
+      "240 · Working with Modules",
+      "240 · Importing Third-Party Code",
+      "245 · Working with Versions",
+      "247 · Minimal Version Selection"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\tfmt.Println(slices.Max([]int{2, 5}))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\tfmt.Println(slices.Max([]int{2, 1}))\n}\n"
+    ],
+    "practice": "Hạ yêu cầu thứ hai xuống minor 1, so kết quả với hai yêu cầu bằng nhau.",
+    "extension": "Dựng graph main → a → lib v1.2.0 và main → b → lib v1.5.0. Khai báo thêm v1.9.0 ở nguồn local nhưng không require. Kiểm tra go mod graph rồi go list -m all. Bỏ cạnh qua b và thử lại.",
+    "trace": "Hai số 2 và 5 chỉ đại diện minor của cùng một module v1, patch 0. Phiên bản 1.2 không thỏa yêu cầu 1.5, còn 1.5 thỏa cả hai. Phiên bản tồn tại ngoài graph không tự được chọn.",
+    "debug": "Nếu go list -m all vẫn cho bản cao sau khi hạ một require, dùng go mod graph tìm tất cả cạnh trỏ tới cùng module path. Kiểm tra cả go.work và replace.",
+    "caseText": "A yêu cầu lib v1.2.0, B yêu cầu lib/v2 v2.0.0. Có lấy số lớn nhất rồi chỉ cài v2 không?",
+    "feedback": "Không. Hai module path khác nhau có thể cùng xuất hiện. Chỉ lấy mức tối thiểu cao nhất trong nhóm cùng path."
+  },
+  {
+    "id": "k10-7",
+    "before": "release-0.1",
+    "title": "Nâng cấp và vendor",
+    "body": "Đọc tài liệu đúng version trên pkg.go.dev, xem go list -m -u all rồi thử cập nhật chọn lọc. Với module chuẩn từ v2, đổi suffix /v2 trong path và cập nhật import, hai major có thể cùng tồn tại.",
+    "edge": "go mod vendor tạo bản sao dependency cần cho build và test trong vendor. Chạy go test -mod=vendor ./... sau khi đồng bộ. Đừng sửa trực tiếp bản sao vì lần tạo sau có thể ghi đè.",
+    "flow": [
+      "đổi major",
+      "đổi path",
+      "sửa lời gọi",
+      "chạy test"
+    ],
+    "expected": [
+      "lib",
+      "v2"
+    ],
+    "question": "Nâng module chuẩn lên v2 chỉ đổi số require đã đủ chưa?",
+    "right": "Chưa",
+    "wrong": "Đủ",
+    "why": "Module path gồm major mới. Phải trỏ import tới path mới và kiểm tra API.",
+    "topics": [
+      "248 · Updating to Compatible Versions",
+      "248 · Updating to Incompatible Versions",
+      "250 · Vendoring",
+      "251 · Using pkg.go.dev"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tfmt.Println(path.Base(\"example.com/lib\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tfmt.Println(path.Base(\"example.com/lib/v2\"))\n}\n"
+    ],
+    "practice": "Thêm suffix /v2 và kiểm tra thành phần cuối. Đối chiếu với module path thực trong lab.",
+    "trace": "path.Base cho thấy thêm /v2 làm thay đổi thành phần cuối path. Tên package trong mã có thể vẫn là lib. Việc đổi import là một quyết định khác với đổi tên cục bộ.",
+    "debug": "Nếu build vendor báo inconsistent vendoring, so go.mod với vendor/modules.txt. Sau khi xác nhận dependency dự kiến, tái tạo vendor ở bản thử và build lại với -mod=vendor.",
+    "caseText": "Một thay đổi chỉ nâng patch cùng v1. Có cần thay toàn bộ import thành /v1 không?",
+    "feedback": "Không với module chuẩn v1. Đổi phiên bản dependency và chạy test. Hậu tố major thường bắt đầu từ v2.",
+    "extension": "Tạo dependency v2 giả và chạy go mod vendor. So output trước và sau khi đổi nguồn dependency tại chỗ. Kiểm tra bản vendor chỉ cập nhật sau khi tạo lại."
+  },
+  {
+    "id": "k10-8",
+    "before": "release-0.1",
+    "title": "Phát hành, replace và retract",
+    "body": "SemVer dùng patch cho sửa tương thích, minor cho tính năng tương thích, major cho thay đổi phá vỡ sau v1. Trước khi gắn tag, thử module từ consumer độc lập. Lab chỉ mô phỏng local, không publish.",
+    "edge": "replace trong module chính đổi nơi lấy mã, không tự thêm require và không truyền tới consumer. retract trong phiên bản sau cảnh báo bản lỗi, không xóa tag hay tự nâng bản đã pin. Kiểm tra bằng go list -m -versions -retracted trên module thử.",
+    "flow": [
+      "yêu cầu version",
+      "replace cục bộ",
+      "thử bản sửa",
+      "kiểm tra lại không replace"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Consumer có tự nhận replace từ dependency không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Module chính hoặc workspace quyết định override. Probe chỉ phân biệt major của tag.",
+    "topics": [
+      "251 · Publishing Your Module",
+      "252 · Versioning Your Module",
+      "254 · Overriding Dependencies",
+      "255 · Retracting a Version of Your Module"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.HasPrefix(\"v1.4.2\", \"v1.\"))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\tfmt.Println(strings.HasPrefix(\"v2.0.0\", \"v1.\"))\n}\n"
+    ],
+    "practice": "Đổi tag sang v2 và phát hiện thay đổi major. Thử một tag sai định dạng.",
+    "trace": "HasPrefix chỉ nhận ra tiền tố v1. Một tag v1.bad cũng qua phép kiểm tra này nên ví dụ không xác minh SemVer. Phân loại thay đổi phải dựa vào ảnh hưởng với người dùng API.",
+    "debug": "Nếu consumer không nhận cảnh báo retract, kiểm tra liệu bản mới mang chỉ thị đã khả dụng chưa. replace trong module làm việc của tác giả không thể cập nhật source của consumer.",
+    "caseText": "Một bản v1.3.0 có lỗi. Thêm retract ở bản sau có khiến ứng dụng đang pin v1.3.0 tự dùng mã mới không?",
+    "feedback": "Không. Retract giúp công cụ tránh chọn bản đó trong các truy vấn phù hợp và báo cho người dùng. Consumer vẫn phải đổi version, kiểm tra diff và chạy test."
+  },
+  {
+    "id": "k10-9",
+    "before": "release-0.1",
+    "title": "Workspace nhiều module",
+    "body": "go work init ./a ./b trong thư mục thử tạo go.work với chỉ thị use. Các module thành viên được xem như module chính cùng lúc. Import có thể trỏ đến bản local chưa phát hành.",
+    "edge": "Xem go env GOWORK và go list -m all. So lại trong process có GOWORK=off để phát hiện dependency chỉ tồn tại trên máy phát triển. Không thay cấu hình toàn máy.",
+    "flow": [
+      "go.work",
+      "use A và B",
+      "A thấy B local",
+      "tắt workspace kiểm tra lại"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Test trong workspace xanh đã đủ cho consumer độc lập?",
+    "right": "Chưa",
+    "wrong": "Đủ",
+    "why": "Consumer không dùng chung go.work. Cần kiểm tra lại graph tách biệt.",
+    "topics": [
+      "255 · Using Workspaces to Modify Modules Simultaneously"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tw := \"off\"\n\tfmt.Println(w == \"off\")\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tw := \"demo.go.work\"\n\tfmt.Println(w == \"off\")\n}\n"
+    ],
+    "practice": "Mô phỏng GOWORK trỏ đến file rồi đối chiếu go env GOWORK trên máy.",
+    "trace": "So sánh w == \"off\" chỉ kiểm tra chế độ được yêu cầu. Giá trị khác off chưa chắc có workspace. go env GOWORK có thể trống nếu Go không tìm thấy go.work.",
+    "debug": "Khi code local xanh nhưng CI đỏ, chạy go env GOWORK, go list -m all và go test ./... ở cùng module với workspace bật và tắt. Ghi dependency khác nhau trước khi sửa.",
+    "caseText": "Sửa module B trên đĩa nhưng A vẫn dùng phiên bản cũ. Kiểm tra nào phân biệt bản local với bản cache?",
+    "feedback": "Xem đường dẫn thư mục qua go list -m -f '{{.Dir}}' kèm module path B. Xác nhận file go.work đang dùng có use tới đúng B và import path trùng.",
+    "extension": "Cùng một consumer nhập thư viện local chưa được khai báo trong go.mod. Khi workspace dùng cả hai module, lệnh chạy được. Tắt workspace trong tiến trình thử và so lỗi. Không cần truy cập mạng."
+  },
+  {
+    "id": "k10-10",
+    "before": "release-0.1",
+    "title": "Proxy và module riêng",
+    "body": "GOPROXY chọn nơi tìm module. Giữa các nguồn, dấu phẩy chỉ chuyển tiếp khi gặp 404 hoặc 410, dấu gạch đứng cho phép chuyển tiếp với mọi lỗi. direct truy cập kho trực tiếp, off tắt tra cứu mới.",
+    "edge": "GOPRIVATE đánh dấu mẫu path riêng và là mặc định cho GONOPROXY, GONOSUMDB. Nó không cấp quyền repo. Chỉ thử trên path giả, đọc go help module-auth và go help environment, không lưu credential vào mã.",
+    "flow": [
+      "module path",
+      "so mẫu riêng",
+      "chọn nguồn",
+      "tải theo cấu hình"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Đặt GOPRIVATE có cấp quyền đọc Git không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Cấu hình chọn đường tải và kiểm tra. Xác thực do công cụ truy cập kho đảm nhiệm.",
+    "topics": [
+      "259 · Module Proxy Servers",
+      "259 · Specifying a Proxy Server",
+      "260 · Using Private Repositories",
+      "260 · Additional Details"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tok, _ := path.Match(\"corp.test/*\", \"corp.test/tool\")\n\tfmt.Println(ok)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"path\"\n\nfunc main() {\n\tok, _ := path.Match(\"corp.test/*\", \"public.test/tool\")\n\tfmt.Println(ok)\n}\n"
+    ],
+    "practice": "Thay module bằng path công khai giả, kiểm tra mẫu private không khớp.",
+    "trace": "path.Match so mẫu với cả chuỗi truyền vào. Dấu sao không vượt qua dấu /. Chính sách GOPRIVATE còn đối chiếu các tiền tố module path, nên kết quả gọi Match đơn lẻ chưa mô phỏng hết quyết định của go.",
+    "debug": "Nếu lệnh cố tải module riêng qua proxy công khai, xem go env GOPRIVATE GONOPROXY GONOSUMDB GOPROXY bằng path giả. Không đưa token hoặc địa chỉ nội bộ vào log chia sẻ.",
+    "caseText": "Proxy đầu trả 500. Cấu hình dùng dấu phẩy có tự thử nguồn thứ hai giống khi nhận 404 không?",
+    "feedback": "Không. Dấu phẩy chỉ chuyển sau 404 hoặc 410. Cho phép chuyển tiếp rộng hơn có thể gửi path tới nơi không mong muốn, cần cân nhắc chính sách nguồn."
+  }
+]

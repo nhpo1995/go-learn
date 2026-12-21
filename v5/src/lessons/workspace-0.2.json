@@ -1,0 +1,65 @@
+{
+  "title": "Khi nào q là dữ liệu của shell?",
+  "rule": "Pipe mang byte. PTY còn có trạng thái terminal và kích thước. Trên Windows dùng ConPTY. Bộ mô phỏng terminal diễn giải chuỗi điều khiển thành ô ký tự, màu và cursor.",
+  "detail": "Router xử lý phím rời terminal trước, sau đó chuyển phím thường đúng cho vùng focus. Khi resize, gửi kích thước vùng sau khi trừ viền đến cả backend và bộ hiển thị.",
+  "tip": "Nếu shell vẫn wrap ở 100 cột sau khi thu còn 60, kiểm tra kích thước mà shell nhận. Lab dưới chỉ tách quy tắc focus. Khi đóng phiên, chờ tiến trình và vòng đọc kết thúc, giải phóng handle theo backend.",
+  "paths": [
+    [
+      "Focus cây",
+      "q",
+      "router ứng dụng",
+      "lệnh thoát"
+    ],
+    [
+      "Focus shell",
+      "q",
+      "byte 113",
+      "shell nhận q"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tfocus := \"tree\"\n\tfmt.Println(focus == \"shell\", int('q'))\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tfocus := \"shell\"\n\tfmt.Println(focus == \"shell\", int('q'))\n}\n"
+  ],
+  "outputs": [
+    "false 113",
+    "true 113"
+  ],
+  "signature": "Route(shell bool,key string) string",
+  "spec": "Lab dành ctrl+] để quay về cây khi ở shell. Phím khác tại shell trả send. Ngoài shell trả app. Quay về cây trả tree.",
+  "cases": [
+    [
+      "true,\"q\"",
+      "\"send\""
+    ],
+    [
+      "false,\"q\"",
+      "\"app\""
+    ],
+    [
+      "true,\"ctrl+]\"",
+      "\"tree\""
+    ],
+    [
+      "false,\"ctrl+]\"",
+      "\"app\""
+    ]
+  ],
+  "question": "Gõ Tab ở shell cần completion. Gửi cho ai?",
+  "answers": [
+    "Shell",
+    "Panel kế tiếp",
+    "Cả hai"
+  ],
+  "why": "Khi shell có focus, chỉ giữ phím thoát focus đã quy ước. Phát hai nơi làm đổi vùng ngoài ý muốn.",
+  "experiment": "Chạy shell thử tại root có dấu cách. Dùng Get-Location trên PowerShell hoặc pwd trên Unix. Thu nhỏ rồi kiểm tra kích thước thực trong shell, sau đó đóng và đếm handle còn mở.",
+  "transfer": {
+    "question": "Thu giao diện còn 60 cột nhưng backend vẫn nhận 100. Cần kiểm tra gì?",
+    "answers": [
+      "Lệnh resize gửi tới PTY",
+      "Màu panel",
+      "Đường dẫn repo"
+    ],
+    "why": "Đổi vùng vẽ không tự đổi kích thước cửa sổ mà tiến trình con quan sát."
+  }
+}

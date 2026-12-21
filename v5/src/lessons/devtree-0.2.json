@@ -1,0 +1,65 @@
+{
+  "title": "Heap đầy thì loại phần tử nào?",
+  "rule": "WalkDir đưa cha trước con. Cộng file vào nhóm theo thư mục con trực tiếp và giữ lỗi riêng. Với top N, đặt phần tử tệ nhất trong N phần tử đã giữ lên gốc heap. Chỉ thay gốc khi có ứng viên tốt hơn.",
+  "detail": "Cùng size thì path nhỏ hơn thắng. Do đó trong các file cùng size, path lớn hơn phải bị loại trước. Heap dùng O(N) ô cho top và O(log N) cho mỗi lần thay khi N lớn hơn 1.",
+  "tip": "Kiểm tra root bằng Lstat, bỏ link trước khi đọc sâu. Nếu file biến mất, ghi partial kèm path. Đối chiếu heap với sort trên cùng snapshot.",
+  "paths": [
+    [
+      "Top 1 đang giữ b",
+      "b = 200 · a = 200",
+      "so path khi hòa",
+      "giữ a"
+    ],
+    [
+      "File nhỏ hơn",
+      "b = 200 · a = 100",
+      "so size trước",
+      "giữ b"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tsizes := map[string]int{\"a\": 200, \"b\": 200}\n\tnames := []string{\"b\", \"a\"}\n\tslices.SortFunc(names, func(a, b string) int {\n\t\tif sizes[a] == sizes[b] {\n\t\t\treturn cmp.Compare(a, b)\n\t\t}\n\t\treturn cmp.Compare(sizes[b], sizes[a])\n\t})\n\tfmt.Println(names)\n}\n",
+    "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tsizes := map[string]int{\"a\": 100, \"b\": 200}\n\tnames := []string{\"b\", \"a\"}\n\tslices.SortFunc(names, func(a, b string) int {\n\t\tif sizes[a] == sizes[b] {\n\t\t\treturn cmp.Compare(a, b)\n\t\t}\n\t\treturn cmp.Compare(sizes[b], sizes[a])\n\t})\n\tfmt.Println(names)\n}\n"
+  ],
+  "outputs": [
+    "[a b]",
+    "[b a]"
+  ],
+  "signature": "Better(a string,x int,b string,y int) bool",
+  "spec": "a có x byte, b có y byte. Trả true nếu a đứng trước b trong bảng top. Hai mục giống nhau trả false.",
+  "cases": [
+    [
+      "\"a\",200,\"b\",200",
+      "true"
+    ],
+    [
+      "\"a\",100,\"b\",200",
+      "false"
+    ],
+    [
+      "\"z\",300,\"a\",1",
+      "true"
+    ],
+    [
+      "\"x\",2,\"x\",2",
+      "false"
+    ]
+  ],
+  "question": "Top 2 giữ a và z cùng 500 B. Thêm m cũng 500 B, loại gì?",
+  "answers": [
+    "z",
+    "a",
+    "m"
+  ],
+  "why": "Thứ tự mong muốn là a, m, z. Đảo quy tắc hòa tại gốc heap sẽ giữ nhầm z.",
+  "experiment": "Dùng kênh làm điểm chờ sau khi liệt kê tên, xóa đúng file fixture trước khi đọc metadata. So tổng các file còn đọc được và danh sách lỗi.",
+  "transfer": {
+    "question": "Một file biến mất, còn hai file đọc được. Trạng thái nào đúng?",
+    "answers": [
+      "Partial kèm đường dẫn",
+      "Thành công đầy đủ",
+      "Coi mọi file bằng 0"
+    ],
+    "why": "Giữ kết quả hợp lệ và chỉ rõ phần thiếu để người dùng không hiểu nhầm tổng."
+  }
+}

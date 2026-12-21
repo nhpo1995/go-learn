@@ -1,0 +1,65 @@
+{
+  "title": "Vì sao ba sự kiện chỉ quét một lần?",
+  "rule": "Debounce đặt lại hạn mỗi khi có sự kiện. Với khoảng yên lặng 200 ms, chỉ quét nếu không có thay đổi mới cho đến hạn. Ticker cố định không đo được sự yên lặng này.",
+  "detail": "Trong khi quét, ghi dirty và thời điểm sự kiện cuối. Khi xong, chờ phần thời gian yên lặng còn thiếu. Nếu mất sự kiện, quét lại cây và đồng bộ danh sách thư mục cần theo dõi.",
+  "tip": "Dùng đồng hồ giả và gửi event thay vì sleep trong test. Khi thoát, ngừng timer, đóng watcher và đợi worker. Thử đổi tên file trong thư mục vừa tạo. Mỗi dòng của probe là một lần đặt hạn mới.",
+  "paths": [
+    [
+      "Một sự kiện",
+      "0 ms",
+      "hẹn 200",
+      "quét lúc 200"
+    ],
+    [
+      "Ba sự kiện",
+      "0 → 50 → 90",
+      "200 → 250 → 290",
+      "quét lúc 290"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tevents := []int{0}\n\tfor _, ms := range events {\n\t\tfmt.Println(ms + 200)\n\t}\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tevents := []int{0, 50, 90}\n\tfor _, ms := range events {\n\t\tfmt.Println(ms + 200)\n\t}\n}\n"
+  ],
+  "outputs": [
+    "200",
+    "200\n250\n290"
+  ],
+  "signature": "Due(last,now int,busy bool) bool",
+  "spec": "Với sự kiện đang chờ và mốc ms không âm, có thể bắt đầu nếu đã yên ít nhất 200 ms và không bận.",
+  "cases": [
+    [
+      "90,289,false",
+      "false"
+    ],
+    [
+      "90,290,false",
+      "true"
+    ],
+    [
+      "90,310,true",
+      "false"
+    ],
+    [
+      "0,200,false",
+      "true"
+    ]
+  ],
+  "question": "Lần trước kết thúc lúc 500 ms, event cuối lúc 430 ms. Sớm nhất quét lại khi nào?",
+  "answers": [
+    "630 ms",
+    "500 ms",
+    "700 ms"
+  ],
+  "why": "Tính từ event cuối, không cộng trọn 200 ms sau khi kết thúc lượt trước.",
+  "experiment": "Dùng clock giả ghi log tách lần đặt hẹn với lần thực sự quét. Đẩy thời gian tới 289 rồi 290 ms. Thử thêm một sự kiện khi đang quét.",
+  "transfer": {
+    "question": "Ba dòng số trong probe B là gì?",
+    "answers": [
+      "Ba hạn hẹn kế tiếp",
+      "Ba lần quét đã chạy",
+      "Thời lượng ba lần quét"
+    ],
+    "why": "Sự kiện mới thay thế hạn trước. Probe chỉ tính hạn, chưa có worker quét."
+  }
+}

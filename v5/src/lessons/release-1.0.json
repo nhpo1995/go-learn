@@ -1,0 +1,65 @@
+{
+  "title": "Build xong đã chứng minh chạy được chưa?",
+  "rule": "Build tags chọn file theo đích. go:embed lấy tài nguyên lúc build. go generate chỉ chạy khi được gọi riêng. Cross-build thành công vẫn chưa kiểm chứng PTY, cấu hình hoặc quyền trên máy đích.",
+  "detail": "Dùng go version -m để đối chiếu binary với thông tin build. Lấy checksum trước và sau sao chép để phát hiện thay đổi byte. Chạy --help và --version từ thư mục trống rồi mới thử repo giả.",
+  "tip": "Nếu help mất khi đổi cwd, tìm chỗ đọc file tương đối lúc chạy. Giữ bản trước cùng cấu hình tương thích, kiểm tra rollback trước khi kết luận. Lab mô phỏng tài nguyên đã chụp lúc build.",
+  "paths": [
+    [
+      "Chỉ sửa tài liệu",
+      "file B",
+      "binary còn A",
+      "help A"
+    ],
+    [
+      "Build lại",
+      "file B",
+      "nhúng B",
+      "help B"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tsource := \"A\"\n\tembedded := source\n\tsource = \"B\"\n\trebuild := false\n\tif rebuild {\n\t\tembedded = source\n\t}\n\tfmt.Println(source, embedded)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tsource := \"A\"\n\tembedded := source\n\tsource = \"B\"\n\trebuild := true\n\tif rebuild {\n\t\tembedded = source\n\t}\n\tfmt.Println(source, embedded)\n}\n"
+  ],
+  "outputs": [
+    "B A",
+    "B B"
+  ],
+  "signature": "Report(built,ran,passed bool) string",
+  "spec": "Chưa build trả missing. Build chưa chạy trả pending. Đã chạy trả pass hoặc fail theo kết quả.",
+  "cases": [
+    [
+      "false,false,false",
+      "\"missing\""
+    ],
+    [
+      "true,false,false",
+      "\"pending\""
+    ],
+    [
+      "true,true,false",
+      "\"fail\""
+    ],
+    [
+      "true,true,true",
+      "\"pass\""
+    ]
+  ],
+  "question": "Cross-build cho Linux trên Windows rồi đọc metadata. Đánh dấu smoke test Linux thế nào?",
+  "answers": [
+    "Pending",
+    "Pass",
+    "Fail"
+  ],
+  "why": "Metadata xác nhận đích build. Cần chạy trên môi trường đích mới biết hành vi.",
+  "experiment": "Từ thư mục trống gọi binary bằng đường dẫn đầy đủ. Đổi tên file help ngoài binary trên bản sao thử rồi gọi --help. Thử cấu hình hỏng trước khi quay lại bản cũ.",
+  "transfer": {
+    "question": "Thay template của generator rồi chỉ go build. Metadata có chắc mới?",
+    "answers": [
+      "Không, phải chạy bước generate",
+      "Có vì dependency tự cập nhật",
+      "Có nếu chạy từ IDE"
+    ],
+    "why": "go build không tự chạy go generate. Ghi rõ bước tạo metadata trong pipeline."
+  }
+}

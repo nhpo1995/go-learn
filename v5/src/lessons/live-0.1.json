@@ -1,0 +1,65 @@
+{
+  "title": "Đang đo thuật toán hay thời gian dựng cây?",
+  "rule": "Nếu mỗi vòng dựng lại fixture, ns/op gồm cả chi phí tạo cây. Dựng trước, b.ResetTimer rồi chạy b.N lần. Khi sort làm đổi input, cho cả hai thuật toán cùng điều kiện sao chép và ghi rõ phần được tính.",
+  "detail": "Chạy go test -bench . -benchmem -count 5 rồi so ns/op, B/op và allocs/op theo từng cỡ. CPU profile tìm nơi tiêu thời gian. Heap profile cần phân biệt dữ liệu còn sống với tổng cấp phát.",
+  "tip": "Nếu vòng sau nhanh bất thường, kiểm tra slice có bị sắp sẵn. Lab đối chiếu bản sao với alias. Chỉ so tốc độ sau khi kiểm tra cùng top 10.",
+  "paths": [
+    [
+      "Dùng chung",
+      "[3 1 2]",
+      "sort qua alias",
+      "gốc [1 2 3]"
+    ],
+    [
+      "Sao chép",
+      "[3 1 2]",
+      "sort bản clone",
+      "gốc [3 1 2]"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\ta := []int{3, 1, 2}\n\tb := a\n\tslices.Sort(b)\n\tfmt.Println(a)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\ta := []int{3, 1, 2}\n\tb := slices.Clone(a)\n\tslices.Sort(b)\n\tfmt.Println(a)\n}\n"
+  ],
+  "outputs": [
+    "[1 2 3]",
+    "[3 1 2]"
+  ],
+  "signature": "SameTop(a,b []string) bool",
+  "spec": "Kiểm tra cùng đường dẫn và thứ tự. nil và danh sách rỗng tương đương.",
+  "cases": [
+    [
+      "nil,[]string{}",
+      "true"
+    ],
+    [
+      "[]string{\"a\"},[]string{\"a\"}",
+      "true"
+    ],
+    [
+      "[]string{\"a\",\"b\"},[]string{\"b\",\"a\"}",
+      "false"
+    ],
+    [
+      "nil,[]string{\"z\"}",
+      "false"
+    ]
+  ],
+  "question": "Heap nhanh hơn nhưng đổi thứ tự khi hòa. Có đủ để thay sort?",
+  "answers": [
+    "Chưa, phải sửa quy tắc hòa",
+    "Đủ vì tổng đúng",
+    "Đủ vì ít cấp phát"
+  ],
+  "why": "Benchmark chỉ so được hai cách đáp ứng cùng hợp đồng đầu ra.",
+  "experiment": "Chạy go test -bench . -cpuprofile cpu.out -memprofile mem.out trong package benchmark rồi đọc go tool pprof -top cpu.out. Ghi cỡ cây và giới hạn N trên từng log.",
+  "transfer": {
+    "question": "Dựng fixture sau ResetTimer ở mỗi vòng làm thay đổi chỉ số nào?",
+    "answers": [
+      "Có thể cả ns/op và B/op",
+      "Chỉ số lần chạy",
+      "Không thay đổi gì"
+    ],
+    "why": "Thời gian và cấp phát của fixture đều nằm trong vùng đo. Tách bước chuẩn bị để đo đúng thao tác."
+  }
+}

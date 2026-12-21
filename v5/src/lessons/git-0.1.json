@@ -1,0 +1,69 @@
+{
+  "title": "Vì sao không tách đường dẫn bằng Fields?",
+  "rule": "Git porcelain -z dùng byte NUL để kết thúc trường. Dòng worktree có một khoảng trắng sau tên trường rồi toàn bộ path. Chỉ cắt ở dấu cách đầu tiên. Trường rỗng kết thúc record.",
+  "detail": "Giữ HEAD ngay cả khi detached và không có branch. Gặp field mới thì giữ dữ liệu thô hoặc bỏ qua có chủ đích. Nếu record bị cắt, trả lỗi hoặc đánh dấu thiếu.",
+  "tip": "Chạy git worktree list --porcelain -z trong repo thử bằng exec.CommandContext. Thu stdout riêng, kiểm tra err trước khi parse. Fuzz bằng path tiếng Việt và dữ liệu thiếu NUL.",
+  "paths": [
+    [
+      "Đúng ranh giới",
+      "worktree A B␀",
+      "cắt một lần",
+      "path = A B"
+    ],
+    [
+      "Cắt theo từ",
+      "worktree A B␀",
+      "Fields → 3 từ",
+      "lấy từ 2 → mất B"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\traw := \"worktree A B\\x00\"\n\tfield, _, ok := strings.Cut(raw, \"\\x00\")\n\t_, path, _ := strings.Cut(field, \" \")\n\tfmt.Println(path, ok)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\traw := \"worktree A B\"\n\tfield, _, ok := strings.Cut(raw, \"\\x00\")\n\t_, path, _ := strings.Cut(field, \" \")\n\tfmt.Println(path, ok)\n}\n"
+  ],
+  "outputs": [
+    "A B true",
+    "A B false"
+  ],
+  "signature": "PathField(s string) string",
+  "spec": "Nhận đúng một trường worktree kết thúc bằng NUL. Trả path giữ nguyên dấu cách. Sai prefix, thiếu NUL hoặc chứa thêm NUL trả rỗng.",
+  "cases": [
+    [
+      "\"worktree A B\\x00\"",
+      "\"A B\""
+    ],
+    [
+      "\"worktree Hà\\x00\"",
+      "\"Hà\""
+    ],
+    [
+      "\"HEAD abc\\x00\"",
+      "\"\""
+    ],
+    [
+      "\"worktree A\"",
+      "\"\""
+    ],
+    [
+      "\"worktree A\\x00B\\x00\"",
+      "\"\""
+    ]
+  ],
+  "question": "Cut vẫn trả path khi thiếu NUL cuối. Có thể coi trường hoàn chỉnh?",
+  "answers": [
+    "Không, cần kiểm tra found",
+    "Có nếu path dài",
+    "Có nếu không có space"
+  ],
+  "why": "Cut trả lại chuỗi ban đầu khi không thấy dấu phân cách. found mới xác nhận ranh giới.",
+  "experiment": "Dùng repo thử có một nhánh và một detached worktree. In dữ liệu dạng %q để thấy byte NUL. Thử cắt byte cuối của fixture và lưu input gây lỗi cho fuzz.",
+  "transfer": {
+    "question": "Worktree detached có HEAD nhưng không có branch. Có phải record hỏng?",
+    "answers": [
+      "Không, đó là trạng thái hợp lệ",
+      "Có, thiếu branch",
+      "Luôn là repo trống"
+    ],
+    "why": "HEAD có thể trỏ thẳng commit. Dựa vào trường detached để hiển thị đúng."
+  }
+}

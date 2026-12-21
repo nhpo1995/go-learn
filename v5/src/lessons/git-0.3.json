@@ -1,0 +1,65 @@
+{
+  "title": "Sau khi sort, selection thuộc về ai?",
+  "rule": "Cursor là tọa độ trong danh sách hiện tại. Khóa chọn là path chuẩn hóa của worktree trong repo. Lưu khóa trước refresh rồi tìm lại index sau lọc hoặc sort.",
+  "detail": "Hai repo cùng tên không thể phân biệt bằng basename. Giữ khóa đầy đủ riêng với nhãn rút gọn. Khi hàng bị ẩn, tách khóa muốn khôi phục khỏi cursor tạm.",
+  "tip": "Tab chỉ chuyển focus. Đưa refresh qua một pool chung ba slot cho mọi repo. Gửi kết quả kèm repo và lượt yêu cầu để lỗi ở A không ghi đè B.",
+  "paths": [
+    [
+      "Trước sort",
+      "[B A]",
+      "cursor 0",
+      "chọn B"
+    ],
+    [
+      "Sau sort",
+      "[A B]",
+      "tìm B theo path",
+      "cursor 1"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tpaths := []string{\"/b/app\", \"/a/app\"}\n\tkey := paths[0]\n\tsortNow := false\n\tif sortNow {\n\t\tslices.Sort(paths)\n\t}\n\tfmt.Println(slices.Index(paths, key))\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tpaths := []string{\"/b/app\", \"/a/app\"}\n\tkey := paths[0]\n\tsortNow := true\n\tif sortNow {\n\t\tslices.Sort(paths)\n\t}\n\tfmt.Println(slices.Index(paths, key))\n}\n"
+  ],
+  "outputs": [
+    "0",
+    "1"
+  ],
+  "signature": "Focus(current string) string",
+  "spec": "Tab luân chuyển trees → files → detail → trees. Giá trị không biết quay về trees.",
+  "cases": [
+    [
+      "\"trees\"",
+      "\"files\""
+    ],
+    [
+      "\"files\"",
+      "\"detail\""
+    ],
+    [
+      "\"detail\"",
+      "\"trees\""
+    ],
+    [
+      "\"\"",
+      "\"trees\""
+    ]
+  ],
+  "question": "Hai repo, mỗi repo tự tạo pool 3. Có bảo đảm tối đa 3 process toàn ứng dụng?",
+  "answers": [
+    "Không, có thể tới 6",
+    "Có vì cùng kích thước",
+    "Có vì chỉ một panel focus"
+  ],
+  "why": "Giới hạn riêng không ràng buộc tổng. Dùng chung hàng đợi hoặc semaphore.",
+  "experiment": "Gửi Tab ba lần, thay đổi sort và cho repo A trả lỗi. So root đang chọn với root của panel detail sau mỗi message.",
+  "transfer": {
+    "question": "Đang focus files, nhấn Tab hai lần. Focus về đâu?",
+    "answers": [
+      "trees",
+      "detail",
+      "files"
+    ],
+    "why": "Chu kỳ là files → detail → trees, độc lập với vị trí đang chọn."
+  }
+}

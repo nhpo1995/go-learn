@@ -1,0 +1,61 @@
+{
+  "title": "Ai nhìn thấy thay đổi sau lời gọi?",
+  "rule": "Go truyền tham trị, kể cả receiver. Nhận Task tạo bản sao struct. Nhận *Task sao chép địa chỉ nên ghi qua nó tác động lên task gốc. Kiểm tra nil trước khi truy cập.",
+  "detail": "Trong Java một biến object thường giữ tham chiếu. Ở đây t := tasks[i] tạo bản sao, lấy &t vẫn chỉ sửa bản sao. So sánh với &tasks[i].",
+  "tip": "Để FlagSet đọc đối số rồi chuyển dữ liệu đã kiểm tra cho domain. Bọc lỗi thiếu ID bằng %w để errors.Is vẫn nhận ra nguyên nhân.",
+  "paths": [
+    [
+      "Bản sao",
+      "gốc false",
+      "t riêng → true",
+      "gốc false"
+    ],
+    [
+      "Địa chỉ",
+      "gốc false",
+      "p → gốc",
+      "p.Done = true → gốc true"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ttype Task struct{ Done bool }\n\ta := Task{}\n\tb := a\n\tb.Done = true\n\tfmt.Println(a.Done, b.Done)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ttype Task struct{ Done bool }\n\ta := Task{}\n\tb := &a\n\tb.Done = true\n\tfmt.Println(a.Done, b.Done)\n}\n"
+  ],
+  "outputs": [
+    "false true",
+    "true true"
+  ],
+  "signature": "Finish(done *bool) bool",
+  "spec": "Đánh dấu hoàn tất. Trả true chỉ khi chuyển từ false sang true. Con trỏ nil trả false. boolPtr trong test tạo con trỏ tới giá trị bool cho trước.",
+  "cases": [
+    [
+      "nil",
+      "false"
+    ],
+    [
+      "new(bool)",
+      "true"
+    ],
+    [
+      "boolPtr(true)",
+      "false"
+    ]
+  ],
+  "question": "Hàm nhận *Task rồi chỉ gán tham số p = nil. Con trỏ của bên gọi ra sao?",
+  "answers": [
+    "Giữ nguyên",
+    "Thành nil",
+    "Task bị xóa"
+  ],
+  "why": "Tham số là bản sao địa chỉ. Gán lại bản sao không ghi vào biến ở nơi gọi.",
+  "experiment": "Thêm task trong một process rồi mở process mới trước khi có JSON. So với add và list trong cùng vòng lặp. Dùng errors.Is để kiểm tra sentinel bọc bằng %w.",
+  "transfer": {
+    "question": "Tại sao lần gọi CLI thứ hai không còn task?",
+    "answers": [
+      "Mỗi process có RAM riêng",
+      "Do receiver là pointer",
+      "Do module chưa export"
+    ],
+    "why": "Con trỏ chỉ hữu ích trong cùng không gian địa chỉ. Cần tệp hoặc dịch vụ để chia sẻ dữ liệu qua lần chạy khác."
+  }
+}

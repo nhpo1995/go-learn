@@ -1,0 +1,65 @@
+{
+  "title": "Vì sao không cộng mọi Size()?",
+  "rule": "ReadDir trả mục con trực tiếp. Info có thể lỗi dù tên vừa đọc được. Mode().IsRegular() loại thư mục, link và file đặc biệt. Size của thư mục không phải tổng nội dung bên trong.",
+  "detail": "Dùng os.ReadDir trên cây tạm chỉ có a 100 B, b 200 B và sub/c 400 B. Tách stdout kết quả khỏi stderr chẩn đoán để chuyển hướng không làm bẩn bảng.",
+  "tip": "Khi tổng thành 700, kiểm tra có vô tình duyệt đệ quy. Nếu thiếu mục, giữ đường dẫn khi bọc lỗi Info bằng %w.",
+  "paths": [
+    [
+      "File thường",
+      "Info thành công",
+      "IsRegular = true",
+      "cộng 100 B"
+    ],
+    [
+      "Thư mục",
+      "Info thành công",
+      "IsRegular = false",
+      "bỏ qua cả cây con"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"io/fs\"\n)\n\nfunc main() {\n\tmode := fs.FileMode(0644)\n\tfmt.Println(mode.IsRegular(), mode.IsDir())\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"io/fs\"\n)\n\nfunc main() {\n\tmode := fs.FileMode(fs.ModeDir)\n\tfmt.Println(mode.IsRegular(), mode.IsDir())\n}\n"
+  ],
+  "outputs": [
+    "true false",
+    "false true"
+  ],
+  "signature": "Direct(kind string,size int64) int64",
+  "spec": "Khi metadata hợp lệ, chỉ file đóng góp size. dir và link đóng góp 0. Size âm báo -1.",
+  "cases": [
+    [
+      "\"file\",100",
+      "100"
+    ],
+    [
+      "\"dir\",4096",
+      "0"
+    ],
+    [
+      "\"link\",12",
+      "0"
+    ],
+    [
+      "\"file\",-1",
+      "-1"
+    ]
+  ],
+  "question": "Có symlink đến file 200 B bên cạnh chính file đó. Tổng theo đề là bao nhiêu?",
+  "answers": [
+    "200 B",
+    "400 B",
+    "200 B cộng độ dài link"
+  ],
+  "why": "Chỉ bản thân file thường được tính. Không đi theo symlink.",
+  "experiment": "Trong thư mục thử mới, dùng os.WriteFile với make([]byte,100) và make([]byte,200). Tạo sub riêng. Ghi output ngoài thư mục quét để không tự tính file báo cáo.",
+  "transfer": {
+    "question": "Tên có trong ReadDir nhưng Info lỗi. Có nên tính 0 rồi im lặng?",
+    "answers": [
+      "Không, báo lỗi kèm path",
+      "Có, chắc chắn là file rỗng",
+      "Có, chắc chắn là thư mục"
+    ],
+    "why": "Danh sách và metadata được đọc ở hai thời điểm. Không có size đáng tin cậy khi Info lỗi."
+  }
+}

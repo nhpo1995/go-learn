@@ -1,0 +1,61 @@
+{
+  "title": "Vì sao sửa file mà lời chào vẫn cũ?",
+  "rule": "go.mod đặt tên module. Package main có hàm main là điểm vào. go run . biên dịch rồi chạy, còn go build -o hello.exe . tạo file riêng chứa cả Go runtime. Sửa nguồn không đổi file đã tạo.",
+  "detail": "Khác với lệnh java chạy class trên JVM, bạn gọi thẳng binary đúng OS và kiến trúc. Build bản A, sửa thành B rồi so sánh go run . với .\\hello.exe trước khi build lại.",
+  "tip": "Nếu thấy A, kiểm tra đường dẫn executable và mã thoát lần build cuối. go vet có thể phát hiện Printf sai số đối số dù cú pháp hợp lệ.",
+  "paths": [
+    [
+      "Chưa build lại",
+      "main.go = B",
+      "hello.exe = A",
+      "chạy file → A"
+    ],
+    [
+      "Build thành công",
+      "main.go = B",
+      "hello.exe = B",
+      "chạy file → B"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tversion := \"A\"\n\tfmt.Printf(\"Hello %s\\n\", version)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tversion := \"B\"\n\tfmt.Printf(\"Hello %s\\n\", version)\n}\n"
+  ],
+  "outputs": [
+    "Hello A",
+    "Hello B"
+  ],
+  "signature": "Greeting(name string) string",
+  "spec": "Ghép Hello, dấu phẩy, một khoảng trắng, tên và !. Tên rỗng dùng World. Giữ khoảng trắng bên trong tên.",
+  "cases": [
+    [
+      "\"\"",
+      "\"Hello, World!\""
+    ],
+    [
+      "\"Go\"",
+      "\"Hello, Go!\""
+    ],
+    [
+      "\"An Le\"",
+      "\"Hello, An Le!\""
+    ]
+  ],
+  "question": "Build lỗi sau khi sửa A thành B, file A còn nguyên. Chạy file đó thấy gì?",
+  "answers": [
+    "A",
+    "B",
+    "Go tự build lại"
+  ],
+  "why": "Hệ điều hành chạy đúng file được gọi. Muốn biết bản mới có chạy được, kiểm tra mã thoát build trước.",
+  "experiment": "Chạy go build -o hello.exe . rồi .\\hello.exe. Sửa chuỗi và chạy go run . trước khi thử lại file cũ.",
+  "transfer": {
+    "question": "Muốn tạo file để gửi cho máy cùng nền tảng, dùng lệnh nào?",
+    "answers": [
+      "go build -o hello.exe .",
+      "go run .",
+      "go vet ."
+    ],
+    "why": "build ghi executable ra đường dẫn chỉ định. run dùng bản tạm, vet phân tích mã."
+  }
+}

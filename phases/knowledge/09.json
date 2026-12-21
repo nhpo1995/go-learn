@@ -1,0 +1,172 @@
+[
+  {
+    "id": "k9-1",
+    "before": "hello-1.0",
+    "title": "Lỗi là kết quả của hàm",
+    "body": "error là interface có Error() string. Kiểm tra err != nil sau lời gọi. Xử lý được thì phục hồi, nếu không thì trả lỗi để phía gọi quyết định. Khác exception, return không tự vượt nhiều tầng.",
+    "edge": "errors.New tạo lỗi với thông điệp tĩnh. fmt.Errorf cho phép thêm dữ liệu. Dùng lỗi đơn giản khi phía gọi chỉ cần hiển thị, tránh ép người gọi phân tích văn bản.",
+    "flow": [
+      "chuỗi",
+      "parse",
+      "error khác nil",
+      "ngừng dùng giá trị"
+    ],
+    "expected": [
+      "false",
+      "true"
+    ],
+    "question": "Nếu err khác nil, Go tự chuyển luồng sang catch?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "error là giá trị bình thường. Cần nhánh xử lý hoặc trả tiếp.",
+    "topics": [
+      "203 · How to Handle Errors: The Basics",
+      "205 · Use Strings for Simple Errors"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strconv\"\n\nfunc main() {\n\t_, err := strconv.Atoi(\"42\")\n\tfmt.Println(err != nil)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strconv\"\n\nfunc main() {\n\t_, err := strconv.Atoi(\"bad\")\n\tfmt.Println(err != nil)\n}\n"
+    ],
+    "practice": "Cho Atoi nhận chữ, xử lý nhánh lỗi và so với đầu vào 0.",
+    "trace": "Atoi(\"42\") trả số hợp lệ và nil. Bài thử bỏ số để quan sát riêng biểu thức err != nil. Với input sai, biểu thức thành true, nhưng chương trình sẽ không tự ngừng nếu thiếu nhánh xử lý.",
+    "debug": "Gặp thông báo ở nhiều tầng, quyết định tầng nào phục hồi hoặc ghi log. Tầng thấp thường trả lỗi kèm ngữ cảnh, tránh vừa log vừa trả cùng một lỗi ở mọi tầng.",
+    "caseText": "CLI đang đọc nhiều dòng gặp một số sai. Khi nào nên continue thay vì return khỏi chương trình?",
+    "feedback": "Nếu hợp đồng cho phép xử lý dòng kế, báo lỗi của dòng và bỏ qua việc dùng kết quả số. Với lỗi nguồn đọc làm cả luồng không thể tiếp tục, thoát và báo lỗi."
+  },
+  {
+    "id": "k9-2",
+    "before": "task-0.1",
+    "title": "Sentinel và lỗi có dữ liệu",
+    "body": "Sentinel là một giá trị lỗi dùng chung cho điều kiện ổn định như ErrMissing. Tạo errors.New hai lần với cùng chữ vẫn tạo hai lỗi khác nhau. So sánh bằng errors.Is nếu lỗi có thể bị bọc.",
+    "edge": "Nếu caller cần biết tên trường hay đường dẫn, định nghĩa struct lỗi có method Error. Dùng dữ liệu có cấu trúc thay vì tách chuỗi hoặc tạo một sentinel cho từng ID.",
+    "flow": [
+      "ErrMissing",
+      "trả cùng giá trị",
+      "Is nhận ra",
+      "phân nhánh"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Hai lỗi giống thông điệp có chắc cùng nguyên nhân?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Thông điệp không phải định danh và có thể thay đổi khi thêm ngữ cảnh.",
+    "topics": [
+      "205 · Sentinel Errors",
+      "208 · Errors Are Values"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"errors\"\n\nfunc main() {\n\te := errors.New(\"missing\")\n\tother := e\n\tfmt.Println(errors.Is(other, e))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"errors\"\n\nfunc main() {\n\te := errors.New(\"missing\")\n\tother := errors.New(\"missing\")\n\tfmt.Println(errors.Is(other, e))\n}\n"
+    ],
+    "practice": "Tạo lỗi thứ hai có cùng chữ rồi kiểm tra bằng Is, không so Error().",
+    "trace": "other := e sao chép cùng giá trị lỗi. errors.Is thấy đích ngay ở lớp ngoài. Tạo errors.New lần nữa cấp một giá trị lỗi khác dù chuỗi giống nhau.",
+    "debug": "Muốn phân biệt hai loại lỗi, đừng dùng err.Error() == \"...\". Chọn sentinel nếu chỉ cần phân loại, hoặc kiểu chứa trường cụ thể nếu cần thông tin như tên ô sai.",
+    "caseText": "Một hàm trả lỗi cho mỗi ID sai. Nên tạo errors.New(\"missing\") trong mỗi lần gọi để caller kiểm tra bằng Is với ErrMissing không?",
+    "feedback": "Không. Dùng chung ErrMissing hoặc bọc đúng sentinel đó. Nếu cần đưa ID vào thông báo, có thể thêm ngữ cảnh nhưng vẫn giữ nguyên nhân."
+  },
+  {
+    "id": "k9-3",
+    "before": "task-0.1",
+    "title": "Bọc lỗi và tìm nguyên nhân",
+    "body": "fmt.Errorf với %w giữ liên kết nguyên nhân, %v chỉ định dạng. errors.Is duyệt chuỗi hoặc cây lỗi để tìm giá trị khớp. errors.As tìm lỗi có thể gán vào biến đích như var pe *os.PathError rồi truyền &pe.",
+    "edge": "errors.Join ghép nhiều lỗi và bỏ qua nil. Khi không còn lỗi thì trả nil. Chỉ công khai nguyên nhân mà caller có quyền phụ thuộc vì %w tạo cam kết API.",
+    "flow": [
+      "lỗi gốc",
+      "bọc kèm path",
+      "Is duyệt",
+      "tìm thấy gốc"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Muốn lấy trường Path của lỗi nằm bên trong nên dùng gì?",
+    "right": "errors.As",
+    "wrong": "Chỉ so thông điệp",
+    "why": "As gán lỗi có kiểu phù hợp vào biến của bạn, giữ được dữ liệu bổ sung.",
+    "topics": [
+      "210 · Wrapping Errors",
+      "212 · Wrapping Multiple Errors",
+      "214 · Is and As"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"errors\"\n\nfunc main() {\n\te := errors.New(\"disk\")\n\terr := fmt.Errorf(\"save: %w\", e)\n\tfmt.Println(errors.Is(err, e))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"errors\"\n\nfunc main() {\n\te := errors.New(\"disk\")\n\terr := fmt.Errorf(\"save: %v\", e)\n\tfmt.Println(errors.Is(err, e))\n}\n"
+    ],
+    "practice": "Đổi cách bọc thành định dạng chỉ giữ chữ và thử tìm lại nguyên nhân.",
+    "trace": "Chuỗi save: disk có thể giống nhau ở cả hai cách định dạng. %w tạo lớp có liên kết tới e, vì vậy errors.Is đi qua lớp ngoài và nhận ra nguyên nhân.",
+    "debug": "Nếu errors.As bị panic, kiểm tra đối số đích. Với lỗi kiểu *os.PathError, khai báo biến pe kiểu *os.PathError rồi truyền &pe. Chỉ truy cập pe khi As trả true.",
+    "caseText": "errors.Join(errA,errB) rồi bọc cả nhóm bằng %w. Is có tìm thấy errB nằm ở nhánh thứ hai không?",
+    "feedback": "Có. Is duyệt cây nguyên nhân. Gọi errors.Unwrap một lần không thay thế được phép duyệt nhiều nhánh."
+  },
+  {
+    "id": "k9-4",
+    "before": "task-0.2",
+    "title": "Giữ cả lỗi xử lý và lỗi đóng",
+    "body": "Hàm có named result err cho phép defer bổ sung lỗi Close sau khi return đã gán kết quả. Nếu ghi đè err bằng nil sẽ che mất lỗi chính. Kết hợp lỗi bằng errors.Join khi cần thấy cả hai.",
+    "edge": "Đóng tài nguyên chỉ sau khi mở thành công. Đối với ghi file, lỗi khi đóng có thể cho biết dữ liệu chưa ghi hết nên đừng báo saved trước khi kiểm tra.",
+    "flow": [
+      "return lỗi ghi",
+      "defer chạy",
+      "ghép lỗi đóng",
+      "caller nhận kết quả"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Gán err = Close() khi Close thành công có che lỗi cũ?",
+    "right": "Có",
+    "wrong": "Không",
+    "why": "Phép gán thay toàn bộ kết quả cũ bằng nil.",
+    "topics": [
+      "217 · Wrapping Errors with defer"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"errors\"\n\nfunc main() {\n\tf := func() (err error) {\n\t\tdefer func() { err = errors.Join(err, nil) }()\n\t\treturn nil\n\t}\n\tfmt.Println(f() == nil)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"errors\"\n\nfunc main() {\n\tf := func() (err error) {\n\t\tdefer func() { err = errors.Join(err, errors.New(\"close\")) }()\n\t\treturn nil\n\t}\n\tfmt.Println(f() == nil)\n}\n"
+    ],
+    "practice": "Mô phỏng lỗi khi đóng, giữ được cả lỗi chính và lỗi đóng trên một lượt khác.",
+    "trace": "Khi return nil, biến kết quả err nhận nil trước khi defer chạy. Join(nil,nil) trả nil nên phép so cuối đúng. Nếu Close trả lỗi, kết quả có tên có thể bị đổi ngay trước lúc hàm thoát.",
+    "debug": "Khi log thấy Close lỗi mà caller nhận nil, kiểm tra closure có khai báo err mới bằng := hay hàm dùng kết quả không tên. In err ở caller để quan sát kết quả cuối.",
+    "caseText": "Thao tác chính lỗi A, dọn tài nguyên cũng lỗi B. Nếu chỉ giữ lỗi đầu thì mất gì, nếu gán thẳng lỗi cuối thì mất gì?",
+    "feedback": "Chỉ giữ A làm mất thông tin B. Gán B che A. Nếu caller cần cả hai, ghép lỗi và dùng Is để kiểm tra từng nguyên nhân."
+  },
+  {
+    "id": "k9-5",
+    "before": "devtree-0.2",
+    "title": "panic, recover và stack trace",
+    "body": "panic dừng luồng bình thường và chạy defer dọc stack goroutine đó. recover chỉ bắt panic khi gọi trực tiếp trong hàm deferred của chính goroutine đang panic. Hàm đã panic không tiếp tục ở dòng sau panic.",
+    "edge": "Lỗi input dự kiến nên trả error. Tại biên xử lý có thể log debug.Stack trong lúc recover để thấy đường gọi. error thông thường không tự mang stack trace tại lúc tạo.",
+    "flow": [
+      "panic",
+      "chạy defer",
+      "recover",
+      "trả về bên gọi"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "recover ở goroutine cha có bắt panic trong worker khác?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Mỗi goroutine có stack riêng. Phải đặt biên xử lý trong worker.",
+    "topics": [
+      "218 · panic and recover",
+      "220 · Getting a Stack Trace from an Error"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfunc() {\n\t\tdefer func() { fmt.Println(recover() != nil) }()\n\t\tif true {\n\t\t\tpanic(\"test\")\n\t\t}\n\t}()\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfunc() {\n\t\tdefer func() { fmt.Println(recover() != nil) }()\n\t\tif false {\n\t\t\tpanic(\"test\")\n\t\t}\n\t}()\n}\n"
+    ],
+    "practice": "Cho hàm chạy bình thường để kiểm tra recover. Thử thêm defer in nhãn trước khi thoát.",
+    "trace": "Hàm vô danh được gọi ngay. panic làm dừng thân hàm, defer chạy và gọi recover trực tiếp. Giá trị nhận được là chuỗi test nên phép so khác nil đúng. Nếu thoát bình thường, recover trả nil.",
+    "debug": "Nếu recover không tác dụng, kiểm tra nó có được gọi trực tiếp trong hàm deferred hay qua helper. Với runtime/debug, chụp Stack trong đường xử lý trước khi mất ngữ cảnh lỗi.",
+    "caseText": "Sau recover thành công, các câu lệnh ngay sau panic trong cùng hàm có chạy tiếp không?",
+    "feedback": "Không. Hàm gây panic kết thúc sau khi các defer cần thiết chạy. Bên gọi có thể tiếp tục sau lời gọi đã được phục hồi."
+  }
+]

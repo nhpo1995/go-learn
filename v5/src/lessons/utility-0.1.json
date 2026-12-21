@@ -1,0 +1,73 @@
+{
+  "title": "Phần lẻ mất ở bước nào?",
+  "rule": "Hai toán hạng nguyên cho thương nguyên. Ép thương sang float64 chỉ đổi kiểu của giá trị còn lại. Đổi kiểu số bị chia trước phép chia với hằng 1024 để giữ phần lẻ.",
+  "detail": "Giống Java, 1536/1024 bỏ phần dư. Go yêu cầu chuyển kiểu tường minh khi trộn biến nguyên với biến thực. So ngưỡng trên số byte gốc từ lớn xuống, sau đó mới làm tròn bằng %.2f. Trong block con, := có thể tạo biến cùng tên che biến ngoài. Dùng = để cập nhật biến đã khai báo.",
+  "tip": "Dùng strconv.ParseUint theo cơ số 10, 64 bit và kiểm tra err trước khi dùng số. Nếu kết quả ngoài if vẫn cũ, tìm biến mới tạo bởi := ở block con.",
+  "paths": [
+    [
+      "Chia trước",
+      "1536 ÷ 1024 = 1",
+      "dư 512 bị bỏ",
+      "float64 → 1.00"
+    ],
+    [
+      "Ép trước",
+      "float64(1536)",
+      "1536.0 ÷ 1024",
+      "1.50 KiB"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tn := 1536\n\tfmt.Printf(\"%.2f %.2f\\n\", float64(n/1024), float64(n)/1024)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tn := 1023\n\tfmt.Printf(\"%.2f %.2f\\n\", float64(n/1024), float64(n)/1024)\n}\n"
+  ],
+  "outputs": [
+    "1.00 1.50",
+    "0.00 1.00"
+  ],
+  "signature": "Size(n uint64) string",
+  "spec": "Chọn đơn vị lớn nhất đủ ngưỡng, tối đa GiB. B in số nguyên, đơn vị khác in hai chữ số sau dấu chấm.",
+  "cases": [
+    [
+      "0",
+      "\"0 B\""
+    ],
+    [
+      "1023",
+      "\"1023 B\""
+    ],
+    [
+      "1024",
+      "\"1.00 KiB\""
+    ],
+    [
+      "1536",
+      "\"1.50 KiB\""
+    ],
+    [
+      "1048576",
+      "\"1.00 MiB\""
+    ],
+    [
+      "1073741824",
+      "\"1.00 GiB\""
+    ]
+  ],
+  "question": "1048575 byte làm tròn thành 1024.00 KiB. Chọn đơn vị nào?",
+  "answers": [
+    "KiB",
+    "MiB",
+    "B"
+  ],
+  "why": "Giá trị gốc còn thiếu 1 byte mới đủ MiB. Chọn đơn vị trước khi làm tròn.",
+  "experiment": "Bản B in 1.00 ở cột phải vì làm tròn 1023/1024. So thêm 1024 và 1025, ghi riêng nhãn đơn vị đúng. Thử n := 1 bên ngoài rồi n := 2 và in n bên trong if.",
+  "transfer": {
+    "question": "Đổi khai báo trong if thành n = 2. Ra ngoài n bằng mấy?",
+    "answers": [
+      "2",
+      "1",
+      "0"
+    ],
+    "why": "Phép gán tìm biến đã có ở block ngoài. Khai báo ngắn trong block mới tạo biến che khuất biến cũ."
+  }
+}

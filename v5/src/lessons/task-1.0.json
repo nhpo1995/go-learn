@@ -1,0 +1,69 @@
+{
+  "title": "Một phím nên đến màn hình nào?",
+  "rule": "Mỗi message đi qua một màn hình đang nhận input. Form xử lý chữ và Esc trước. Chỉ danh sách mới dùng q để thoát. Nếu xử lý q toàn cục trước, người dùng không gõ được tên Quang viết thường.",
+  "detail": "Tách screen khỏi filter. Trước khi mở confirm, lưu ID đang chọn trong danh sách đã lọc. Sau khi xóa, lọc lại rồi giới hạn cursor theo số hàng còn lại.",
+  "tip": "Gửi trực tiếp các message vào Update trong test. Kiểm tra không sinh lệnh lưu khi Esc, ngay cả khi bản nháp đã có chữ.",
+  "paths": [
+    [
+      "List",
+      "q",
+      "phím tắt",
+      "thoát"
+    ],
+    [
+      "Form",
+      "q",
+      "textinput",
+      "thêm chữ q"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tscreen := \"list\"\n\tkey := \"q\"\n\tfmt.Println(screen == \"list\" && key == \"q\")\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tscreen := \"form\"\n\tkey := \"q\"\n\tfmt.Println(screen == \"list\" && key == \"q\")\n}\n"
+  ],
+  "outputs": [
+    "true",
+    "false"
+  ],
+  "signature": "Action(screen,key string) string",
+  "spec": "q ở list trả quit, q ở form trả type. Esc ở form hoặc confirm trả cancel. Còn lại trả ignore.",
+  "cases": [
+    [
+      "\"list\",\"q\"",
+      "\"quit\""
+    ],
+    [
+      "\"form\",\"q\"",
+      "\"type\""
+    ],
+    [
+      "\"confirm\",\"esc\"",
+      "\"cancel\""
+    ],
+    [
+      "\"confirm\",\"q\"",
+      "\"ignore\""
+    ],
+    [
+      "\"form\",\"esc\"",
+      "\"cancel\""
+    ]
+  ],
+  "question": "Sau lọc chỉ còn #8 tại hàng 0, trong kho hàng 0 là #3. Xác nhận xóa gì?",
+  "answers": [
+    "ID 8",
+    "ID 3",
+    "ID 0"
+  ],
+  "why": "Index thuộc danh sách đang hiển thị. Dùng ID của hàng đó để tìm trong kho gốc.",
+  "experiment": "Gửi a, q, Esc rồi kiểm tra số lần Save. Gửi tiếp x, Esc. Kiểm tra screen quay về list và ID không đổi.",
+  "transfer": {
+    "question": "Có bản nháp hợp lệ, nhấn Esc khi form đang focus. Có bao nhiêu lần Save mới?",
+    "answers": [
+      "0",
+      "1",
+      "2"
+    ],
+    "why": "Esc bỏ bản nháp. Chỉ Enter hợp lệ mới phát lệnh ghi."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Vì sao thêm rồi danh sách vẫn rỗng?",
+  "rule": "Slice mô tả một vùng mảng bằng con trỏ, độ dài và sức chứa. append trả mô tả mới, có thể trỏ sang mảng khác. Biến giữ mô tả cũ vẫn có len cũ. Slice nil có len và cap bằng 0, vẫn append được.",
+  "detail": "Khác ArrayList.add, cần nhận lại kết quả append. make([]Expense, 2) đã tạo hai khoản zero value. Muốn đặt trước chỗ trống dùng độ dài 0 và capacity 2.",
+  "tip": "Đọc nguyên dòng mô tả, TrimSpace rồi kiểm tra trước khi cấp ID. len trên string đếm byte, vì vậy căn cột theo len dễ lệch với tên tiếng Việt.",
+  "paths": [
+    [
+      "Đặt trước chỗ",
+      "len 0 · cap 2",
+      "[ _ , _ ]",
+      "append 7 → [7] dài 1"
+    ],
+    [
+      "Tạo sẵn phần tử",
+      "len 2 · cap 2",
+      "[ 0 , 0 ]",
+      "append 7 → [0 0 7] dài 3"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ta := make([]int, 0, 2)\n\tb := append(a, 7)\n\tfmt.Println(len(a), len(b), b)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ta := make([]int, 2, 2)\n\tb := append(a, 7)\n\tfmt.Println(len(a), len(b), b)\n}\n"
+  ],
+  "outputs": [
+    "0 1 [7]",
+    "2 3 [0 0 7]"
+  ],
+  "signature": "ValidAmount(v int64) bool",
+  "spec": "Kiểm tra số tiền đã parse, từ 1 đến 10¹² đồng kể cả hai đầu.",
+  "cases": [
+    [
+      "0",
+      "false"
+    ],
+    [
+      "1",
+      "true"
+    ],
+    [
+      "1000000000000",
+      "true"
+    ],
+    [
+      "1000000000001",
+      "false"
+    ],
+    [
+      "-1",
+      "false"
+    ]
+  ],
+  "question": "var a []int rồi b := append(a,3,4). len(a) là bao nhiêu?",
+  "answers": [
+    "0",
+    "2",
+    "Panic vì nil"
+  ],
+  "why": "append tạo mô tả cho b. Không có phép gán nào thay đổi độ dài trong a.",
+  "experiment": "So sánh var a []int và make([]int,0,2). In len và cap trước, sau append. Không dựa vào một hệ số tăng capacity cố định.",
+  "transfer": {
+    "question": "Đặt chỗ cho 50 khoản nhưng list ban đầu rỗng, chọn cách nào?",
+    "answers": [
+      "make([]Expense,0,50)",
+      "make([]Expense,50)",
+      "make([]Expense,50,50)"
+    ],
+    "why": "Đối số thứ hai là số phần tử đang có. Cả hai phương án còn lại tạo 50 khoản zero value."
+  }
+}

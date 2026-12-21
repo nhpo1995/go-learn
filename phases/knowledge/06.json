@@ -1,0 +1,140 @@
+[
+  {
+    "id": "k6-1",
+    "before": "task-0.1",
+    "title": "Địa chỉ và quyền sửa",
+    "body": "&x lấy địa chỉ, *p đọc hoặc ghi giá trị tại đó. Kiểu *int biểu diễn con trỏ tới int. Giá trị nil không trỏ tới ô hợp lệ, giải tham chiếu nil gây panic.",
+    "edge": "Go giữ biến còn được tham chiếu sống đủ lâu, nên có thể trả địa chỉ biến cục bộ. Truyền con trỏ khi hợp đồng cho phép sửa dữ liệu gốc. Không cần số học địa chỉ.",
+    "flow": [
+      "x = 1",
+      "p trỏ x",
+      "ghi qua p",
+      "x đổi"
+    ],
+    "expected": [
+      "9 9",
+      "1 0"
+    ],
+    "question": "Gán p sang địa chỉ mới có xóa x không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Gán con trỏ chỉ đổi ô đích mà p tham chiếu.",
+    "topics": [
+      "119 · A Quick Pointer Primer",
+      "123 · Don’t Fear the Pointers",
+      "125 · Pointers Indicate Mutable Parameters"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 1\n\tp := &x\n\t*p = 9\n\tfmt.Println(x, *p)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 1\n\tp := &x\n\tp = new(int)\n\tfmt.Println(x, *p)\n}\n"
+    ],
+    "practice": "Đổi địa chỉ trong p thay vì sửa ô x. In cả x và *p.",
+    "trace": "&x tạo địa chỉ của x. Đọc *p đi theo địa chỉ đó. Phép *p = 9 thay nội dung ngay tại ô của x nên cả hai vị trí in cùng giá trị. p = new(int) đổi nơi p chỉ tới.",
+    "debug": "Nếu nil pointer dereference, xác định con trỏ nào có thể chưa được khởi tạo trước dấu *. Kiểm tra nil trước khi truy cập, đồng thời xác định nil có phải đầu vào hợp lệ không.",
+    "caseText": "q := p khi p còn trỏ x. Gán p sang ô mới rồi ghi *q = 7. x và *p là gì?",
+    "feedback": "x thành 7. q vẫn giữ địa chỉ ban đầu. Nếu ô mới được cấp bằng new(int) và chưa sửa thì *p là 0."
+  },
+  {
+    "id": "k6-2",
+    "before": "task-0.1",
+    "title": "Khi nào cần con trỏ?",
+    "body": "Trả giá trị thường dễ hiểu hơn nhận con trỏ đầu ra. Sao chép struct lớn có thể tốn chi phí, nhưng con trỏ cũng thêm truy cập gián tiếp và có thể kéo dài vòng đời dữ liệu. Đo trên workload thực trước khi đổi.",
+    "edge": "*int phân biệt thiếu với số 0. Với dữ liệu luôn hiện diện, dùng int để bỏ nhánh nil. Trong PATCH cần phân biệt không gửi với gửi false, dùng *bool nếu null và thiếu cùng nghĩa.",
+    "flow": [
+      "thiếu",
+      "nil",
+      "giữ cũ",
+      "có địa chỉ mới đọc giá trị"
+    ],
+    "expected": [
+      "false",
+      "true"
+    ],
+    "question": "new(int) có bằng nil khi giá trị là 0?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Địa chỉ hợp lệ và nội dung tại địa chỉ là hai thông tin khác nhau.",
+    "topics": [
+      "129 · Pointers Are a Last Resort",
+      "130 · Pointer Passing Performance",
+      "131 · The Zero Value Versus No Value"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tif true {\n\t\tp = new(int)\n\t}\n\tfmt.Println(p == nil)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tif false {\n\t\tp = new(int)\n\t}\n\tfmt.Println(p == nil)\n}\n"
+    ],
+    "practice": "Biểu diễn trường thiếu bằng nil, rồi thử con trỏ tới 0 mà không dereference nil.",
+    "trace": "var p *int chưa có địa chỉ. new(int) cấp một ô có giá trị 0 và trả địa chỉ hợp lệ. Kiểm tra p == nil trả lời có ô hay không, còn *p trả lời nội dung là gì.",
+    "debug": "Nếu PATCH không thể đặt số từ 5 về 0, tìm điều kiện chỉ cập nhật khi số khác 0. Kiểm tra hiện diện của con trỏ trước rồi mới dùng giá trị, kể cả 0.",
+    "caseText": "Nếu chỉ muốn đọc ID nguyên 8 byte từ caller, truyền con trỏ có mặc định nhanh hơn không?",
+    "feedback": "Không thể kết luận. So chi phí của bản sao nhỏ với truy cập gián tiếp và khả năng escape. Dùng benchmark cùng dữ liệu, chỉ giữ pointer khi có lợi ích rõ."
+  },
+  {
+    "id": "k6-3",
+    "before": "expense-0.2",
+    "title": "Map, slice và buffer dùng lại",
+    "body": "Gán map sao chép giá trị chỉ tới cùng cấu trúc. Ghi khóa thấy từ hai phía. Slice cũng chia sẻ mảng nhưng len riêng. Hàm đọc thường nhận []byte làm vùng đệm và trả số byte vừa ghi.",
+    "edge": "Xử lý đúng buf[:n]. Lần đọc ngắn không xóa phần đuôi cũ. Nếu lưu dữ liệu qua lượt đọc sau, clone phần hợp lệ trước khi tái sử dụng buffer.",
+    "flow": [
+      "ABCD",
+      "đọc XY",
+      "bộ đệm XYCD",
+      "dữ liệu hợp lệ XY"
+    ],
+    "expected": [
+      "XYCD",
+      "XY"
+    ],
+    "question": "Muốn giữ bản ghi sau khi đọc tiếp vào cùng vùng, chỉ b[:n] đã đủ?",
+    "right": "Chưa",
+    "wrong": "Đủ",
+    "why": "Cửa sổ vẫn trỏ về vùng bị ghi đè. Cần sao chép nếu lưu lâu.",
+    "topics": [
+      "131 · The Difference Between Maps and Slices",
+      "135 · Slices as Buffers"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tb := []byte(\"ABCD\")\n\tn := copy(b, \"XY\")\n\t_ = n\n\tfmt.Println(string(b))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tb := []byte(\"ABCD\")\n\tn := copy(b, \"XY\")\n\t_ = n\n\tfmt.Println(string(b[:n]))\n}\n"
+    ],
+    "practice": "Chỉ in vùng byte vừa chép. Thử nguồn ngắn hơn nữa để phát hiện byte cũ.",
+    "trace": "copy chỉ thay hai ô đầu A và B bằng X và Y. n bằng 2. Phần đuôi C và D là dữ liệu cũ còn nguyên. Chuyển toàn bộ b sang string sẽ để lẫn dữ liệu của lần trước.",
+    "debug": "Thử hai lượt đọc, lượt đầu dài và lượt sau ngắn. Nếu log sau có đuôi của lượt trước, kiểm tra chỗ truyền b thay vì b[:n]. Không cần xóa cả buffer trước mỗi lần đọc.",
+    "caseText": "Giữ first := b[:2] rồi chép \"OK\" vào b. first còn là \"XY\" không?",
+    "feedback": "Không. first và b dùng chung hai ô. Nếu cần dùng first sau lần ghi tiếp, chép vùng first sang bộ nhớ riêng trước khi ghi."
+  },
+  {
+    "id": "k6-4",
+    "before": "live-0.1",
+    "title": "GC và chi phí cấp phát",
+    "body": "GC lần theo các đối tượng còn tới được từ gốc như stack và biến toàn cục. Slice ngắn còn trỏ vào mảng lớn có thể giữ toàn bộ mảng sống. Giảm cấp phát và bỏ tham chiếu thừa trước khi chỉnh GC.",
+    "edge": "GOGC cao thường cho heap tăng nhiều hơn giữa các chu kỳ để giảm CPU. GOMEMLIMIT là giới hạn mềm. Đo go test -bench . -benchmem trên cùng fixture. Probe chỉ đo cap, không đo thời điểm thu gom.",
+    "flow": [
+      "mảng lớn",
+      "cửa sổ nhỏ còn giữ mảng",
+      "clone",
+      "có thể bỏ mảng cũ"
+    ],
+    "expected": [
+      "1 1000",
+      "1 1"
+    ],
+    "question": "Giới hạn cap qua a[:1:1] đã giải phóng mảng cũ?",
+    "right": "Chưa",
+    "wrong": "Rồi",
+    "why": "Cú pháp ba chỉ số không cấp bản sao. Mảng vẫn còn được tham chiếu.",
+    "topics": [
+      "136 · Reducing the Garbage Collector’s Workload",
+      "139 · Tuning the Garbage Collector"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := make([]byte, 1000)\n\tb := a[:1]\n\tfmt.Println(len(b), cap(b))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := make([]byte, 1000)\n\tb := append(make([]byte, 0, 1), a[0])\n\tfmt.Println(len(b), cap(b))\n}\n"
+    ],
+    "practice": "Sao chép một byte vào mảng mới cap 1. Đo cap thay vì suy dung lượng bộ nhớ đã thu gom.",
+    "trace": "b := a[:1] chỉ tạo cửa sổ dài 1, cap vẫn 1000. GC dựa vào khả năng truy cập mảng, không nhìn độ dài slice để cắt mảng. cap nhỏ cũng không chứng minh đã tách vùng.",
+    "debug": "Dùng go build -gcflags=\"-m\" probe.go để xem quyết định escape của compiler. Phân biệt số lần cấp phát với lượng bộ nhớ còn sống. Đừng suy ra dữ liệu GC từ một lần in cap.",
+    "caseText": "Sau khi clone b nhưng nơi khác vẫn giữ a, mảng lớn có được thu hồi ngay không?",
+    "feedback": "Không. Mọi tham chiếu còn sống đều có thể giữ mảng. Chỉ khi không còn đường truy cập thì GC mới có thể thu hồi, thời điểm cụ thể không được bảo đảm."
+  }
+]

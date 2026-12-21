@@ -1,0 +1,240 @@
+[
+  {
+    "id": "k5-1",
+    "before": "hello-1.0",
+    "title": "Hàm, tham số và variadic",
+    "body": "Khai báo func đặt kiểu sau tên tham số và kiểu trả về sau dấu ). Go không overload theo chữ ký. Nhóm tham số tùy chọn vào struct cấu hình, quy định rõ ý nghĩa zero value.",
+    "edge": "Tham số cuối ...int được dùng như slice trong hàm. Gọi f(s...) chuyển slice s tới hàm, sửa phần tử có thể đổi s. Gọi không đối số cho slice nil.",
+    "flow": [
+      "f(2,3)",
+      "[]int{2,3}",
+      "len 2"
+    ],
+    "expected": [
+      "1",
+      "2"
+    ],
+    "question": "Có thể đặt tham số bắt buộc sau ...int không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Chỉ tham số cuối cùng được variadic.",
+    "topics": [
+      "93 · Declaring and Calling Functions",
+      "94 · Simulating Named and Optional Parameters",
+      "95 · Variadic Input Parameters and Slices"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tf := func(x ...int) int { return len(x) }\n\tfmt.Println(f(2))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tf := func(x ...int) int { return len(x) }\n\tfmt.Println(f(2, 3))\n}\n"
+    ],
+    "practice": "Gọi hàm với hai số, sau đó truyền slice bằng dấu ba chấm.",
+    "trace": "Trong func(x ...int) int, nhóm trước dấu đóng ngoặc là đầu vào, int sau ngoặc là kết quả. Ở lần gọi f(2), x chứa đúng một phần tử có giá trị 2. len đếm số đối số, không cộng số.",
+    "debug": "Nếu truyền s kiểu []int mà compiler đòi int, phân biệt f(s...) với f(s). Khi cần nhiều tùy chọn có tên, dùng struct như Options với trường Timeout và định nghĩa rõ giá trị mặc định.",
+    "caseText": "Gọi f() và f([]int{0,0}...) cho kết quả nào?",
+    "feedback": "Lần đầu len bằng 0 và x là slice nil. Lần sau len bằng 2 dù cả hai giá trị đều là 0."
+  },
+  {
+    "id": "k5-2",
+    "before": "hello-1.0",
+    "title": "Nhiều giá trị trả về",
+    "body": "Hàm Go có thể trả (giá trị, error). Gán đồng thời rồi kiểm tra lỗi trước khi tin kết quả. Khác một tuple lưu trong biến, mỗi kết quả cần vị trí riêng. Có thể truyền trực tiếp toàn bộ vào lời gọi khớp chữ ký.",
+    "edge": "Dùng _ bỏ một kết quả có chủ đích. Bỏ err của Atoi có thể làm chữ sai trông giống số 0. Không suy luận thành công chỉ từ giá trị đầu.",
+    "flow": [
+      "chuỗi",
+      "Atoi",
+      "n và err",
+      "quyết định sử dụng"
+    ],
+    "expected": [
+      "0 true",
+      "0 false"
+    ],
+    "question": "Chỉ so n với 0 có phát hiện chắc chắn nhập sai?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Cả dữ liệu hợp lệ lẫn lỗi cú pháp đều có thể cho n bằng 0.",
+    "topics": [
+      "96 · Multiple Return Values",
+      "97 · Multiple Return Values Are Multiple Values",
+      "97 · Ignoring Returned Values"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strconv\"\n\nfunc main() {\n\tn, err := strconv.Atoi(\"0\")\n\tfmt.Println(n, err == nil)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strconv\"\n\nfunc main() {\n\tn, err := strconv.Atoi(\"x\")\n\tfmt.Println(n, err == nil)\n}\n"
+    ],
+    "practice": "Thử dữ liệu x rồi xử lý err trước khi dùng kết quả chuyển đổi.",
+    "trace": "Atoi chuyển chuỗi chữ số sang int. Với \"0\", n là 0, err là nil. Biểu thức so sánh err == nil vì vậy in true. Hai biến nhận hai kết quả độc lập từ một lời gọi.",
+    "debug": "Nếu chỉ thấy n bằng 0, in thêm kiểu và giá trị của err. Khi parse số vượt miền, kết quả số có thể là giá trị biên, không đảm bảo luôn là 0.",
+    "caseText": "Có thể viết result := strconv.Atoi(\"42\") để giữ cả hai kết quả trong một biến rồi truy cập result.err không?",
+    "feedback": "Không. Go không tự gói nhiều kết quả thành struct. Cần hai vị trí nhận, hoặc chuyển trực tiếp vào hàm nhận đúng hai đối số."
+  },
+  {
+    "id": "k5-3",
+    "before": "utility-0.1",
+    "title": "Kết quả có tên",
+    "body": "Kết quả có tên là biến cục bộ được khởi tạo bằng zero value. return không biểu thức trả các giá trị hiện tại. Tên giúp mô tả đơn vị và phân biệt nhiều giá trị cùng kiểu.",
+    "edge": "Với hàm có nhiều nhánh, viết rõ return để tránh vô tình trả giá trị chưa gán. Một deferred function có thể đổi kết quả có tên trước khi người gọi nhận.",
+    "flow": [
+      "n ban đầu 0",
+      "nhánh gán hoặc bỏ qua",
+      "return đọc n"
+    ],
+    "expected": [
+      "7",
+      "0"
+    ],
+    "question": "Nếu không đi qua phép gán, kết quả có tên kiểu int là gì?",
+    "right": "0",
+    "wrong": "Không xác định",
+    "why": "Kết quả có tên tuân theo quy tắc zero value của biến.",
+    "topics": [
+      "98 · Named Return Values",
+      "99 · Blank Returns—Never Use These!"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tf := func() (n int) {\n\t\tif true {\n\t\t\tn = 7\n\t\t}\n\t\treturn\n\t}\n\tfmt.Println(f())\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tf := func() (n int) {\n\t\tif false {\n\t\t\tn = 7\n\t\t}\n\t\treturn\n\t}\n\tfmt.Println(f())\n}\n"
+    ],
+    "practice": "Đổi điều kiện để bỏ qua phép gán n. Viết lại với kết quả trả tường minh.",
+    "trace": "Tên n được cấp khi vào hàm và ban đầu bằng 0. Nhánh if gán 7. return trống dùng giá trị n tại thời điểm rời hàm. Người gọi chỉ nhận một số, không nhận cả tên n.",
+    "debug": "Nếu kết quả bằng 0 ngoài dự kiến, rà các nhánh return sớm và tìm n := trong block con. Thử viết rõ return n tại mỗi đường thoát.",
+    "caseText": "Nếu if đổi thành block khai báo n mới bằng 7 và chỉ in n trong block, return trống ngoài block trả bao nhiêu?",
+    "feedback": "Trả 0 vì biến kết quả chưa hề được gán. Việc in 7 ở block trong không chứng minh kết quả hàm bằng 7."
+  },
+  {
+    "id": "k5-4",
+    "before": "utility-1.0",
+    "title": "Hàm cũng là giá trị",
+    "body": "Gán tên hàm không có dấu gọi để lưu hành vi. Kiểu func(int) int mô tả đầu vào và đầu ra. type Op func(int) int cho phép đặt tên chữ ký và thêm method.",
+    "edge": "Hàm vô danh thuận tiện cho một nhánh xử lý. Có thể chọn hàm từ map theo lệnh. Kiểm tra tồn tại trước khi gọi vì zero value của biến hàm là nil.",
+    "flow": [
+      "lệnh",
+      "chọn Op",
+      "truyền 3",
+      "nhận kết quả"
+    ],
+    "expected": [
+      "5",
+      "6"
+    ],
+    "question": "Gọi biến hàm nil có trả zero value?",
+    "right": "Không, panic",
+    "wrong": "Có",
+    "why": "Không có thân hàm để thực thi. Kiểm tra f != nil trước khi gọi.",
+    "topics": [
+      "100 · Functions Are Values",
+      "103 · Function Type Declarations",
+      "103 · Anonymous Functions"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttype Op func(int) int\n\tvar f Op = func(x int) int { return x + 2 }\n\tfmt.Println(f(3))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttype Op func(int) int\n\tvar f Op = func(x int) int { return x * 2 }\n\tfmt.Println(f(3))\n}\n"
+    ],
+    "practice": "Thay hàm cộng bằng hàm nhân đôi, giữ nguyên kiểu Op.",
+    "trace": "Op mô tả một hàm nhận một int và trả một int. Khi gán func cho f, thân hàm chưa chạy. Đến f(3), x mới nhận 3 và phép cộng mới xảy ra.",
+    "debug": "Nếu có lỗi cannot use tại chỗ gán hàm, so số lượng và kiểu của cả tham số lẫn kết quả. Với bảng lệnh map, kiểm tra cả khóa có mặt lẫn giá trị hàm có nil không.",
+    "caseText": "Gán g := f, sau đó đổi f sang phép nhân. g(3) dùng phép cũ hay mới?",
+    "feedback": "Phép cũ. g giữ giá trị hàm tại thời điểm gán. Việc gán lại biến f không thay nội dung trong g."
+  },
+  {
+    "id": "k5-5",
+    "before": "utility-1.0",
+    "title": "Closure và trạng thái riêng",
+    "body": "Hàm lồng có thể giữ biến bên ngoài sau khi hàm tạo đã trả về. Truyền hàm làm callback để bên gọi quyết định lúc chạy. Mỗi lần gọi factory tạo một bộ biến mới.",
+    "edge": "Khác lambda Java bắt biến cục bộ effectively final, closure Go có thể sửa biến đã bắt. Hai biến trỏ cùng closure sẽ chia sẻ bộ đếm, tạo lại closure thì không.",
+    "flow": [
+      "factory",
+      "n riêng",
+      "gọi tăng n",
+      "lần sau đọc n đã tăng"
+    ],
+    "expected": [
+      "1 2",
+      "1 1"
+    ],
+    "question": "Sao chép biến hàm có tạo lại biến đếm không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Chỉ một lần thực thi factory mới khởi tạo bộ đếm khác.",
+    "topics": [
+      "105 · Closures",
+      "107 · Passing Functions as Parameters",
+      "108 · Returning Functions from Functions"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tmakeF := func() func() int {\n\t\tn := 0\n\t\treturn func() int {\n\t\t\tn++\n\t\t\treturn n\n\t\t}\n\t}\n\ta := makeF()\n\tb := a\n\tfmt.Print(a(), \" \")\n\tfmt.Println(b())\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tmakeF := func() func() int {\n\t\tn := 0\n\t\treturn func() int {\n\t\t\tn++\n\t\t\treturn n\n\t\t}\n\t}\n\ta := makeF()\n\tb := makeF()\n\tfmt.Print(a(), \" \")\n\tfmt.Println(b())\n}\n"
+    ],
+    "practice": "Tạo b bằng lần gọi factory mới, kiểm tra bộ đếm độc lập sau ba lần gọi.",
+    "trace": "Lần gọi makeF tạo n. a và b cùng giữ closure đã tạo. a() tăng n từ 0 lên 1, b() tiếp tục từ 1. Cần phân biệt gọi hàm tạo với gọi hàm mà nó trả về.",
+    "debug": "Khi hai bộ đếm tăng xen nhau, tìm xem n được khai báo bên trong hay ngoài factory. Nếu đặt ngoài, ngay cả hai lần tạo hàm cũng có thể chạm cùng biến.",
+    "caseText": "Tạo riêng a và b từ factory rồi gọi a(), b(), a(). Ba kết quả là gì?",
+    "feedback": "1, 1, 2. Mỗi lần tạo giữ một ô n riêng, hai lần gọi a vẫn đọc cùng ô."
+  },
+  {
+    "id": "k5-6",
+    "before": "utility-1.0",
+    "title": "defer và thứ tự dọn dẹp",
+    "body": "defer đánh giá hàm và đối số ngay, hoãn thực thi đến khi hàm bao quanh kết thúc. Nhiều defer chạy ngược thứ tự đăng ký, kể cả khi panic tháo stack. os.Exit bỏ qua defer.",
+    "edge": "Đặt defer Close sau khi mở thành công. Trong vòng dài, tách một lượt thành hàm để giải phóng sớm. Closure đọc biến lúc chạy có thể thấy giá trị mới.",
+    "flow": [
+      "n = 1",
+      "defer giữ đối số 1",
+      "n đổi",
+      "closure chạy trước"
+    ],
+    "expected": [
+      "21",
+      "51"
+    ],
+    "question": "Rời block if có làm defer trong đó chạy ngay?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "defer thuộc lần gọi hàm, không thuộc block.",
+    "topics": [
+      "109 · defer"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tdefer fmt.Print(n)\n\tdefer func() { fmt.Print(n) }()\n\tn = 2\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tdefer fmt.Print(n)\n\tdefer func() { fmt.Print(n) }()\n\tn = 5\n}\n"
+    ],
+    "practice": "Đổi n thành 5 sau khi đăng ký defer. Thử đảo thứ tự đăng ký.",
+    "trace": "Lệnh defer đầu lưu số 1. Lệnh sau lưu một hàm đọc n khi chạy. Lúc hàm chính kết thúc, closure chạy trước và thấy 2, rồi Print dùng đối số 1 đã giữ. Print không tự thêm dấu cách.",
+    "debug": "Nếu thứ tự đúng mà giá trị sai, phân loại từng defer thành đối số đã tính hay biến được đọc muộn. Dùng số khác nhau cho từng lần gán để phân biệt.",
+    "caseText": "Đăng ký hai lần defer fmt.Print(n), lần đầu n=1, lần sau n=3. Đổi n thành 5 rồi thoát. In gì?",
+    "feedback": "31. Hai lời gọi lưu số ngay khi đăng ký, chạy sau theo thứ tự ngược. Giá trị 5 không được truyền cho lời gọi nào."
+  },
+  {
+    "id": "k5-7",
+    "before": "expense-0.2",
+    "title": "Truyền tham trị",
+    "body": "Go luôn sao chép giá trị đối số vào tham số. Với số, sửa tham số không sửa biến ngoài. Với slice, bản sao header trỏ cùng mảng. Gán lại header chỉ tác động bản cục bộ.",
+    "edge": "Java cũng truyền tham trị, kể cả giá trị tham chiếu. Tách thao tác đổi ô nhớ với đổi biến chứa đường dẫn tới ô đó. Nếu hàm append, trả lại slice mới.",
+    "flow": [
+      "a",
+      "sao chép header s",
+      "ghi vào ô chung",
+      "a quan sát đổi"
+    ],
+    "expected": [
+      "[2]",
+      "[1]"
+    ],
+    "question": "Hàm chỉ gán s = nil. Slice bên gọi thành nil không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Gán lại tham số thay đổi bản sao header.",
+    "topics": [
+      "114 · Go Is Call by Value"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []int{1}\n\tf := func(s []int) { s[0] = 2 }\n\tf(a)\n\tfmt.Println(a)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []int{1}\n\tf := func(s []int) { s = []int{2} }\n\tf(a)\n\tfmt.Println(a)\n}\n"
+    ],
+    "practice": "Gán s sang slice mới trong hàm rồi so a trước và sau.",
+    "trace": "a và s có hai header nhưng cùng trỏ đến một ô số. s[0] = 2 ghi qua địa chỉ chung. Nếu chỉ gán s sang slice khác, header của a vẫn giữ địa chỉ cũ.",
+    "debug": "Khi thấy thay đổi bên trong nhưng không thấy bên ngoài, so cả len, cap và phần tử. Một hàm có thể vừa ghi vào mảng chung vừa mất header mới nếu không trả nó về.",
+    "caseText": "a có len 1 cap 2. Hàm nhận s rồi append 8, không trả s. Bên gọi thấy gì khi in len(a) và a[:2]?",
+    "feedback": "len(a) vẫn là 1. Nếu hàm nhận lại kết quả append và còn đúng chỗ trống, a[:2] cho thấy 8 ở ô thứ hai. Phần tử đã ghi và độ dài là hai chuyện khác nhau."
+  }
+]

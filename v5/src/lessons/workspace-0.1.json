@@ -1,0 +1,61 @@
+{
+  "title": "Vì sao tiến trình con không bao giờ thoát?",
+  "rule": "Pipe có dung lượng hữu hạn. Nếu cha đọc stdout đến EOF rồi mới đọc stderr, con có thể đang đợi ghi stderr nên chưa thể đóng stdout. Cho hai luồng được tiêu thụ đồng thời.",
+  "detail": "Gán hai Writer riêng cho Cmd.Stdout và Stderr rồi Run. Nếu tự dùng pipe, Start, đọc cả hai đến hết rồi Wait. Giới hạn phần lưu để hiện nhưng vẫn tiêu thụ phần dư. Lấy ExitCode từ ExitError.",
+  "tip": "Lab dùng bộ đệm để tách hai luồng. Thử thêm process local ghi hơn 1 MiB mỗi luồng rồi exit 7. Đổi root phải hủy tác vụ và kiểm tra mã lượt trước khi hiển thị.",
+  "paths": [
+    [
+      "Đọc nối tiếp",
+      "cha đợi EOF stdout",
+      "con kẹt stderr",
+      "không thể thoát"
+    ],
+    [
+      "Đọc đồng thời",
+      "hai luồng được rút",
+      "con exit 7",
+      "thu mã và log riêng"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tvar out, diag bytes.Buffer\n\tfmt.Fprint(&out, \"ok\")\n\tfmt.Fprint(&diag, \"warn\")\n\tfmt.Printf(\"%q %q\\n\", out.String(), diag.String())\n}\n",
+    "package main\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tvar out, diag bytes.Buffer\n\tfmt.Fprint(&out, \"ok\")\n\tfmt.Fprint(&out, \"warn\")\n\tfmt.Printf(\"%q %q\\n\", out.String(), diag.String())\n}\n"
+  ],
+  "outputs": [
+    "\"ok\" \"warn\"",
+    "\"okwarn\" \"\""
+  ],
+  "signature": "Accept(active,result int,stopped bool) bool",
+  "spec": "Chỉ hiện kết quả đúng lượt quét và chưa dừng. Mỗi lần đổi root tăng lượt kể cả khi quay lại root cũ.",
+  "cases": [
+    [
+      "2,1,false",
+      "false"
+    ],
+    [
+      "2,2,false",
+      "true"
+    ],
+    [
+      "2,2,true",
+      "false"
+    ]
+  ],
+  "question": "Đã hiển thị đủ 100 dòng, có thể bỏ đọc pipe ngay không?",
+  "answers": [
+    "Cần tiếp tục tiêu thụ",
+    "Có, con tự bỏ phần dư",
+    "Có nếu stdout ít"
+  ],
+  "why": "Ngừng đọc có thể làm đầy pipe. Có thể chuyển phần dư sang io.Discard.",
+  "experiment": "Trong process con thử ghi hai luồng bằng hai goroutine, đợi cả hai xong rồi os.Exit(7). Đặt hạn cho test và ghi số byte tiêu thụ tách khỏi số byte hiển thị.",
+  "transfer": {
+    "question": "Đã nhận stdout hợp lệ nhưng Wait báo ExitError mã 7. Trạng thái nào đúng?",
+    "answers": [
+      "Có output và process lỗi",
+      "Thành công",
+      "Không thể có stdout"
+    ],
+    "why": "Chương trình có thể ghi kết quả từng phần trước khi thoát lỗi. Không bỏ mã thoát."
+  }
+}

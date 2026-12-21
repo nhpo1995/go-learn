@@ -1,0 +1,382 @@
+[
+  {
+    "id": "k15-1",
+    "before": "expense-1.0",
+    "title": "Từ ví dụ sang test",
+    "body": "Đặt hàm TestXxx(t *testing.T) trong file kết thúc _test.go. Dùng go test ./... từ module. Tách chuẩn bị, gọi và so kết quả kỳ vọng. Tên test nên mô tả hành vi.",
+    "edge": "t.Errorf đánh dấu lỗi và tiếp tục, t.Fatalf dừng test hiện tại khi không thể chạy tiếp. Thêm t.Helper trong helper để báo dòng bên gọi. Probe cô lập điều kiện fail.",
+    "flow": [
+      "input",
+      "lời gọi",
+      "got so với want",
+      "log sai khác"
+    ],
+    "expected": [
+      "false",
+      "true"
+    ],
+    "question": "Setup không tạo được DB cần cho bước sau, dùng gì?",
+    "right": "t.Fatalf",
+    "wrong": "Chỉ t.Log",
+    "why": "Log không làm test thất bại. Fatal dừng trước khi dùng fixture hỏng.",
+    "topics": [
+      "371 · Understanding the Basics of Testing",
+      "373 · Reporting Test Failures"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tgot, want := 3, 3\n\tfmt.Println(got != want)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tgot, want := 4, 3\n\tfmt.Println(got != want)\n}\n"
+    ],
+    "practice": "Tạo got sai khác want rồi viết test dùng Errorf hiện cả hai số.",
+    "trace": "got là giá trị chương trình tạo, want là kỳ vọng do bạn xác định độc lập. Biểu thức != chỉ in true khi có sai khác. In true không tự đánh dấu test thất bại, phải gọi phương thức báo lỗi trên t.",
+    "debug": "Nếu thấy log sai mà go test báo PASS, kiểm tra tên file, tên hàm, -run và xem bạn có chỉ in bằng Println hoặc Log không. Thử cố ý đặt sai một want.",
+    "caseText": "Hàm tính thuế bị sửa sai, test cũng tính want bằng chính hàm đó. Tại sao test vẫn xanh?",
+    "feedback": "Hai bên cùng sai giống nhau. Chọn ví dụ có kết quả được tính riêng hoặc một bất biến độc lập rồi thử lại với lỗi cố ý.",
+    "extension": "Đọc dòng got và want của lần chạy đỏ. So với lần chạy xanh sau khi sửa hàm. Test ngoài chỉ đạt khi cả hai lần cho đúng tín hiệu."
+  },
+  {
+    "id": "k15-2",
+    "before": "task-0.2",
+    "title": "Fixture và dọn tài nguyên",
+    "body": "t.TempDir cấp thư mục tách biệt. t.Cleanup chạy sau test và subtest theo thứ tự ngược đăng ký. Dùng TestMain cho tài nguyên cần chia sẻ có kiểm soát. Tránh phụ thuộc test nào chạy trước.",
+    "edge": "t.Setenv phục hồi biến sau test và không phù hợp test song song vì môi trường dùng chung process. testdata lưu fixture cố định. Sao chép vào TempDir nếu cần thay đổi. Probe minh họa LIFO.",
+    "flow": [
+      "mở DB",
+      "mở rows",
+      "đóng rows",
+      "đóng DB"
+    ],
+    "expected": [
+      "rows db",
+      "db"
+    ],
+    "question": "Hai test song song có thể t.Setenv độc lập không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Biến môi trường thuộc cả process. Không dùng Setenv trong test song song hoặc có tổ tiên song song.",
+    "topics": [
+      "373 · Setting Up and Tearing Down",
+      "376 · Testing with Environment Variables",
+      "376 · Storing Sample Test Data"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdefer fmt.Print(\"db\")\n\tif true {\n\t\tdefer fmt.Print(\"rows \")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdefer fmt.Print(\"db\")\n\tif false {\n\t\tdefer fmt.Print(\"rows \")\n\t}\n}\n"
+    ],
+    "practice": "Mô phỏng chỉ mở DB, kiểm tra thứ tự dọn dẹp khi không mở rows.",
+    "trace": "Các defer chạy ngược thứ tự đăng ký nên rows được dọn trước db. Trong test, t.Cleanup cũng chạy ngược thứ tự nhưng đợi cả subtest. Điểm khác biệt quan trọng xuất hiện khi subtest chạy song song.",
+    "debug": "Nếu fixture mất trước lúc subtest dùng, tìm defer ở hàm cha hoặc helper đã return. Chuyển cleanup gắn với đúng t và ghi tên subtest khi dọn.",
+    "caseText": "Helper tạo thư mục tạm rồi defer xóa ngay trong helper. Test nhận đường dẫn sau khi helper return có còn dùng được không?",
+    "feedback": "Không nếu thao tác xóa thành công. Dùng t.TempDir hoặc đăng ký t.Cleanup để vòng đời fixture kéo dài tới khi test và các subtest kết thúc.",
+    "extension": "Dự đoán thứ tự hai cleanup trong subtest. Khi subtest kết thúc, kiểm tra biến môi trường đã được khôi phục và thư mục tạm đã biến mất."
+  },
+  {
+    "id": "k15-3",
+    "before": "expense-1.0",
+    "title": "Cache, API công khai và so sánh",
+    "body": "go test ./... có thể dùng lại kết quả thành công khi đầu vào liên quan không đổi. Dùng -count=1 để buộc chạy lại. Test với package tên_gói_test kiểm tra bề mặt export từ góc nhìn consumer.",
+    "edge": "go-cmp cung cấp cmp.Diff(want,got) để thấy phần khác nhau. Chọn quy ước nil và rỗng trước, dùng tùy chọn khi cần. Probe dùng slices.Equal của thư viện chuẩn, không mặc định mọi công cụ so giống nhau.",
+    "flow": [
+      "hợp đồng",
+      "chọn tiêu chí bằng nhau",
+      "diff",
+      "báo sai"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Muốn kiểm tra kết quả chạy mới mà không dùng cache?",
+    "right": "go test -count=1 ./...",
+    "wrong": "Chỉ xem dòng cached",
+    "why": "Kết quả cached không chứng minh code test vừa thực thi lại.",
+    "topics": [
+      "377 · Caching Test Results",
+      "377 · Testing Your Public API",
+      "378 · Using go-cmp to Compare Test Results"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\tfmt.Println(slices.Equal([]int(nil), []int{}))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\tfmt.Println(slices.Equal([]int(nil), []int{1}))\n}\n"
+    ],
+    "practice": "So nil với slice chứa 1. Sau đó thử hai slice có dữ liệu giống nhau nhưng mảng khác nhau.",
+    "trace": "slices.Equal so độ dài và phần tử theo vị trí. Hai slice dài 0 không có phần tử khác nhau nên bằng nhau kể cả khi chỉ một bên nil. JSON hoặc thư viện so khác có thể coi nil và rỗng là khác.",
+    "debug": "Khi diff báo null và [] hãy kiểm tra hợp đồng JSON trước khi thêm tùy chọn bỏ qua. Nếu đang xem dòng cached, chạy lại với -count=1 để tách cache khỏi logic so.",
+    "caseText": "API yêu cầu [] khi không có kết quả. Chỉ so slices.Equal với slice rỗng có phát hiện được việc API trả nil không?",
+    "feedback": "Không. Kiểm tra thêm nil hoặc kiểm tra JSON thực tế. Lựa chọn phép so phải phản ánh điều mà consumer quan sát."
+  },
+  {
+    "id": "k15-4",
+    "before": "expense-1.0",
+    "title": "Table test và song song",
+    "body": "Mỗi hàng gồm tên, input và want độc lập. t.Run tạo subtest để lọc theo tên bằng -run. Ghi got và want trong lỗi. Thêm ca rỗng, biên và sai dữ liệu thay vì chỉ luồng đúng.",
+    "edge": "t.Parallel cho subtest chạy song song sau khi parent nhường. Không dùng chung map có ghi. Nếu dùng vòng lặp kiểu cũ, chụp bản sao hàng trước khi tạo closure. Probe đếm số ca sai.",
+    "flow": [
+      "bảng ca",
+      "t.Run từng dòng",
+      "cô lập fixture",
+      "báo tên ca sai"
+    ],
+    "expected": [
+      "0",
+      "1"
+    ],
+    "question": "Hai subtest ghi cùng file temp có độc lập không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Chung đường dẫn tạo phụ thuộc thứ tự. Cấp thư mục riêng cho mỗi subtest.",
+    "topics": [
+      "380 · Running Table Tests",
+      "382 · Running Tests Concurrently"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\twant := []int{2, 4}\n\tbad := 0\n\tfor i, n := range []int{1, 2} {\n\t\tif n*2 != want[i] {\n\t\t\tbad++\n\t\t}\n\t}\n\tfmt.Println(bad)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\twant := []int{2, 5}\n\tbad := 0\n\tfor i, n := range []int{1, 2} {\n\t\tif n*2 != want[i] {\n\t\t\tbad++\n\t\t}\n\t}\n\tfmt.Println(bad)\n}\n"
+    ],
+    "practice": "Làm sai kỳ vọng dòng thứ hai và đếm thất bại. Chuyển sang t.Run trong file test riêng.",
+    "trace": "Với input 1 và 2, phép nhân đôi lần lượt sinh 2 và 4. bad chỉ tăng tại dòng lệch. Một bảng tên ca cho biết chính xác lỗi ở input nào, thay vì chỉ biết có một ca sai.",
+    "debug": "Khi chạy riêng xanh nhưng cùng bộ lại đỏ, tìm shared state như map, file, server hoặc biến môi trường. Thử go test -shuffle=on -count=10 trên package thử và giữ seed lỗi.",
+    "caseText": "Subtest A và B cùng lấy slice từ một fixture rồi sort tại chỗ theo hai cách. Đặt mỗi subtest một tên riêng có đủ để an toàn không?",
+    "feedback": "Không. Tên chỉ giúp nhận diện. Clone slice hoặc dựng fixture riêng trước khi cho chạy song song, kể cả các phần tử tham chiếu nếu cần.",
+    "extension": "Tìm PAUSE và CONT trong log. Đổi kỳ vọng của riêng ca unicode rồi chạy lại với -run TestTrim/unicode. Thứ tự hoàn tất các ca không phải điều kiện đúng."
+  },
+  {
+    "id": "k15-5",
+    "before": "release-0.1",
+    "title": "Đọc coverage đúng cách",
+    "body": "go test -coverprofile=cover.out ./... thu số câu lệnh được đi qua. go tool cover -func=cover.out xem theo hàm. Dùng -html=cover.out để tìm vùng chưa chạy.",
+    "edge": "Coverage cao không cho biết assertion có đúng. Thử sửa có chủ đích một biên trong bản sao rồi xem test có phát hiện. Probe so hai toán tử tại đúng điểm bằng.",
+    "flow": [
+      "chạy tới điều kiện",
+      "thiếu ca bằng",
+      "lỗi còn ẩn",
+      "thêm ca biên"
+    ],
+    "expected": [
+      "true true",
+      "false true"
+    ],
+    "question": "Đã đạt 100% statement coverage, còn có thể sai điều kiện không?",
+    "right": "Có",
+    "wrong": "Không",
+    "why": "Đi qua câu lệnh không chứng minh từng miền input được kiểm tra đúng.",
+    "topics": [
+      "384 · Checking Your Code Coverage"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 9\n\tfmt.Println(n < 10, n <= 10)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 10\n\tfmt.Println(n < 10, n <= 10)\n}\n"
+    ],
+    "practice": "Đặt n đúng tại 10 và tìm khác biệt giữa hai biểu thức.",
+    "trace": "Với n=9, dấu nhỏ hơn và nhỏ hơn hoặc bằng đều cho true. Input này đi qua cả hai biểu thức mà vẫn không phân biệt chúng. Chính giá trị bằng ngưỡng mới làm hai kết quả khác nhau.",
+    "debug": "Khi coverage cao nhưng lỗi biên lọt qua, thử thay một toán tử trên bản sao. Nếu test vẫn xanh, thêm ca có kết quả mong đợi khác nhau giữa hai phiên bản.",
+    "caseText": "Quy tắc chấp nhận tuổi từ 18 trở lên. Chọn ba tuổi nào để kiểm tra ranh giới và mong đợi ra sao?",
+    "feedback": "17 bị từ chối, 18 và 19 được nhận. Ca 18 phát hiện nhầm > với >=, hai ca bên cạnh giữ ý nghĩa hai phía của ranh giới.",
+    "extension": "Hàm phải từ chối số âm và số 0. Đọc báo cáo coverage khi chỉ thử -1 và 1. Thêm ca 0 làm test đỏ dù mọi câu lệnh đã được chạy. Tìm điều kiện sai."
+  },
+  {
+    "id": "k15-6",
+    "before": "git-0.1",
+    "title": "Fuzz bằng bất biến",
+    "body": "FuzzXxx(f *testing.F) nhận seed qua f.Add. Trong f.Fuzz, chạy parser trên input rồi kiểm tra bất biến như parse thành công thì format và parse lại giữ path. Lỗi dữ liệu dự kiến không nên làm panic.",
+    "edge": "Chạy go test -fuzz=FuzzXxx -fuzztime=5s trên package thử. Giữ mẫu gây lỗi trong testdata/fuzz để chạy lại. Tránh network và trạng thái toàn cục. Probe kiểm tra dấu kết thúc record.",
+    "flow": [
+      "seed",
+      "đổi byte",
+      "thiếu NUL",
+      "phát hiện",
+      "lưu regression"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Fuzz không crash có chứng minh parser giữ nguyên path không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Muốn phát hiện sai dữ liệu cần assertion về kết quả, không chỉ đợi panic.",
+    "topics": [
+      "386 · Fuzzing"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\t_, _, ok := strings.Cut(\"A B\\x00\", \"\\x00\")\n\tfmt.Println(ok)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\n\nfunc main() {\n\t_, _, ok := strings.Cut(\"A B\", \"\\x00\")\n\tfmt.Println(ok)\n}\n"
+    ],
+    "practice": "Cắt byte NUL khỏi dữ liệu, kiểm tra found trước khi chấp nhận đường dẫn.",
+    "trace": "Cut trả chuỗi trước dấu tách, phần sau và cờ tìm thấy. Với bản ghi kết thúc bởi byte NUL, found=true dù phần sau rỗng. Chỉ nhìn phần sau không phân biệt được trường hợp thiếu dấu.",
+    "debug": "Nếu parser làm mất khoảng trắng, lưu nguyên byte đầu vào và log bằng %q. Thêm seed chứa tiếng Việt, dấu cách, NUL giữa chuỗi và bản ghi bị cắt, rồi kiểm tra contract cho từng dạng.",
+    "caseText": "Bản ghi \"a\\x00b\" có found=true. Cờ đó có chứng minh NUL nằm cuối bản ghi không?",
+    "feedback": "Không. Cần kiểm tra phần sau còn dữ liệu không hoặc dùng định nghĩa framing cho nhiều trường. Fuzz phải kiểm tra bất biến này chứ không chỉ kiểm tra panic.",
+    "extension": "Lệnh dưới chạy tập seed, chưa sinh đầu vào mới. Để fuzz thật, đặt riêng file này trong module thử rồi chạy go test -fuzz=FuzzCut -fuzztime=5s. Quan sát bất biến ghép lại chuỗi ban đầu."
+  },
+  {
+    "id": "k15-7",
+    "before": "live-0.1",
+    "title": "Benchmark và chi phí ẩn",
+    "body": "BenchmarkXxx(b *testing.B) cần lặp phép đo bằng b.N hoặc API phù hợp toolchain. Dựng fixture trước b.ResetTimer khi dùng b.N. Bảo đảm kết quả được sử dụng và kiểm tra tính đúng ở test riêng.",
+    "edge": "go test -bench . -benchmem -count 5 cho ns/op, B/op và allocs/op. So nhiều mẫu cùng máy và kích thước. Probe minh họa số thao tác chuẩn bị nếu để trong vòng, không phải số đo tốc độ.",
+    "flow": [
+      "setup một lần",
+      "reset timer",
+      "thao tác lặp",
+      "so mẫu"
+    ],
+    "expected": [
+      "5",
+      "1"
+    ],
+    "question": "Một mẫu nhanh nhất có đủ kết luận tối ưu tốt hơn?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Nhiễu và trạng thái máy ảnh hưởng phép đo, cần so phân bố nhiều lần.",
+    "topics": [
+      "393 · Using Benchmarks"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsetup := 0\n\tinside := true\n\tif !inside {\n\t\tsetup++\n\t}\n\tfor range 5 {\n\t\tif inside {\n\t\t\tsetup++\n\t\t}\n\t}\n\tfmt.Println(setup)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsetup := 0\n\tinside := false\n\tif !inside {\n\t\tsetup++\n\t}\n\tfor range 5 {\n\t\tif inside {\n\t\t\tsetup++\n\t\t}\n\t}\n\tfmt.Println(setup)\n}\n"
+    ],
+    "practice": "Đưa setup ra ngoài vòng lặp rồi đếm số lần chạy. Không dùng số này làm ns/op.",
+    "trace": "Vòng lặp cố định 5 lần tách chi phí chuẩn bị khỏi công việc cần đo. Nếu khởi tạo bên trong vòng thì bộ đếm tăng 5, chuyển ra ngoài chỉ còn 1. Đây là đếm thao tác, không phải dự báo nhanh hơn năm lần.",
+    "debug": "Nếu benchmark sau nhanh khác thường, kiểm tra có đang sort lại mảng đã sort từ lần trước không. Tách dựng dữ liệu, sao chép và phép sort theo cùng quy ước cho hai bản.",
+    "caseText": "Cần đo tổng chi phí copy rồi sort cho mỗi yêu cầu thật. Có nên đưa copy ra ngoài vùng đo không?",
+    "feedback": "Không với mục tiêu này. Chi phí copy thuộc mỗi yêu cầu. Có thể thêm benchmark khác đo riêng sort nhưng phải ghi rõ điều kiện và so cùng loại.",
+    "extension": "Tìm ns/op, B/op và allocs/op của hai cách nối cùng dữ liệu qua ba lượt. Quan sát dao động trước khi kết luận. Thời gian đo ngắn chỉ phục vụ đọc log."
+  },
+  {
+    "id": "k15-8",
+    "before": "task-0.2",
+    "title": "Stub và lỗi khó tái hiện",
+    "body": "Stub cung cấp kết quả kiểm soát được ở ranh giới như kho dữ liệu hoặc đồng hồ. Khai báo interface nhỏ bên dùng hoặc truyền hàm. Kiểm tra trạng thái quan sát được sau lỗi thay vì chi tiết nội bộ.",
+    "edge": "Cho Save trả lỗi, xác nhận dữ liệu chưa công bố và message không báo thành công. Stub không kiểm chứng hành vi filesystem thật, cần thêm test tích hợp.",
+    "flow": [
+      "lưu bản tạm",
+      "stub trả lỗi",
+      "giữ trạng thái cũ",
+      "báo thất bại"
+    ],
+    "expected": [
+      "2",
+      "1"
+    ],
+    "question": "Stub trả nil có kiểm chứng quyền ghi trên đĩa không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Stub thay ranh giới I/O bằng hành vi giả lập.",
+    "topics": [
+      "397 · Using Stubs in Go"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsave := func() error { return nil }\n\tvalue := 1\n\tif save() == nil {\n\t\tvalue = 2\n\t}\n\tfmt.Println(value)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"errors\"\n\nfunc main() {\n\tsave := func() error { return errors.New(\"disk\") }\n\tvalue := 1\n\tif save() == nil {\n\t\tvalue = 2\n\t}\n\tfmt.Println(value)\n}\n"
+    ],
+    "practice": "Cho stub trả lỗi disk, xác minh state giữ giá trị cũ.",
+    "trace": "Callback Save trả nil khiến nhánh cập nhật state chạy. Stub trả lỗi giúp tái hiện lỗi ghi mà không cần phá quyền thư mục thật. Kiểm tra cả giá trị cũ và trạng thái báo cho người dùng.",
+    "debug": "Nếu state vẫn đổi khi Save lỗi, xem có đang sửa dữ liệu dùng chung trước khi gọi stub không. Sao chép nông có thể để bản cũ và mới cùng trỏ một slice.",
+    "caseText": "Stub trả lỗi nhưng caller bỏ qua và vẫn in saved. Chỉ kiểm tra dữ liệu trong kho có đủ không?",
+    "feedback": "Không. Cần kiểm tra cả lỗi trả về hoặc thông báo nhìn thấy, trạng thái RAM và số lần gọi Save. Kho không đổi vẫn có thể đi cùng phản hồi sai."
+  },
+  {
+    "id": "k15-9",
+    "before": "monitor-0.1",
+    "title": "httptest ở hai phía HTTP",
+    "body": "Để kiểm tra handler, dùng httptest.NewRequest, NewRecorder, gọi ServeHTTP rồi kiểm tra Result. Không cần socket. Để kiểm tra client, NewServer chạy HTTP local thật trên địa chỉ thử, nhớ Close.",
+    "edge": "Tiêm URL server thử vào client. Đặt deadline và kiểm tra status, header, body. Không gọi dịch vụ công cộng trong unit test. Probe so handler theo method.",
+    "flow": [
+      "request giả",
+      "handler",
+      "recorder",
+      "status"
+    ],
+    "expected": [
+      "200",
+      "405"
+    ],
+    "question": "Muốn test client gửi qua socket local dùng gì?",
+    "right": "httptest.NewServer",
+    "wrong": "Chỉ NewRecorder",
+    "why": "Recorder thu lời gọi Writer, không cung cấp URL HTTP đang lắng nghe.",
+    "topics": [
+      "402 · Using httptest"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"net/http\"\nimport \"net/http/httptest\"\n\nfunc main() {\n\tw := httptest.NewRecorder()\n\tr := httptest.NewRequest(\"GET\", \"/\", nil)\n\thttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tif r.Method != \"GET\" {\n\t\t\tw.WriteHeader(405)\n\t\t\treturn\n\t\t}\n\t\tw.WriteHeader(200)\n\t}).ServeHTTP(w, r)\n\tfmt.Println(w.Code)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"net/http\"\nimport \"net/http/httptest\"\n\nfunc main() {\n\tw := httptest.NewRecorder()\n\tr := httptest.NewRequest(\"POST\", \"/\", nil)\n\thttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tif r.Method != \"GET\" {\n\t\t\tw.WriteHeader(405)\n\t\t\treturn\n\t\t}\n\t\tw.WriteHeader(200)\n\t}).ServeHTTP(w, r)\n\tfmt.Println(w.Code)\n}\n"
+    ],
+    "practice": "Gửi POST tới handler chỉ hỗ trợ GET. In mã trạng thái từ recorder.",
+    "trace": "NewRequest tạo request phía server. ServeHTTP chạy trực tiếp với recorder nên GET ghi 200 mà không mở cổng. POST đi nhánh 405 và return sớm. Muốn thử logic transport cần một server thử thật.",
+    "debug": "Nếu test handler xanh nhưng client lỗi, kiểm tra URL cơ sở, method và timeout của client. Chạy qua httptest.NewServer với URL mà nó cung cấp thay vì URL cố định.",
+    "caseText": "Handler ghi đúng JSON nhưng không đặt Content-Type. Nếu test chỉ kiểm tra status 200 thì bắt được lỗi này không?",
+    "feedback": "Không. Phải kiểm tra Header trong Result cùng mã trạng thái và nội dung giải mã. Không dựa vào mỗi Code.",
+    "extension": "So handler được gọi trực tiếp bằng recorder và client đi qua kết nối loopback. Đổi riêng đường dẫn phía client để thấy ca nào phát hiện lỗi ghép URL."
+  },
+  {
+    "id": "k15-10",
+    "before": "api-0.2",
+    "title": "Test tích hợp và build tags",
+    "body": "Test tích hợp kết nối nhiều thành phần thật như HTTP và SQLite tạm. Tách file với //go:build integration ở đầu, dòng trống rồi package. Chạy go test -tags=integration -count=1 ./... trong môi trường thử.",
+    "edge": "Nếu thiếu dependency, ghi skip có lý do hoặc fail theo hợp đồng CI. Tag chỉ chọn file khi build, không tự tạo DB. Probe đánh giá biểu thức tag.",
+    "flow": [
+      "flag integration",
+      "file được chọn",
+      "dựng fixture",
+      "test",
+      "dọn"
+    ],
+    "expected": [
+      "true",
+      "false"
+    ],
+    "question": "Test mặc định xanh có chứng minh file gắn integration đã chạy?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Nếu chưa bật tag, file có thể bị loại khỏi build.",
+    "topics": [
+      "405 · Using Integration Tests and Build Tags"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"go/build/constraint\"\n\nfunc main() {\n\te, err := constraint.Parse(\"//go:build integration\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(e.Eval(func(tag string) bool { return tag == \"integration\" }))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"go/build/constraint\"\n\nfunc main() {\n\te, err := constraint.Parse(\"//go:build integration\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(e.Eval(func(tag string) bool { return tag == \"unit\" }))\n}\n"
+    ],
+    "practice": "Tắt tag integration trong hàm tra tag, so với go test có và không có flag.",
+    "trace": "constraint.Parse đọc biểu thức build, Eval hỏi hàm callback xem tag có bật không. Kết quả true chỉ cho biết biểu thức thỏa, chưa chứng minh một test tích hợp đã chạy.",
+    "debug": "Nếu go test báo ok quá nhanh, dùng -v -count=1 -tags=integration và kiểm tra tên test có dòng RUN, PASS hay SKIP. So go list -f '{{.TestGoFiles}}' với và không tag.",
+    "caseText": "Có //go:build integration trong file test, chạy -run Integration mà không bật tag. Có gọi được test không?",
+    "feedback": "Không. Chọn file diễn ra trước khi lọc tên hàm. -run không bổ sung file đã bị loại lúc build.",
+    "extension": "Quan sát tên test thực sự chạy với cấu hình mặc định và khi thêm -tags=integration. File tích hợp dùng tài nguyên tạm và kiểm tra vòng ghi, đọc qua filesystem."
+  },
+  {
+    "id": "k15-11",
+    "before": "monitor-0.2",
+    "title": "Phát hiện race",
+    "body": "go test -race ./... theo dõi truy cập bộ nhớ trên các đường thực thi. Đọc cả hai stack truy cập và nơi tạo goroutine. Xác định biến dùng chung, thêm đồng bộ đúng phạm vi rồi chạy lại.",
+    "edge": "Không có báo cáo không chứng minh mọi lịch chạy đều an toàn. Race detector cũng không phát hiện mọi lỗi logic hoặc deadlock. Probe dùng atomic để kết quả có thể tái lập. Ghi pending nếu nền tảng thiếu hỗ trợ.",
+    "flow": [
+      "hai writer",
+      "cùng địa chỉ",
+      "đồng bộ",
+      "đợi cả hai",
+      "đọc"
+    ],
+    "expected": [
+      "2",
+      "3"
+    ],
+    "question": "Wait cuối vòng có tự bảo vệ hai worker cùng n++ không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Wait đồng bộ lúc kết thúc với bên đọc, không tuần tự hóa hai writer với nhau.",
+    "topics": [
+      "406 · Finding Concurrency Problems with the Data Race Detector"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\nimport \"sync/atomic\"\n\nfunc main() {\n\tvar v atomic.Int64\n\tvar wg sync.WaitGroup\n\tfor range 2 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tv.Add(1)\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(v.Load())\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\nimport \"sync/atomic\"\n\nfunc main() {\n\tvar v atomic.Int64\n\tvar wg sync.WaitGroup\n\tfor range 3 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tv.Add(1)\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(v.Load())\n}\n"
+    ],
+    "practice": "Chạy ba worker tăng bộ đếm nguyên tử, đợi đủ trước khi đọc. Thử -race nếu có.",
+    "trace": "Mỗi goroutine dùng Add nguyên tử. WaitGroup cung cấp điểm đợi để Load chỉ xảy ra sau khi mọi goroutine đã Done. Bỏ Wait vẫn có thể đọc giá trị chưa đầy đủ dù vẫn dùng atomic.",
+    "debug": "Nếu -race không khởi chạy, kiểm tra go env GOOS GOARCH CGO_ENABLED CC và compiler C hỗ trợ. Phân biệt lỗi toolchain với báo cáo có hai stack truy cập. Không ghi đã qua nếu chưa chạy.",
+    "caseText": "Load rồi Store riêng rẽ có thể mất lượt tăng ngay cả khi -race im lặng không?",
+    "feedback": "Có. Các truy cập riêng vẫn nguyên tử nên có thể không có data race. Lỗi là bất biến đọc rồi cập nhật bị xen ngang. Thử đồng bộ để hai bên cùng đọc giá trị cũ rồi kiểm tra tổng."
+  }
+]

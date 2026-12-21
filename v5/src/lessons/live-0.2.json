@@ -1,0 +1,65 @@
+{
+  "title": "Hủy quét có phải xóa kết quả cũ?",
+  "rule": "Tách snapshot đang hiển thị khỏi vùng gom kết quả mới. Worker chỉ gửi dữ liệu. Collector hợp nhất, sắp xếp rồi mới thay snapshot nếu lượt quét hoàn tất. Lỗi đọc cục bộ có thể cho partial, hủy giữa chừng giữ bản cũ.",
+  "detail": "Đặt select với Done ở cả hai đầu đường truyền. Khi cả send lẫn Done đều sẵn sàng, select có thể chọn send. Kiểm tra lại trạng thái tại nơi công bố.",
+  "tip": "Chặn collector bằng kênh điều khiển, hủy, rồi mở chặn và đợi worker về 0. Context không tự ngắt syscall đọc metadata đang kẹt.",
+  "paths": [
+    [
+      "Hoàn tất",
+      "cũ 300 · mới 450",
+      "collector nhận đủ",
+      "hiện 450"
+    ],
+    [
+      "Hủy",
+      "cũ 300 · mới 450",
+      "ctx.Err khác nil",
+      "giữ 300"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tstop := false\n\tif stop {\n\t\tcancel()\n\t}\n\tfmt.Println(ctx.Err())\n}\n",
+    "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tstop := true\n\tif stop {\n\t\tcancel()\n\t}\n\tfmt.Println(ctx.Err())\n}\n"
+  ],
+  "outputs": [
+    "<nil>",
+    "context canceled"
+  ],
+  "signature": "Snapshot(old,fresh int,finished,canceled bool) int",
+  "spec": "Chỉ thay tổng cũ khi nhận đủ và chưa hủy, kể cả tổng mới bằng 0.",
+  "cases": [
+    [
+      "300,450,true,false",
+      "450"
+    ],
+    [
+      "300,450,true,true",
+      "300"
+    ],
+    [
+      "300,0,true,false",
+      "0"
+    ],
+    [
+      "300,12,false,false",
+      "300"
+    ]
+  ],
+  "question": "Kênh còn chỗ và Done đã đóng. select chắc chắn chọn hủy chứ?",
+  "answers": [
+    "Không, cả hai nhánh sẵn sàng",
+    "Có, nếu viết Done trước",
+    "Có, nếu buffer lớn"
+  ],
+  "why": "Thứ tự viết case không tạo ưu tiên. Kiểm tra điều kiện công bố tách khỏi gửi.",
+  "experiment": "Dùng read giả chờ trên channel và chấp nhận Done. Ghi started, finished và active. Sau hủy phải thu đủ worker trước khi khởi động lượt mới.",
+  "transfer": {
+    "question": "Lần quét mới hoàn tất trên cây rỗng. Có giữ tổng cũ không?",
+    "answers": [
+      "Không, cập nhật 0",
+      "Có vì không nhận file",
+      "Chuyển sang cancelled"
+    ],
+    "why": "Không có file vẫn là kết quả hợp lệ. Trạng thái hoàn tất độc lập với giá trị tổng."
+  }
+}

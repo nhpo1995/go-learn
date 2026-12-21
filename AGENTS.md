@@ -11,3 +11,7 @@ Kiểm tra lịch ôn và tiếp tục từ điểm dừng thực tế. Áp dụ
 - Ưu tiên giải thích, gợi ý từng mức và review bài làm. Chỉ viết lời giải, mã thực hành hoặc mã DevTree khi người học yêu cầu rõ ràng.
 - Áp dụng [tiêu chí đánh giá](curriculum/assessment-rubric.md) theo bằng chứng thực tế. Không suy đoán tiến độ, không tự đánh dấu hoàn thành.
 - Khi kết thúc phiên học, xuất bản `LEARNING_PROGRESS.md` cập nhật để chuyển giao sang phiên tiếp theo.
+
+## Triển khai bài tự học V6 hoặc V5
+
+Khi được yêu cầu tạo, mở rộng hoặc review bài tự học V6 hoặc V5, dùng [$golearn-v5](.agents/skills/golearn-v5/SKILL.md). V6 tách bài kiến thức, ôn chương và project. Đối chiếu từng đề mục và bài tập 16 chương với nội dung thực dạy. Tách tiến độ biên soạn khỏi tiến độ học. Bắt buộc [review](v5/REVIEW.md) độ sâu, độ súc tích, minh họa cho ý khó và khả năng tự học, sửa lỗi rồi kiểm tra lại. Các bài mẫu minh họa cách triển khai. Khi người học chỉ muốn học tiếp, dùng hồ sơ và hướng dẫn tutor ở trên.

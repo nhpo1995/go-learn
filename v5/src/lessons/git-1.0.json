@@ -1,0 +1,65 @@
+{
+  "title": "Khi nào form được phép gọi Git để tạo mới?",
+  "rule": "Tách validate, preview và thực thi. Kiểm tra tên branch hợp lệ, chưa tồn tại và path đích mới. Preview hiển thị đúng mảng đối số sẽ dùng. Lựa chọn mặc định là Cancel.",
+  "detail": "Chỉ phát lệnh thay đổi sau xác nhận rõ ràng trên đúng dữ liệu đã xem. Sửa trường phải hủy xác nhận cũ. Truyền đối số riêng như ProcessBuilder, không chạy chuỗi qua shell.",
+  "tip": "Giữa preview và thực thi có thể phát sinh trùng branch. Kiểm tra lại, giữ stderr, không force. Dùng runner giả đếm số lần gọi trước khi thử trên repo sandbox.",
+  "paths": [
+    [
+      "Cancel",
+      "preview A B",
+      "Esc",
+      "0 lần tạo"
+    ],
+    [
+      "Create",
+      "preview A B",
+      "đã xác nhận",
+      "1 đối số path nguyên vẹn"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tpath := \"A B\"\n\targs := []string{\"worktree\", \"add\", \"-b\", \"topic\", path}\n\tfmt.Println(len(args), args[4])\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tpath := \"A\"\n\targs := []string{\"worktree\", \"add\", \"-b\", \"topic\", path}\n\tfmt.Println(len(args), args[4])\n}\n"
+  ],
+  "outputs": [
+    "5 A B",
+    "5 A"
+  ],
+  "signature": "Create(valid,confirmed,busy bool) bool",
+  "spec": "valid bao gồm kiểm tra branch và path. Chỉ cho tạo khi đã xác nhận bản hợp lệ hiện tại và chưa bận.",
+  "cases": [
+    [
+      "true,true,false",
+      "true"
+    ],
+    [
+      "true,false,false",
+      "false"
+    ],
+    [
+      "false,true,false",
+      "false"
+    ],
+    [
+      "true,true,true",
+      "false"
+    ]
+  ],
+  "question": "Đã chọn Create rồi đổi path trong form. Dùng xác nhận cũ được không?",
+  "answers": [
+    "Không, cần xem lại",
+    "Được nếu branch giữ nguyên",
+    "Được nếu path không có dấu cách"
+  ],
+  "why": "Xác nhận áp dụng cho toàn bộ đối số đã xem. Đích mới là một thao tác khác.",
+  "experiment": "Dùng runner giả lưu bản sao mảng args. Đưa path có khoảng trắng, Esc rồi kiểm tra không có lệnh tạo. Chỉ thử thật với branch mới trong repo thử riêng.",
+  "transfer": {
+    "question": "Đã có branch trùng tên sau preview. Phản ứng nào đúng?",
+    "answers": [
+      "Dừng và báo lỗi",
+      "Ép tạo lại branch",
+      "Bỏ qua stderr"
+    ],
+    "why": "Điều kiện có thể thay đổi sau preview. Không được ghi đè nhánh đã tồn tại."
+  }
+}

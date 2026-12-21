@@ -1,0 +1,73 @@
+{
+  "title": "Phân trang trước khi lọc làm mất gì?",
+  "rule": "WHERE thu hẹp dữ liệu theo project và done. ORDER BY id tạo thứ tự ổn định trên cùng snapshot. LIMIT lấy kích thước trang, OFFSET bỏ qua số hàng đã thấy. total dùng cùng điều kiện lọc trước LIMIT.",
+  "detail": "Với ID 1,2,3 và chỉ 2,3 hợp lệ, lọc trước cho trang đầu [2,3]. Lấy hai hàng rồi lọc chỉ còn [2]. Khi dữ liệu thay đổi giữa hai request, OFFSET vẫn có thể lặp hoặc bỏ hàng.",
+  "tip": "Dùng QueryContext với placeholder và đối số riêng, kiểm tra Scan, rows.Err và đóng rows. Dùng file DB tạm khi kiểm tra restart. Lab dùng slice để tách phép tính trang khỏi driver.",
+  "paths": [
+    [
+      "Trang 1",
+      "[1 2 3]",
+      "bỏ 0 · lấy 2",
+      "[1 2]"
+    ],
+    [
+      "Trang 2",
+      "[1 2 3]",
+      "bỏ 2 · lấy tối đa 2",
+      "[3]"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ta := []int{1, 2, 3}\n\tpage := 1\n\tstart := min(len(a), (page-1)*2)\n\tfmt.Println(a[start:min(len(a), start+2)])\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ta := []int{1, 2, 3}\n\tpage := 2\n\tstart := min(len(a), (page-1)*2)\n\tfmt.Println(a[start:min(len(a), start+2)])\n}\n"
+  ],
+  "outputs": [
+    "[1 2]",
+    "[3]"
+  ],
+  "signature": "Offset(page,size int) int",
+  "spec": "Lab với page tối đa 1 triệu. Trả -1 nếu page ngoài 1..1000000 hoặc size ngoài 1..100. Giới hạn page chỉ dùng cho lab.",
+  "cases": [
+    [
+      "1,2",
+      "0"
+    ],
+    [
+      "2,2",
+      "2"
+    ],
+    [
+      "0,2",
+      "-1"
+    ],
+    [
+      "3,101",
+      "-1"
+    ],
+    [
+      "4,100",
+      "300"
+    ],
+    [
+      "1,0",
+      "-1"
+    ]
+  ],
+  "question": "Có 5 hàng đã lọc, size 2, page 4 hợp lệ. Trả gì?",
+  "answers": [
+    "items rỗng, total 5",
+    "404",
+    "total 0"
+  ],
+  "why": "Đã bỏ qua 6 vị trí. total vẫn đếm toàn bộ tập sau lọc.",
+  "experiment": "Chạy cùng một bộ test qua hai factory tạo RAM store và SQLite ở t.TempDir(). Kiểm tra lỗi duyệt sau vòng rows.Next. Thử restart với tên chứa dấu nháy.",
+  "transfer": {
+    "question": "page 3 và size 2 bỏ qua bao nhiêu hàng?",
+    "answers": [
+      "4",
+      "6",
+      "2"
+    ],
+    "why": "Có hai trang đứng trước, mỗi trang hai hàng. OFFSET không phải số trang nhân thẳng kích thước."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "title": "Khi nào append làm đổi danh sách gốc?",
+  "rule": "Cắt slice không sao chép phần tử. Nếu còn capacity, append ghi vào mảng chung. Cú pháp a[:1:1] giới hạn cap bằng 1 nên thêm phần tử buộc chuyển sang mảng khác.",
+  "detail": "Giới hạn cap vẫn cho phép sửa phần tử đầu dùng chung. Muốn độc lập ngay từ đầu, cấp slice mới và copy hoặc dùng slices.Clone. Với struct chỉ chứa số và chuỗi, sao chép nông là đủ.",
+  "tip": "range cho bản sao giá trị. Muốn sửa khoản gốc, tìm index bằng ID rồi sửa phần tử tại index. Lọc xong mới sort bản sao để tránh đổi thứ tự gốc.",
+  "paths": [
+    [
+      "Còn chỗ",
+      "a → [1 2] · b → [1]",
+      "b thêm 9 vào ô 1",
+      "a → [1 9]"
+    ],
+    [
+      "Cap bằng len",
+      "a → [1 2] · b → [1]",
+      "b → mảng mới [1 9]",
+      "a → [1 2]"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ta := []int{1, 2}\n\tb := a[:1]\n\tb = append(b, 9)\n\tfmt.Println(a, b)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\ta := []int{1, 2}\n\tb := a[:1:1]\n\tb = append(b, 9)\n\tfmt.Println(a, b)\n}\n"
+  ],
+  "outputs": [
+    "[1 9] [1 9]",
+    "[1 2] [1 9]"
+  ],
+  "signature": "Index(ids []int,id int) int",
+  "spec": "Trả vị trí đầu tiên của ID, tính từ 0. Thiếu trả -1.",
+  "cases": [
+    [
+      "nil,1",
+      "-1"
+    ],
+    [
+      "[]int{2,5},5",
+      "1"
+    ],
+    [
+      "[]int{2,5},2",
+      "0"
+    ],
+    [
+      "[]int{2,5},1",
+      "-1"
+    ]
+  ],
+  "question": "b := a[:1:1] rồi b[0] = 8, chưa append. a[0] ra sao?",
+  "answers": [
+    "Bằng 8",
+    "Không đổi",
+    "Panic"
+  ],
+  "why": "Chỉ giới hạn vùng có thể mở rộng. Ô đầu vẫn thuộc cùng mảng.",
+  "experiment": "Sau khi clone kết quả lọc, đổi mô tả đầu tiên. So cả mô tả và thứ tự ID của danh sách nguồn trước và sau thao tác.",
+  "transfer": {
+    "question": "Sửa trường số của biến e trong for _, e := range expenses với slice struct. Dữ liệu gốc thế nào?",
+    "answers": [
+      "Không đổi",
+      "Mọi khoản cùng đổi",
+      "Chỉ khoản cuối đổi"
+    ],
+    "why": "e nhận bản sao giá trị từng struct. Sửa trường số trên bản sao không ghi ngược vào slice."
+  }
+}

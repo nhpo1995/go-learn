@@ -1,0 +1,65 @@
+{
+  "title": "Đếm thao tác hay kết quả thành công?",
+  "rule": "switch chọn nhánh theo lệnh. Hàm xử lý trả kết quả và error. Chỉ tăng biến đếm khi err bằng nil. Closure giữ biến của lần tạo nó, hai lần gọi hàm tạo có thể có hai bộ đếm riêng.",
+  "detail": "defer đánh giá đối số ngay, còn thân closure chạy lúc hàm thoát, theo thứ tự ngược lúc đăng ký. Khác lambda Java yêu cầu biến cục bộ được bắt phải effectively final, closure Go có thể sửa biến đó.",
+  "tip": "time.Unix(s,0).UTC() biểu diễn thời điểm. Khoảng dài 3661 giây dùng thương và dư theo 3600 rồi 60. Ép sang time.Duration có thể tràn khi nhân giây thành nano giây.",
+  "paths": [
+    [
+      "Đối số",
+      "n = 1",
+      "defer giữ 1",
+      "n = 2 → in 1"
+    ],
+    [
+      "Closure",
+      "n = 1",
+      "giữ biến n",
+      "n = 2 → in 2"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tn := 1\n\tdefer fmt.Println(n)\n\tdefer func() { fmt.Println(n) }()\n\tn = 2\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tn := 1\n\tdefer fmt.Println(n)\n\tdefer func() { fmt.Println(n) }()\n\tn = 5\n}\n"
+  ],
+  "outputs": [
+    "2\n1",
+    "5\n1"
+  ],
+  "signature": "Duration(s int64) string",
+  "spec": "Giây âm trả invalid. Còn lại luôn hiện đủ h, m, s, không thêm số 0 phía trước.",
+  "cases": [
+    [
+      "-1",
+      "\"invalid\""
+    ],
+    [
+      "0",
+      "\"0h0m0s\""
+    ],
+    [
+      "60",
+      "\"0h1m0s\""
+    ],
+    [
+      "3661",
+      "\"1h1m1s\""
+    ]
+  ],
+  "question": "Đăng ký defer in 4 rồi defer in 7. Khi return in theo thứ tự nào?",
+  "answers": [
+    "7 rồi 4",
+    "4 rồi 7",
+    "Chỉ 7"
+  ],
+  "why": "Lời gọi đăng ký cuối cùng chạy đầu tiên và cả hai đều chạy.",
+  "experiment": "Tạo hai bộ đếm A và B từ cùng hàm tạo closure. Gọi A, A, B. Với game đoán số dùng rand.IntN(100) + 1, kiểm tra riêng hai đầu miền.",
+  "transfer": {
+    "question": "Mỗi closure có n bắt đầu 0 và tăng trước khi trả. A, A, B trả gì?",
+    "answers": [
+      "1, 2, 1",
+      "1, 2, 3",
+      "1, 1, 1"
+    ],
+    "why": "Mỗi lần gọi hàm tạo có vùng biến riêng. Hai lần gọi A dùng lại cùng n."
+  }
+}

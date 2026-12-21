@@ -1,0 +1,69 @@
+{
+  "title": "HTTP 500 khác mất kết nối ở đâu?",
+  "rule": "client.Do có thể trả response 500 cùng err nil. Kiểm tra err trước, rồi đọc status. Đóng Body ngay trong hàm xử lý một lần thử để defer chạy trước lượt kế. Đo bằng time.Since(start).",
+  "detail": "Dùng httptest.NewServer với handler local trả lần lượt 503, 503, 200. Chờ 100 rồi 200 ms trong cùng ngân sách 2 giây. select giữa timer và ctx.Done để không chờ hết khi bị hủy.",
+  "tip": "Nếu tổng thời gian thành 6 giây, tìm chỗ tạo lại deadline trong vòng lặp. Không retry 404. Lab dưới cô lập phân loại response bằng recorder.",
+  "paths": [
+    [
+      "Có phản hồi",
+      "HTTP 503",
+      "Body.Close",
+      "còn lượt và thời gian → chờ"
+    ],
+    [
+      "Không retry",
+      "HTTP 404",
+      "Body.Close",
+      "trả DOWN"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http/httptest\"\n)\n\nfunc main() {\n\tr := httptest.NewRecorder()\n\tr.WriteHeader(503)\n\tres := r.Result()\n\tdefer res.Body.Close()\n\tfmt.Println(res.StatusCode, res.StatusCode == 503)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http/httptest\"\n)\n\nfunc main() {\n\tr := httptest.NewRecorder()\n\tr.WriteHeader(404)\n\tres := r.Result()\n\tdefer res.Body.Close()\n\tfmt.Println(res.StatusCode, res.StatusCode == 503)\n}\n"
+  ],
+  "outputs": [
+    "503 true",
+    "404 false"
+  ],
+  "signature": "Retry(status,attempt int,canceled bool) bool",
+  "spec": "Lần gọi đầu là 1. Chỉ thử lại 503 nếu chưa hủy, còn ngân sách thời gian và chưa đến lần 3. canceled bao gồm hết hạn.",
+  "cases": [
+    [
+      "503,1,false",
+      "true"
+    ],
+    [
+      "503,2,false",
+      "true"
+    ],
+    [
+      "503,3,false",
+      "false"
+    ],
+    [
+      "404,1,false",
+      "false"
+    ],
+    [
+      "503,1,true",
+      "false"
+    ]
+  ],
+  "question": "503 sau 1,95 giây, lần chờ đầu cần 100 ms. Kết quả nếu tôn trọng deadline?",
+  "answers": [
+    "Hết hạn trước lần kế",
+    "Tự cộng 2 giây",
+    "Trả UP"
+  ],
+  "why": "Chỉ còn 50 ms. Tín hiệu hết hạn phải ngắt cả lúc chờ.",
+  "experiment": "Dùng handler local tăng bộ đếm khi nhận request. Tiêm hàm đợi giả ghi từng khoảng chờ. Khi gặp 404, xác nhận danh sách chờ trống.",
+  "transfer": {
+    "question": "503, 503 rồi 200, chưa hết hạn. Tổng thời gian chờ theo lịch là bao nhiêu?",
+    "answers": [
+      "300 ms",
+      "200 ms",
+      "600 ms"
+    ],
+    "why": "Chỉ hai lần chờ 100 và 200 ms. Không đợi thêm sau khi thành công."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "title": "Làm sao tránh cây B điều khiển shell A?",
+  "rule": "Giữ root đang hoạt động tách khỏi root đề nghị. Cancel chỉ bỏ đề nghị. Sau xác nhận, chặn input, hủy việc cũ và đợi phiên A đóng rồi mới công bố B.",
+  "detail": "Gắn generation cho message nền, kể cả khi quay về cùng path. Khi khôi phục, kiểm tra root còn hợp lệ. Nếu mất, mở vùng chọn repo thay vì tự chạy shell.",
+  "tip": "Thử resize lúc chuyển, tiêm kết quả cũ rồi kiểm tra cả ba vùng. Nếu shutdown treo, ghi cặp bắt đầu và kết thúc của watcher, shell, worker để tìm nơi thiếu tín hiệu dừng.",
+  "paths": [
+    [
+      "Hủy chuyển",
+      "A đang chạy",
+      "đề nghị B",
+      "giữ A và shell A"
+    ],
+    [
+      "Đồng ý",
+      "A đang chạy",
+      "chặn input · đóng A",
+      "phiên cũ dừng → chọn B"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tcurrent, next := \"A\", \"B\"\n\tclosed := false\n\tif closed {\n\t\tcurrent = next\n\t}\n\tfmt.Println(current)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tcurrent, next := \"A\", \"B\"\n\tclosed := true\n\tif closed {\n\t\tcurrent = next\n\t}\n\tfmt.Println(current)\n}\n"
+  ],
+  "outputs": [
+    "A",
+    "B"
+  ],
+  "signature": "SwitchRoot(old,next string,confirmed,closed bool) string",
+  "spec": "Giả sử đang có shell. Chỉ chuyển sang root hợp lệ khác rỗng sau khi đồng ý và phiên cũ đã đóng.",
+  "cases": [
+    [
+      "\"A\",\"B\",false,false",
+      "\"A\""
+    ],
+    [
+      "\"A\",\"B\",true,false",
+      "\"A\""
+    ],
+    [
+      "\"A\",\"B\",true,true",
+      "\"B\""
+    ],
+    [
+      "\"A\",\"\",true,true",
+      "\"A\""
+    ]
+  ],
+  "question": "Đổi A → B → A, kết quả lượt A đầu về cuối. So path có đủ không?",
+  "answers": [
+    "Không, cần mã lượt",
+    "Đủ vì cùng path",
+    "Đủ nếu terminal rộng"
+  ],
+  "why": "Cùng root có thể có nhiều snapshot theo thời gian. Message cũ mang generation khác.",
+  "experiment": "Gửi chuỗi đề nghị B, resize, đồng ý, kết quả A tới muộn, xác nhận đóng phiên A. Ghi root, generation và nơi nhận phím sau từng bước.",
+  "transfer": {
+    "question": "Đã xác nhận đổi root nhưng shell cũ chưa đóng. Gửi phím gõ mới đi đâu?",
+    "answers": [
+      "Chặn tạm thời",
+      "Shell cũ",
+      "Cả hai shell"
+    ],
+    "why": "Đang chuyển phiên nên chưa có nơi nhận an toàn. Chỉ mở input sau khi hoàn tất chuyển."
+  }
+}

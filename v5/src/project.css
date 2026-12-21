@@ -1,0 +1,137 @@
+.top .lessonSelect {
+  max-width: min(32vw, 360px);
+  text-overflow: ellipsis;
+}
+.project,
+.chapter,
+.dialog {
+  overflow-wrap: anywhere;
+}
+.project li {
+  margin-block: 9px;
+}
+.project .console {
+  padding: 18px;
+  border-radius: 12px;
+  background: #142339;
+  color: #ecf5ff;
+  tab-size: 2;
+}
+.project .cmd code {
+  white-space: pre-wrap;
+}
+.go-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  background: #eaf1ff;
+  font-weight: 600;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.project .actions {
+  flex-wrap: wrap;
+}
+.trace {
+  background: white;
+  border: 1px solid #dae3f2;
+  padding: 20px;
+  border-radius: 16px;
+  margin: 20px 0;
+}
+.trace .actions {
+  margin-top: 12px;
+}
+.trace ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0;
+  gap: 26px;
+}
+.trace ol li {
+  background: #eff4fd;
+  padding: 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  position: relative;
+}
+.trace ol li:nth-child(3) {
+  background: #e1f7f0;
+  color: #065b49;
+}
+.trace li small {
+  display: block;
+  margin-bottom: 6px;
+}
+.trace li + li:before {
+  content: "→";
+  position: absolute;
+  left: -21px;
+  top: 40%;
+  color: var(--blue);
+}
+.project .cm-editor {
+  max-width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.project .cm-scroller {
+  overflow: auto;
+}
+@media (max-width: 1050px) {
+  .top .crumb {
+    display: none;
+  }
+  .top .lessonSelect {
+    margin-right: auto;
+  }
+}
+@media (max-width: 650px) {
+  .trace ol {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .trace li + li:before {
+    content: "↓";
+    left: 48%;
+    top: -25px;
+  }
+  .trace {
+    padding: 12px;
+  }
+  .top .lessonSelect {
+    max-width: 31vw;
+  }
+}
+
+.instrument {
+  margin: 12px 0;
+  padding: 16px;
+  background: #f5f8fc;
+  border-radius: 12px;
+}
+.instrument input {
+  width: 100%;
+  display: block;
+  margin: 12px 0;
+}
+.instrument output {
+  display: block;
+  font-size: 14px;
+  line-height: 2;
+}
+.cells {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 12px;
+}
+.cells b {
+  background: white;
+  border: 1px solid #92a9d5;
+  width: 42px;
+  text-align: center;
+  padding: 7px;
+  color: #174bb5;
+}

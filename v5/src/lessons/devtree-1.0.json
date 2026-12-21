@@ -1,0 +1,65 @@
+{
+  "title": "Chiều rộng nào còn cho nội dung?",
+  "rule": "WindowSizeMsg cho kích thước vùng terminal. Trừ viền, khoảng ngăn và padding trước khi chia cột. Trừ header và footer trước khi đặt chiều cao viewport. Chặn kích thước âm khi thu nhỏ.",
+  "detail": "Khi 80 cột còn 76 ô sau trang trí, bên trái lấy phần nguyên của 45%, bên phải nhận phần còn lại. Dưới 80 dùng một vùng. Độ dài byte UTF-8 khác số ô màn hình.",
+  "tip": "Gửi phím cuộn đúng viewport đang focus. Lưu path đã chọn trước resize vì số hàng và vị trí có thể thay đổi. Kết quả lab là chiều rộng khả dụng rồi đến chiều rộng vùng trái hoặc vùng duy nhất.",
+  "paths": [
+    [
+      "80 cột",
+      "trừ 4 → 76",
+      "trái 34",
+      "phải 42"
+    ],
+    [
+      "40 cột",
+      "trừ 4 → 36",
+      "chỉ vùng focus",
+      "rộng 36"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tw := 80\n\tavail := max(0, w-4)\n\tleft := avail\n\tif w >= 80 {\n\t\tleft = avail * 45 / 100\n\t}\n\tfmt.Println(avail, left)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tw := 40\n\tavail := max(0, w-4)\n\tleft := avail\n\tif w >= 80 {\n\t\tleft = avail * 45 / 100\n\t}\n\tfmt.Println(avail, left)\n}\n"
+  ],
+  "outputs": [
+    "76 34",
+    "36 36"
+  ],
+  "signature": "Left(w int) int",
+  "spec": "Trừ 4 cột trang trí, tối thiểu còn 0. Từ 80 cột trả 45% phần còn lại lấy phần nguyên, dưới ngưỡng trả cả phần còn lại.",
+  "cases": [
+    [
+      "80",
+      "34"
+    ],
+    [
+      "79",
+      "75"
+    ],
+    [
+      "40",
+      "36"
+    ],
+    [
+      "2",
+      "0"
+    ]
+  ],
+  "question": "Hai cột chiếm đủ chiều ngang rồi mới thêm viền. Vì sao bị xuống hàng?",
+  "answers": [
+    "Đã vượt số ô terminal",
+    "Thiếu worker",
+    "Do cursor chọn sai"
+  ],
+  "why": "Viền cũng chiếm ô. Đo khung trước và chia phần khả dụng sau đó.",
+  "experiment": "Gửi WindowSizeMsg lần lượt 80×24, 40×20 và 80×24. Giữ mục đang chọn, đo số dòng thực sau khi render. Chừa một dòng header và một dòng footer cho lần thử này.",
+  "transfer": {
+    "question": "Ở 20 dòng, không viền dọc, phần nội dung còn bao nhiêu dòng?",
+    "answers": [
+      "18",
+      "20",
+      "19"
+    ],
+    "why": "Trừ cả header lẫn footer trước khi cấp vùng cuộn."
+  }
+}

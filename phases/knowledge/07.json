@@ -1,0 +1,282 @@
+[
+  {
+    "id": "k7-1",
+    "before": "task-0.1",
+    "title": "Kiểu riêng và method set",
+    "body": "type Count int tạo kiểu mới. Receiver trước tên hàm gắn method với kiểu trong cùng package. Value receiver nhận bản sao. Pointer receiver có thể ghi vào gốc.",
+    "edge": "T có method receiver T, còn *T có cả hai nhóm. Go tự lấy địa chỉ cho lời gọi trên biến có địa chỉ, nhưng không tự đổi T thành *T để thỏa interface.",
+    "flow": [
+      "biến T",
+      "gọi method *T",
+      "lấy địa chỉ ngầm",
+      "sửa gốc"
+    ],
+    "expected": [
+      "1",
+      "0"
+    ],
+    "question": "Chỉ *T có Save. Biến T truyền thẳng vào interface yêu cầu Save được không?",
+    "right": "Không",
+    "wrong": "Được",
+    "why": "Tập method xét trên kiểu truyền thực tế, khác cơ chế tự lấy địa chỉ khi gọi method.",
+    "topics": [
+      "143 · Types in Go",
+      "144 · Methods",
+      "145 · Pointer Receivers and Value Receivers"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\ntype Count int\n\nfunc (c *Count) Inc() { *c++ }\nfunc main() {\n\tvar c Count\n\tc.Inc()\n\tfmt.Println(c)\n}\n",
+      "package main\n\nimport \"fmt\"\n\ntype Count int\n\nfunc (c Count) Inc() { c++ }\nfunc main() {\n\tvar c Count\n\tc.Inc()\n\tfmt.Println(c)\n}\n"
+    ],
+    "practice": "Thay pointer receiver bằng value receiver và sửa biểu thức tăng. Gọi Inc hai lần.",
+    "trace": "c là biến có địa chỉ. Lời gọi c.Inc() tự lấy &c vì Inc khai báo receiver *Count. Trong thân, (*c)++ tăng số được trỏ tới. Với receiver giá trị, c chỉ là bản sao.",
+    "debug": "Nếu gọi được method nhưng truyền interface lại lỗi, xem chữ ký receiver. So trường hợp biến c với phần tử m[k] của map, vốn không thể lấy địa chỉ trực tiếp.",
+    "caseText": "map[string]Count có gọi m[\"a\"].Inc() được khi Inc chỉ có pointer receiver?",
+    "feedback": "Không. Lấy giá trị ra biến, sửa biến rồi ghi lại map hoặc lưu con trỏ nếu phù hợp. Việc tự lấy địa chỉ chỉ xảy ra với biểu thức có thể lấy địa chỉ."
+  },
+  {
+    "id": "k7-2",
+    "before": "task-0.1",
+    "title": "Receiver nil và method value",
+    "body": "Gọi method receiver *T với con trỏ nil có thể hợp lệ nếu thân method kiểm tra nil trước khi truy cập. Method value x.Read giữ receiver tại lúc tạo. Method expression T.Read yêu cầu truyền receiver rõ ràng.",
+    "edge": "Dùng method cho hành vi gắn với một kiểu. Dùng hàm độc lập khi thao tác ngang hàng nhiều kiểu. Với receiver giá trị, method value giữ bản sao lúc lấy.",
+    "flow": [
+      "n = 1",
+      "f giữ n",
+      "n = 3",
+      "f đọc bản cũ"
+    ],
+    "expected": [
+      "1",
+      "3"
+    ],
+    "question": "Receiver nil luôn gây panic trước khi vào method *T?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Panic thường đến từ giải tham chiếu nil trong thân method.",
+    "topics": [
+      "148 · Code Your Methods for nil Instances",
+      "149 · Methods Are Functions Too",
+      "150 · Functions Versus Methods"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\ntype N int\n\nfunc (n N) Read() int { return int(n) }\nfunc main() {\n\tn := N(1)\n\tf := n.Read\n\tn = 3\n\tfmt.Println(f())\n}\n",
+      "package main\n\nimport \"fmt\"\n\ntype N int\n\nfunc (n N) Read() int { return int(n) }\nfunc main() {\n\tn := N(1)\n\t\tn = 3\n\tfmt.Println(N.Read(n))\n}\n"
+    ],
+    "practice": "Gọi method expression với giá trị n mới. Dọn method value không còn sử dụng.",
+    "trace": "f := n.Read giữ bản sao receiver kiểu N ngay khi n là 1. Sau đó n = 3 thay biến n mà không sửa receiver đã lưu. N.Read(n) truyền receiver tại lúc gọi.",
+    "debug": "Để thử receiver nil, tạo method *T có nhánh kiểm tra nil trước dấu chấm. Phân biệt interface nil hoàn toàn với interface đang giữ *T nil.",
+    "caseText": "Nếu Read có receiver *N, lấy f từ địa chỉ n trước khi n đổi từ 1 sang 3 thì f có thể thấy 3 không?",
+    "feedback": "Có. Method value lưu địa chỉ, nên lần gọi sau đọc ô n đã đổi nếu method truy cập qua địa chỉ đó."
+  },
+  {
+    "id": "k7-3",
+    "before": "task-0.1",
+    "title": "Đơn vị, enum và iota",
+    "body": "Kiểu Minutes và Seconds cùng nền int vẫn khác nhau. Đặt tên giúp compiler phát hiện nhầm đơn vị. type Alias = T chỉ là tên khác. Kiểu mới không kế thừa method của kiểu gốc.",
+    "edge": "iota bắt đầu từ 0 và tăng theo từng dòng khai báo ConstSpec trong nhóm. Bỏ biểu thức lặp lại biểu thức trước với iota mới. Nếu lưu mã ra file, gán số ổn định để việc chèn dòng không đổi mã.",
+    "flow": [
+      "iota 0",
+      "bỏ giá trị đầu",
+      "Todo 1",
+      "Done 2"
+    ],
+    "expected": [
+      "1",
+      "2"
+    ],
+    "question": "Nhóm const mới tiếp tục bộ đếm cũ?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Mỗi nhóm bắt đầu iota lại từ 0.",
+    "topics": [
+      "150 · Type Declarations Aren’t Inheritance",
+      "151 · Types Are Executable Documentation",
+      "152 · iota Is for Enumerations—Sometimes"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tconst (\n\t\t_ = iota\n\t\tTodo\n\t\tDone\n\t)\n\tfmt.Println(Todo)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tconst (\n\t\t_ = iota\n\t\tTodo\n\t\tDone\n\t)\n\tfmt.Println(Done)\n}\n"
+    ],
+    "practice": "In giá trị Done, thử thêm một dòng const trước nó và ghi sự thay đổi.",
+    "trace": "Dòng đầu dùng _ để dành mã 0. Hai dòng tiếp lặp biểu thức iota nhưng bộ đếm đã sang 1 và 2. Một dòng có nhiều hằng cùng chia sẻ chỉ số dòng khai báo.",
+    "debug": "Nếu dữ liệu sau nâng cấp bị hiểu nhầm trạng thái, so mã số trước và sau khi chèn dòng. Với giá trị lưu lâu dài nên ghi mã rõ ràng và kiểm tra mã lạ.",
+    "caseText": "Khai báo hai hằng A, B = iota, iota cùng dòng đầu. Dòng sau C = iota. Ba số là gì?",
+    "feedback": "0, 0, 1. iota tăng theo khai báo trong nhóm chứ không tăng theo từng tên ở vế trái."
+  },
+  {
+    "id": "k7-4",
+    "before": "task-0.2",
+    "title": "Embedding và composition",
+    "body": "Nhúng một trường không ghi tên làm trường và method của nó có thể được chọn qua kiểu ngoài. Hai đường cùng độ sâu trùng tên gây mơ hồ, cần chỉ rõ trường.",
+    "edge": "Khác kế thừa Java, method của phần nhúng nhận chính phần nhúng. Nó không tự gọi bản cùng tên ở kiểu ngoài. Kiểu ngoài không thay thế được kiểu trong ở mọi tham số.",
+    "flow": [
+      "Outer",
+      "chọn Inner",
+      "receiver Inner",
+      "dùng dữ liệu Inner"
+    ],
+    "expected": [
+      "5",
+      "2"
+    ],
+    "question": "Outer nhúng Inner có truyền trực tiếp cho hàm cần Inner không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Trường nhúng là thành phần. Cần truyền v.Inner.",
+    "topics": [
+      "154 · Use Embedding for Composition",
+      "156 · Embedding Is Not Inheritance"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttype Inner struct{ N int }\n\ttype Outer struct {\n\t\tInner\n\t\tN int\n\t}\n\tv := Outer{Inner{2}, 5}\n\tfmt.Println(v.N)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttype Inner struct{ N int }\n\ttype Outer struct {\n\t\tInner\n\t\tN int\n\t}\n\tv := Outer{Inner{2}, 5}\n\tfmt.Println(v.Inner.N)\n}\n"
+    ],
+    "practice": "Truy cập tường minh trường của Inner khi kiểu ngoài có trường cùng tên.",
+    "trace": "Outer giữ một Inner có N bằng 2 và một trường N ở ngoài bằng 5. Tra v.N ưu tiên đường ngắn hơn. Trường ở trong vẫn tồn tại và truy cập được qua v.Inner.N.",
+    "debug": "Nếu gặp ambiguous selector, tìm hai trường nhúng có cùng tên ở cùng độ sâu. Viết đủ đường dẫn trường hoặc đổi tên cho rõ nghĩa.",
+    "caseText": "Gỡ trường N của Outer, giữ mỗi Inner. Khi đó v.N chỉ tới đâu?",
+    "feedback": "N được nâng từ Inner nên v.N và v.Inner.N cùng đọc một ô. Nếu có thêm trường nhúng khác cũng có N ở độ sâu đó, cú pháp rút gọn trở nên mơ hồ."
+  },
+  {
+    "id": "k7-5",
+    "before": "task-0.2",
+    "title": "Interface nhỏ do bên dùng định nghĩa",
+    "body": "Interface mô tả tập method yêu cầu. Go kiểm tra ngầm chữ ký, không có implements. Nhúng hai interface sẽ yêu cầu đủ method của cả hai. Struct có thể thỏa qua method được nâng từ trường nhúng.",
+    "edge": "Bên đọc chỉ nên nhận io.Reader nếu không cần Close. Constructor thường trả kiểu cụ thể để bên dùng tự chọn interface. Interface càng lớn, stub càng phải giả lập nhiều hành vi.",
+    "flow": [
+      "Reader cần Read",
+      "strings.Reader có Read",
+      "gán",
+      "đọc"
+    ],
+    "expected": [
+      "2",
+      "4"
+    ],
+    "question": "Kiểu có Read đúng chữ ký cần khai báo implements không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Go suy sự phù hợp từ method set.",
+    "topics": [
+      "157 · A Quick Lesson on Interfaces",
+      "158 · Interfaces Are Type-Safe Duck Typing",
+      "162 · Embedding and Interfaces",
+      "162 · Accept Interfaces, Return Structs"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\nimport \"io\"\n\nfunc main() {\n\tvar r io.Reader = strings.NewReader(\"Go\")\n\tb := make([]byte, 4)\n\tn, _ := r.Read(b)\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"strings\"\nimport \"io\"\n\nfunc main() {\n\tvar r io.Reader = strings.NewReader(\"Java\")\n\tb := make([]byte, 4)\n\tn, _ := r.Read(b)\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Đọc Java qua io.Reader vào buffer bốn byte. So lần đọc tiếp theo.",
+    "trace": "io.Reader chỉ đòi Read([]byte) (int,error). strings.NewReader cung cấp đối tượng thỏa chữ ký đó. Buffer có chỗ cho bốn byte, nhưng nguồn Go chỉ còn hai. n ghi số byte thực đọc.",
+    "debug": "Nếu stub không thỏa interface, đọc chữ ký trong thông báo have và want. Read([]byte) int thiếu error là method khác. Trong code thật phải xử lý cả n và err.",
+    "caseText": "Thêm Close vào interface bên tiêu dùng chỉ cần đọc sẽ ảnh hưởng gì tới strings.Reader?",
+    "feedback": "Con trỏ strings.Reader không cung cấp Close nên mất khả năng truyền trực tiếp. Giữ interface nhỏ hoặc chỉ yêu cầu Close ở nơi thực sự quản lý vòng đời."
+  },
+  {
+    "id": "k7-6",
+    "before": "task-0.2",
+    "title": "Typed nil và phép so sánh",
+    "body": "Một interface mang kiểu động và giá trị động. Chỉ khi cả hai vắng thì interface mới nil. Trả một *MyError nil dưới dạng error vẫn cho interface khác nil. Nhánh thành công nên trả nil rõ ràng.",
+    "edge": "So hai interface có cùng kiểu động không comparable như []int sẽ panic. So với nil thì an toàn. Xem đồng thời %T và %v khi log trông như nil.",
+    "flow": [
+      "p là *int nil",
+      "gán vào any",
+      "còn kiểu *int",
+      "khác nil"
+    ],
+    "expected": [
+      "false",
+      "true"
+    ],
+    "question": "Hai any cùng chứa slice có thể so == an toàn không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Khi kiểu động giống nhau, Go phải so giá trị. Slice không comparable.",
+    "topics": [
+      "164 · Interfaces and nil",
+      "165 · Interfaces Are Comparable"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tvar x any = p\n\tfmt.Println(x == nil)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t\tvar x any = nil\n\tfmt.Println(x == nil)\n}\n"
+    ],
+    "practice": "Tạo interface nil thật, in phép so với nil. Dọn biến không dùng rồi so kiểu động ở lần chạy riêng.",
+    "trace": "Con trỏ p có giá trị nil. Gán sang x kiểu any vẫn mang theo kiểu *int. Khi so x với nil, riêng việc còn kiểu động đã khiến kết quả là false.",
+    "debug": "Khi log hiện nil nhưng nhánh err != nil vẫn chạy, in %T cùng %v. Kiểm tra tại chỗ return có đang đổi con trỏ lỗi nil thành error hay không.",
+    "caseText": "var a any = (*int)(nil), var b any = (*string)(nil). a == b có panic hay trả gì?",
+    "feedback": "Trả false vì hai kiểu động khác nhau. Hai con trỏ nil không xóa danh tính kiểu. Panic so sánh xảy ra khi kiểu động giống nhau nhưng giá trị không comparable."
+  },
+  {
+    "id": "k7-7",
+    "before": "task-0.3",
+    "title": "any, assertion và type switch",
+    "body": "any là interface rỗng nên không hứa có method nào. v,ok := x.(T) kiểm tra kiểu động, trả zero value nếu sai. Dạng một kết quả panic khi không khớp.",
+    "edge": "switch v := x.(type) phân nhánh message theo kiểu runtime. Khi nhiều nhánh đều gọi một hành vi, cân nhắc interface chung để loại kiểm tra kiểu lặp lại.",
+    "flow": [
+      "any",
+      "kiểm tra kiểu",
+      "khớp lấy giá trị",
+      "sai trả zero và false"
+    ],
+    "expected": [
+      "7 true",
+      "0 false"
+    ],
+    "question": "Assertion có chuyển chuỗi số sang int?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Assertion chỉ kiểm tra kiểu có sẵn. Chuyển văn bản cần parse.",
+    "topics": [
+      "166 · The Empty Interface Says Nothing",
+      "167 · Type Assertions and Type Switches",
+      "170 · Use Type Assertions and Type Switches Sparingly"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar x any = 7\n\tv, ok := x.(int)\n\tfmt.Println(v, ok)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar x any = \"7\"\n\tv, ok := x.(int)\n\tfmt.Println(v, ok)\n}\n"
+    ],
+    "practice": "Thay số bằng chuỗi chữ số, dùng assertion hai kết quả rồi thử type switch.",
+    "trace": "Giá trị số 7 được đưa vào any với kiểu int mặc định. Assertion hai kết quả kiểm tra đúng kiểu này. Nếu đổi thành chuỗi thì v nhận zero value và ok báo không khớp.",
+    "debug": "Nếu %v trông đúng mà ok vẫn false, in %T. Đừng dùng assertion một kết quả ở nơi dữ liệu có nhiều kiểu. Dùng type switch và xử lý nhánh default.",
+    "caseText": "Đặt type ID int rồi cho any giữ ID(7). Assertion sang int thành công không?",
+    "feedback": "Không. Kiểu động là ID. Cần nhận đúng ID trước rồi chuyển tường minh nếu thật sự cần int."
+  },
+  {
+    "id": "k7-8",
+    "before": "task-0.2",
+    "title": "Adapter hàm và tiêm phụ thuộc",
+    "body": "Một kiểu hàm có thể có method gọi lại chính hàm đó. Nhờ vậy callback đơn giản thỏa interface như http.HandlerFunc. Truyền kho dữ liệu vào constructor để thay kho thật bằng stub lúc test.",
+    "edge": "Không cần cây class hay container như Spring để làm DI. Wire trong sách sinh mã nối provider lúc build. Với graph nhỏ, nối bằng hàm trực tiếp giúp thấy rõ thứ tự khởi tạo và lỗi.",
+    "flow": [
+      "hàm thường",
+      "kiểu hàm có method",
+      "interface",
+      "bên dùng gọi"
+    ],
+    "expected": [
+      "3",
+      "8"
+    ],
+    "question": "Có cần đổi code bên dùng khi thay bằng stub cùng interface?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Bên dùng chỉ phụ thuộc hành vi đã khai báo.",
+    "topics": [
+      "173 · Function Types Are a Bridge to Interfaces",
+      "174 · Implicit Interfaces Make Dependency Injection Easier",
+      "178 · Wire",
+      "178 · Go Isn’t Particularly Object-Oriented (and That’s Great)"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\ntype Op func() int\n\nfunc (o Op) Read() int { return o() }\nfunc main() {\n\tvar r interface{ Read() int } = Op(func() int { return 3 })\n\tfmt.Println(r.Read())\n}\n",
+      "package main\n\nimport \"fmt\"\n\ntype Op func() int\n\nfunc (o Op) Read() int { return o() }\nfunc main() {\n\tvar r interface{ Read() int } = Op(func() int { return 8 })\n\tfmt.Println(r.Read())\n}\n"
+    ],
+    "practice": "Thay callback trả 8 mà không đổi khai báo interface. Thử callback khác trả 0.",
+    "trace": "Hàm vô danh được chuyển thành kiểu Op. Method Read của Op gọi chính giá trị hàm. Biến r chỉ biết hành vi Read, nên đổi callback thay kết quả mà không đụng code gọi.",
+    "debug": "Nếu gán trực tiếp func() int vào interface thất bại, phân biệt chữ ký gọi hàm với tập method. Chỉ sau khi chuyển sang Op, giá trị mới có Read.",
+    "caseText": "Muốn mô phỏng lỗi ghi DB nhưng chữ ký Save không trả gì, chỉ đổi stub đã đủ chưa?",
+    "feedback": "Chưa. Nếu caller cần phản ứng với lỗi, hợp đồng phải có kênh báo lỗi như kết quả error. Đổi interface và cách xử lý rồi mới tiêm stub trả lỗi."
+  }
+]

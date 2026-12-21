@@ -1,0 +1,65 @@
+{
+  "title": "Vì sao local xanh nhưng CI đỏ?",
+  "rule": "go.work có thể đưa module cục bộ vào build. Khi tắt workspace, dependency được giải theo graph của module. Với cùng module path, MVS chọn phiên bản cao nhất trong các mức tối thiểu được yêu cầu trên graph.",
+  "detail": "Dựng A yêu cầu lib v1.2.0 và B yêu cầu lib v1.5.0. So go list -m all khi có cả A,B với khi chỉ có A. Dùng module giả hoặc proxy cục bộ. Lab chỉ mô hình hóa minor khi cùng major và patch 0.",
+  "tip": "Thử GOWORK=off trong process CI riêng. go fmt sửa file, muốn chặn lệch format hãy kiểm tra danh sách gofmt -l. Dừng đóng gói khi vet hoặc test lỗi. Ghi rõ bước nào thiếu tool.",
+  "paths": [
+    [
+      "Chỉ A",
+      "A → 1.2.0",
+      "yêu cầu 2",
+      "chọn 1.2.0"
+    ],
+    [
+      "Có A và B",
+      "A → 1.2.0 · B → 1.5.0",
+      "max(2,5)",
+      "chọn 1.5.0"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tminor := []int{2}\n\tfmt.Println(slices.Max(minor))\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tminor := []int{2, 5}\n\tfmt.Println(slices.Max(minor))\n}\n"
+  ],
+  "outputs": [
+    "2",
+    "5"
+  ],
+  "signature": "Minor(needs []int) int",
+  "spec": "Cùng path v1, patch 0, minor không âm. Trả minor được chọn, không có yêu cầu trả -1.",
+  "cases": [
+    [
+      "nil",
+      "-1"
+    ],
+    [
+      "[]int{2}",
+      "2"
+    ],
+    [
+      "[]int{5,2}",
+      "5"
+    ],
+    [
+      "[]int{2,10,5}",
+      "10"
+    ]
+  ],
+  "question": "Có sẵn 1.9.0 nhưng graph chỉ yêu cầu 1.2.0 và 1.5.0. MVS chọn gì?",
+  "answers": [
+    "1.5.0",
+    "1.9.0",
+    "1.2.0"
+  ],
+  "why": "1.5.0 thỏa cả hai. Phiên bản mới hơn chưa được yêu cầu không tự tham gia.",
+  "experiment": "Ghi go env GOWORK rồi chạy go list -m all trong module A. So với một cửa sổ PowerShell thử riêng có $env:GOWORK=\"off\". Không thay cấu hình Go toàn máy.",
+  "transfer": {
+    "question": "Khi nào cần thử với workspace tắt?",
+    "answers": [
+      "Trước khi kết luận checkout độc lập build được",
+      "Chỉ khi đổi CPU",
+      "Chỉ khi sửa README"
+    ],
+    "why": "Workspace có thể che dependency cục bộ thiếu trong checkout."
+  }
+}

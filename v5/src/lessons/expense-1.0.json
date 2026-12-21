@@ -1,0 +1,65 @@
+{
+  "title": "Tổng 0 có chứng minh tồn tại danh mục?",
+  "rule": "Đọc map thiếu khóa trả zero value của kiểu phần tử. Giá trị thứ hai của phép đọc cho biết khóa có mặt. Map nil đọc được nhưng ghi sẽ panic.",
+  "detail": "Khác Map.get trả null cho khóa thiếu trong Java, số 0 ở Go hoàn toàn hợp lệ. Khởi tạo map trước khi cộng dồn. Đưa khóa vào slice và sắp xếp vì range trên map không bảo đảm thứ tự.",
+  "tip": "Với v dương, kiểm tra total lớn hơn MaxInt64 trừ v trước phép cộng. Khi xóa khoản, thử tính lại từ danh sách gốc để tìm cache bị cũ.",
+  "paths": [
+    [
+      "Thiếu khóa",
+      "{}",
+      "đọc Food → 0",
+      "ok = false"
+    ],
+    [
+      "Có khóa",
+      "{Food: 0}",
+      "đọc Food → 0",
+      "ok = true"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tm := map[string]int{}\n\tv, ok := m[\"Food\"]\n\tfmt.Println(v, ok)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tm := map[string]int{\"Food\": 0}\n\tv, ok := m[\"Food\"]\n\tfmt.Println(v, ok)\n}\n"
+  ],
+  "outputs": [
+    "0 false",
+    "0 true"
+  ],
+  "signature": "Total(values []int64) int64",
+  "spec": "Tổng danh sách rỗng là 0. Trả -1 nếu có khoản không dương hoặc tổng vượt MaxInt64. Lab tách riêng giới hạn từng khoản.",
+  "cases": [
+    [
+      "nil",
+      "0"
+    ],
+    [
+      "[]int64{50000,30000}",
+      "80000"
+    ],
+    [
+      "[]int64{-1}",
+      "-1"
+    ],
+    [
+      "[]int64{9223372036854775807,1}",
+      "-1"
+    ]
+  ],
+  "question": "delete(m,\"Food\") rồi đọc v,ok trên map số. Nhận gì?",
+  "answers": [
+    "0, false",
+    "0, true",
+    "Lỗi khi đọc"
+  ],
+  "why": "delete loại cả khóa. Giá trị trả về giống khóa có tổng 0 nhưng ok khác.",
+  "experiment": "Tạo hai map chèn Food và Travel theo thứ tự ngược nhau. So output sau khi sắp khóa. Đừng dùng một lần range để suy ra thứ tự ổn định.",
+  "transfer": {
+    "question": "total = MaxInt64 - 2, thêm 3. Kiểm tra nào ngăn tràn trước phép cộng?",
+    "answers": [
+      "total > MaxInt64 - 3",
+      "total == MaxInt64",
+      "3 > MaxInt64"
+    ],
+    "why": "Phần dung lượng còn lại chỉ là 2. Đợi đến đúng MaxInt64 sẽ bỏ qua trường hợp nhảy qua giới hạn."
+  }
+}

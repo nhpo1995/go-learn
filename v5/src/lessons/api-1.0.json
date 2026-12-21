@@ -1,0 +1,65 @@
+{
+  "title": "Vì sao cần giữ hai bản task?",
+  "rule": "Model giữ snapshot server và draft đang gõ. Khi lưu, chụp draft cùng version vào Cmd, đặt busy ngay trong Update. Trong lúc chờ chặn thêm lệnh lưu.",
+  "detail": "409 báo snapshot cũ. Giữ draft để người dùng so với bản tải lại rồi quyết định. Khi timeout, server có thể đã ghi. Đọc lại trước khi gửi lại thao tác có tác dụng phụ.",
+  "tip": "Dùng server giả đếm request. Gửi Enter hai lần trước khi trả response, sau đó trả 409 và so nội dung form. Esc trước khi gửi chỉ đổi screen.",
+  "paths": [
+    [
+      "Thành công",
+      "draft B · gốc A",
+      "200 v2",
+      "gốc B · đóng form"
+    ],
+    [
+      "Xung đột",
+      "draft B · gốc A",
+      "409",
+      "giữ B · cho tải lại"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tstatus := 200\n\tdraft := \"B\"\n\tif status == 200 {\n\t\tdraft = \"\"\n\t}\n\tfmt.Printf(\"draft=%q\\n\", draft)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tstatus := 409\n\tdraft := \"B\"\n\tif status == 200 {\n\t\tdraft = \"\"\n\t}\n\tfmt.Printf(\"draft=%q\\n\", draft)\n}\n"
+  ],
+  "outputs": [
+    "draft=\"\"",
+    "draft=\"B\""
+  ],
+  "signature": "CanSend(busy,valid bool,key string) bool",
+  "spec": "Chỉ cho phép enter với dữ liệu hợp lệ khi không có request đang chờ.",
+  "cases": [
+    [
+      "false,true,\"enter\"",
+      "true"
+    ],
+    [
+      "true,true,\"enter\"",
+      "false"
+    ],
+    [
+      "false,false,\"enter\"",
+      "false"
+    ],
+    [
+      "false,true,\"esc\"",
+      "false"
+    ]
+  ],
+  "question": "Server ghi xong nhưng client timeout. Có chắc chưa lưu không?",
+  "answers": [
+    "Không, cần đọc lại",
+    "Chắc chắn chưa lưu",
+    "Chắc chắn lỗi 409"
+  ],
+  "why": "Mất response không đảo ngược commit. Tách thất bại truyền tin khỏi trạng thái dữ liệu.",
+  "experiment": "Dùng kênh giữ response đầu trong httptest. Gửi Enter lần hai và đo bộ đếm trước khi mở kênh. Tắt server để thử nhánh retry.",
+  "transfer": {
+    "question": "Khi nào đặt busy để chặn Enter thứ hai?",
+    "answers": [
+      "Ngay khi Update nhận lần lưu hợp lệ",
+      "Sau khi nhận 200",
+      "Trong View"
+    ],
+    "why": "Đổi model trước khi trả Cmd giúp message tiếp theo nhìn thấy request đang chờ."
+  }
+}

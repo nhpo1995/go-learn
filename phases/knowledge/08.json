@@ -1,0 +1,175 @@
+[
+  {
+    "id": "k8-1",
+    "before": "devtree-0.0",
+    "title": "Thuật toán và tham số kiểu",
+    "body": "Khi hai hàm chỉ khác kiểu phần tử, dùng [T any] để ràng buộc đầu vào và đầu ra cùng T. Compiler kiểm tra mọi phép toán theo constraint. Khác any đơn lẻ, kết quả giữ nguyên kiểu cụ thể.",
+    "edge": "Hàm First cần kiểm tra rỗng trước khi truy cập. var zero T tạo giá trị mặc định cho T, trả thêm bool để phân biệt rỗng. Không dùng generic nếu chỉ cần một kiểu cố định.",
+    "flow": [
+      "[]int",
+      "T là int",
+      "kiểm tra len",
+      "trả int và bool"
+    ],
+    "expected": [
+      "3 true",
+      "0 false"
+    ],
+    "question": "T any có dùng x+y cho mọi T không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Tập kiểu có cả struct và slice không hỗ trợ cộng.",
+    "topics": [
+      "181 · Generics Reduce Repetitive Code and Increase Type Safety",
+      "184 · Introducing Generics in Go",
+      "187 · Generic Functions Abstract Algorithms"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc First[T any](a []T) (T, bool) {\n\tvar z T\n\tif len(a) == 0 {\n\t\treturn z, false\n\t}\n\treturn a[0], true\n}\nfunc main() {\n\tfmt.Println(First([]int{3}))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc First[T any](a []T) (T, bool) {\n\tvar z T\n\tif len(a) == 0 {\n\t\treturn z, false\n\t}\n\treturn a[0], true\n}\nfunc main() {\n\tfmt.Println(First([]int{}))\n}\n"
+    ],
+    "practice": "Truyền slice rỗng vào First. So với slice chỉ chứa 0.",
+    "trace": "Đối số []int{3} cho compiler biết T là int. First kiểm tra len trước khi đọc ô 0. Khi rỗng, var z T tạo số 0 nhưng cờ false cho biết không có phần tử.",
+    "debug": "Nếu bỏ các phần tử rồi compiler báo không suy được T, đối chiếu []int{} với nil không mang kiểu. Với nil đơn lẻ cần chỉ rõ kiểu khi gọi.",
+    "caseText": "First([]string{\"\"}) khác First([]string{}) ở đâu?",
+    "feedback": "Cả hai trả chuỗi rỗng ở vị trí đầu. Cờ lần lượt true và false. T là string trong cả hai lời gọi."
+  },
+  {
+    "id": "k8-2",
+    "before": "devtree-0.0",
+    "title": "Type set và toán tử",
+    "body": "Interface dùng làm constraint có thể kết hợp method và tập kiểu. int chỉ đúng kiểu int, ~int gồm kiểu nền int như ID. Dấu gạch đứng hợp các tập, nhiều dòng yêu cầu thỏa đồng thời.",
+    "edge": "Chỉ dùng toán tử hợp lệ với mọi kiểu trong tập. Constraint có type term không dùng làm kiểu biến thường. Interface hành vi dùng khi chỉ cần gọi method.",
+    "flow": [
+      "ID nền int",
+      "thỏa ~int",
+      "dùng +",
+      "trả đúng ID"
+    ],
+    "expected": [
+      "6",
+      "8"
+    ],
+    "question": "Bỏ dấu ~ chỉ giữ int, ID còn thỏa không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "ID là một defined type riêng, chỉ cùng underlying type.",
+    "topics": [
+      "188 · Generics and Interfaces",
+      "190 · Use Type Terms to Specify Operators"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\ntype ID int\n\nfunc Twice[T ~int](n T) T { return n + n }\nfunc main() {\n\tfmt.Println(Twice(ID(3)))\n}\n",
+      "package main\n\nimport \"fmt\"\n\ntype ID int\n\nfunc Twice[T ~int](n T) T { return n + n }\nfunc main() {\n\tfmt.Println(Twice(ID(4)))\n}\n"
+    ],
+    "practice": "Truyền ID có giá trị 4, thử bỏ dấu ~ khỏi ràng buộc và đọc lỗi.",
+    "trace": "ID là kiểu riêng có nền int. ~int mở tập ràng buộc cho các kiểu như ID nên phép cộng hợp lệ và kết quả vẫn mang kiểu ID. In bằng %T để thấy điều mà %v che đi.",
+    "debug": "Khi thêm kiểu vào hợp các kiểu được phép, xét lại từng toán tử trong thân hàm. Nếu có cả string và số, phép cộng có thể hợp lệ nhưng phép nhân không còn dùng chung được.",
+    "caseText": "Hàm Twice dùng n+n. Nếu mở rộng để nhận cả string và đưa vào \"go\", phép cộng sẽ làm gì?",
+    "feedback": "Nếu constraint cho phép string thì biểu thức nối chuỗi thành gogo. Cùng toán tử chưa chắc cùng ý nghĩa nghiệp vụ. Giới hạn tập kiểu theo mục đích."
+  },
+  {
+    "id": "k8-3",
+    "before": "devtree-0.0",
+    "title": "Suy luận kiểu và hằng",
+    "body": "Compiler suy T từ kiểu đối số. Nếu T chỉ xuất hiện trong kết quả, thường phải cung cấp T rõ. Hằng chưa định kiểu phải biểu diễn được với mọi kiểu mà thân hàm cho phép.",
+    "edge": "Trong hàm dùng T ~int8, viết T(200) là lỗi dù bạn định chỉ gọi với số nhỏ. Biến chạy thực tế lại có thể tràn. Kiểm tra biên trước phép tính.",
+    "flow": [
+      "đối số int8",
+      "suy T",
+      "cộng trong int8",
+      "có thể tràn"
+    ],
+    "expected": [
+      "127",
+      "-128"
+    ],
+    "question": "Thân hàm T ~int8 dùng hằng 200 làm T được không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Compiler xét miền biểu diễn của constraint khi kiểm tra thân hàm.",
+    "topics": [
+      "193 · Type Inference and Generics",
+      "193 · Type Elements Limit Constants"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc Add[T ~int8](n T) T { return n + 1 }\nfunc main() {\n\tfmt.Println(Add(int8(126)))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc Add[T ~int8](n T) T { return n + 1 }\nfunc main() {\n\tfmt.Println(Add(int8(127)))\n}\n"
+    ],
+    "practice": "Thử tăng giá trị int8 lớn nhất qua hàm generic. Kiểm tra cả số âm.",
+    "trace": "Add nhận int8 nên 1 được dùng như hằng vừa int8. Với đầu vào 126, tổng là 127. Với 127, phép tính trên biến có dấu 8 bit vượt giới hạn và thành -128.",
+    "debug": "Nếu đầu vào là 126 không ghi kiểu, compiler thường suy int cho integer literal rồi kiểm tra constraint. Thử ghi rõ int8(126) để phân biệt lỗi suy kiểu với overflow.",
+    "caseText": "T chỉ có trong kết quả của func Zero[T any]() T. Gán vào biến int có đủ để gọi Zero() không?",
+    "feedback": "Không. Không có đối số để suy T trong lời gọi này. Chỉ định Zero[int](). Kiểu đích của phép gán kết quả không tự truyền ngược vào lời gọi đó."
+  },
+  {
+    "id": "k8-4",
+    "before": "devtree-0.0",
+    "title": "Cấu trúc generic và comparable",
+    "body": "Đặt tham số kiểu sau tên struct rồi dùng lại ở receiver. Map và set cần K comparable. Constraint này cho phép == nhưng không tự cho phép <.",
+    "edge": "Với Go từ 1.20, any có thể thỏa comparable khi khởi tạo generic. Nếu về sau dùng giá trị động chứa slice làm khóa thì vẫn panic. Chọn kiểu khóa cụ thể nếu có thể.",
+    "flow": [
+      "Set[string]",
+      "khóa string",
+      "ghi khóa trùng",
+      "len không tăng"
+    ],
+    "expected": [
+      "1",
+      "2"
+    ],
+    "question": "Có thể tạo Set[[]int] trực tiếp không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Slice không comparable. Ngoại lệ về interface không biến slice thành kiểu khóa hợp lệ.",
+    "topics": [
+      "194 · Combining Generic Functions with Generic Data Structures",
+      "196 · More on comparable"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttype Set[K comparable] map[K]bool\n\ts := Set[string]{\"a\": true}\n\ts[\"a\"] = true\n\tfmt.Println(len(s))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttype Set[K comparable] map[K]bool\n\ts := Set[string]{\"a\": true}\n\ts[\"b\"] = true\n\tfmt.Println(len(s))\n}\n"
+    ],
+    "practice": "Thêm khóa khác để tăng độ lớn của set. Thử bỏ rồi thêm lại một khóa.",
+    "trace": "Set[string] dùng chuỗi làm khóa và bool làm giá trị. Ghi lại cùng khóa thay giá trị cũ nên len không tăng. Với biểu diễn này, cần quy ước rõ khóa có giá trị false có còn là thành viên không.",
+    "debug": "Nếu dùng Set[any], compiler có thể chấp nhận nhưng khóa là []byte sẽ panic lúc hash. Kiểm tra kiểu động trước khi ghi hoặc giới hạn khóa cụ thể ngay tại API.",
+    "caseText": "Nếu gán s[\"a\"] = false thay vì delete(s,\"a\"), len(s) giảm không?",
+    "feedback": "Không. Khóa vẫn tồn tại. Khi dùng len để đếm thành viên, hãy xóa khóa hoặc dùng map[K]struct{} và kiểm tra sự hiện diện."
+  },
+  {
+    "id": "k8-5",
+    "before": "devtree-0.0",
+    "title": "Giới hạn và thư viện generic",
+    "body": "Không thể thêm tham số kiểu mới riêng cho method. Dùng hàm cấp package khi cần biến đổi từ T sang U. Go không chuyên biệt hóa hành vi bằng overload theo kiểu. Khi chỉ cần một method, interface thường đơn giản hơn.",
+    "edge": "Ưu tiên slices, maps và cmp khi khớp nhu cầu. Sách mô tả tiềm năng API iterator. API mới cần đối chiếu go doc theo toolchain thay vì giả định mọi phiên bản đều có.",
+    "flow": [
+      "dữ liệu có thứ tự",
+      "slices.Sort",
+      "tìm bằng BinarySearch",
+      "index và found"
+    ],
+    "expected": [
+      "1 true",
+      "1 false"
+    ],
+    "question": "BinarySearch trên dữ liệu chưa sort có bảo đảm kết quả?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Thuật toán loại nửa miền dựa vào thứ tự. Với khóa vắng, index chỉ vị trí chèn.",
+    "topics": [
+      "198 · Things That Are Left Out",
+      "199 · Idiomatic Go and Generics",
+      "201 · Adding Generics to the Standard Library",
+      "201 · Future Features Unlocked"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\ta := []int{3, 1}\n\tslices.Sort(a)\n\tfmt.Println(slices.BinarySearch(a, 3))\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"slices\"\n\nfunc main() {\n\ta := []int{3, 1}\n\tslices.Sort(a)\n\tfmt.Println(slices.BinarySearch(a, 2))\n}\n"
+    ],
+    "practice": "Tìm khóa 2 vắng trong dãy đã sort. Kiểm tra index nếu chèn vào cuối.",
+    "trace": "Sort biến [3 1] thành [1 3]. BinarySearch tìm 3 tại chỉ số 1 và trả true. Với khóa 2, vị trí chèn cũng là 1 nhưng cờ false. Hàm so thứ tự phải nhất quán với phép sort.",
+    "debug": "Nếu tìm thấy index nhưng đọc phần tử bị panic, kiểm tra found trước. Khóa lớn hơn mọi phần tử cho index bằng len, phù hợp khi chèn nhưng không hợp lệ khi đọc.",
+    "caseText": "Tìm 5 trong [1 3 3] rồi tìm 3. Hai cặp kết quả là gì?",
+    "feedback": "5 cho (3,false). 3 cho (1,true) vì tìm kiếm trả vị trí đầu trong nhóm bằng nhau. Không dùng index một mình để suy ra tồn tại."
+  }
+]

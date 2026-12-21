@@ -1,0 +1,269 @@
+[
+  {
+    "id": "k2-1",
+    "before": "hello-1.0",
+    "title": "Kiểu có sẵn và zero value",
+    "body": "Kiểu xác định tập giá trị và phép toán. var n int cấp giá trị 0, bool là false, string là chuỗi rỗng. Khác biến cục bộ Java chưa gán, bạn có thể đọc biến Go đã khai báo bằng var ngay.",
+    "edge": "Khi 0 là số tiền hợp lệ, chỉ lưu số sẽ làm mất thông tin người dùng đã nhập hay chưa. Giữ thêm cờ hiện diện. Trong hàm, n := 3 vừa khai báo vừa suy kiểu.",
+    "flow": [
+      "var n int",
+      "n bằng 0",
+      "gán mới",
+      "đọc n"
+    ],
+    "expected": [
+      "0",
+      "7"
+    ],
+    "question": "var active bool chưa gán có giá trị nào?",
+    "right": "false",
+    "wrong": "Lỗi compile",
+    "why": "Mỗi kiểu có zero value. bool mặc định false kể cả biến cục bộ.",
+    "topics": [
+      "17 · The Predeclared Types",
+      "17 · The Zero Value"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar n int\n\tn += 0\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar n int\n\tn += 7\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Dùng var khai báo bộ đếm, cộng 7 và chỉ in giá trị sau cùng. Thử riêng trường hợp chưa cập nhật.",
+    "trace": "Khi var n int chạy, n đã là 0. Phép += đọc giá trị hiện tại, cộng toán hạng rồi ghi lại. Nếu cộng 0, giá trị in ra không cho biết đã nhận dữ liệu hay chưa.",
+    "debug": "Thử bỏ phép cộng nhưng giữ Println. Nếu cùng in 0, thêm cờ riêng để phân biệt hai đường chạy.",
+    "caseText": "Thiết lập số lần retry mặc định là 3. Người dùng có quyền chỉ định 0. Chỉ truyền một int có đủ để nhận ra trường hợp bỏ trống không?",
+    "feedback": "Cả bỏ trống lẫn nhập 0 có thể cùng cho 0. Truyền thêm cờ đã cung cấp hoặc một biểu diễn có trạng thái vắng. Kiểm tra riêng bỏ trống, 0 và 2."
+  },
+  {
+    "id": "k2-2",
+    "before": "hello-1.0",
+    "title": "Literal và biểu thức bool",
+    "body": "Literal viết trực tiếp một giá trị. 0b1010, 0xA và 10 cùng giá trị. Dấu gạch dưới giúp đọc số như 1_024. Điều kiện phải có kiểu bool, không dùng số thay true.",
+    "edge": "&& dừng nếu vế trái sai, hai dấu gạch đứng biểu diễn hoặc và dừng khi vế trái đúng. Kiểm tra mẫu khác 0 trước khi chia sẽ tránh panic.",
+    "flow": [
+      "n = 0",
+      "n khác 0 là sai",
+      "bỏ qua phép chia"
+    ],
+    "expected": [
+      "false",
+      "true"
+    ],
+    "question": "Có thể viết if 1 để kiểm tra đúng không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Go không ngầm đổi số thành boolean. Cần biểu thức như n != 0.",
+    "topics": [
+      "18 · Literals",
+      "19 · Booleans"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 0\n\tfmt.Println(n != 0 && 10/n > 1)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 2\n\tfmt.Println(n != 0 && 10/n > 1)\n}\n"
+    ],
+    "practice": "Thay mẫu số bằng 2 và giữ điều kiện bảo vệ phép chia. Thử thêm mẫu âm.",
+    "trace": "Khi n bằng 0, vế trái của && đã sai nên Go bỏ qua phép chia. Đổi n thành 2 thì 10/n được tính rồi mới so với 1. Chỉ phép so sánh mới cho bool.",
+    "debug": "Nếu vẫn bị divide by zero, kiểm tra có tính thương trong biến tạm trước khi đi vào điều kiện không. Kiểm tra trái phải theo đúng thứ tự thực thi.",
+    "caseText": "Đặt n bằng 10. Vì sao biểu thức vẫn sai dù mẫu khác 0?",
+    "feedback": "Vế trái đúng nên tính 10/10 bằng 1. Điều kiện thứ hai yêu cầu lớn hơn 1, không chấp nhận bằng 1. Dùng 9 để kiểm tra thêm ảnh hưởng của chia nguyên."
+  },
+  {
+    "id": "k2-3",
+    "before": "utility-0.1",
+    "title": "Số nguyên, số thực và overflow",
+    "body": "int phụ thuộc kiến trúc, int64 có dấu, uint64 không âm. byte là uint8. Với số nguyên không dấu N bit, kết quả phép cộng được lấy theo modulo 2^N. Hằng 256 gán thẳng cho uint8 bị từ chối lúc biên dịch.",
+    "edge": "float32 và float64 lưu gần đúng nhị phân, không thích hợp cộng tiền cần chính xác. Dùng số nguyên theo đơn vị nhỏ nhất. complex64 và complex128 ghép hai thành phần, đọc bằng real và imag.",
+    "flow": [
+      "uint8 255",
+      "cộng 1 lúc chạy",
+      "256 mod 256",
+      "0"
+    ],
+    "expected": [
+      "255",
+      "0"
+    ],
+    "question": "Khai báo var b uint8 = 256 có tự quay vòng?",
+    "right": "Không, lỗi compile",
+    "wrong": "Có, thành 0",
+    "why": "Hằng phải biểu diễn được ở kiểu đích. Phép tính trên biến lúc chạy có quy tắc khác.",
+    "topics": [
+      "20 · Numeric Types"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar b uint8 = 254\n\tb++\n\tfmt.Println(b)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar b uint8 = 255\n\tb++\n\tfmt.Println(b)\n}\n"
+    ],
+    "practice": "Đặt byte tại giá trị lớn nhất rồi tăng một. Thử lại với uint16 và giải thích khác biệt.",
+    "trace": "Một byte có 256 mẫu bit, từ 0 đến 255. 254 cộng 1 còn vừa. Khi đã là 255, cộng 1 tạo thêm một bit ngoài phạm vi, tám bit thấp đều bằng 0.",
+    "debug": "Nếu tổng giảm sau lần cộng, kiểm tra kiểu ở chính phép toán. Chuyển kết quả sang kiểu rộng hơn sau khi đã tràn không lấy lại phần đã mất.",
+    "caseText": "Có biến b kiểu uint8 bằng 255. So uint16(b+1) với uint16(b)+1.",
+    "feedback": "Biểu thức đầu cộng theo uint8 nên ra 0 rồi mới đổi kiểu. Biểu thức sau cộng theo uint16 nên ra 256. Đổi thành 254 để thấy vì sao ca thường không phát hiện lỗi."
+  },
+  {
+    "id": "k2-4",
+    "before": "hello-1.0",
+    "title": "Chuỗi, ký tự và rune",
+    "body": "Chuỗi là dãy byte bất biến. Dấu nháy kép tạo string có escape, backtick giữ văn bản thô. Nháy đơn như 'é' diễn tả một mã Unicode. rune là bí danh int32.",
+    "edge": "Trong Java char là đơn vị UTF-16. Trong Go len trên string đếm byte, còn []rune giải mã các mã Unicode. Một ký tự nhìn thấy có thể gồm nhiều mã.",
+    "flow": [
+      "é",
+      "UTF-8 C3 A9",
+      "hai byte",
+      "một rune"
+    ],
+    "expected": [
+      "1 1",
+      "2 1"
+    ],
+    "question": "s[0] trong chuỗi UTF-8 trả gì?",
+    "right": "Một byte",
+    "wrong": "Luôn một rune",
+    "why": "Chỉ mục chuỗi là offset byte. Với chữ nhiều byte, phần đầu chưa đủ để giải mã.",
+    "topics": [
+      "25 · A Taste of Strings and Runes"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := \"A\"\n\tfmt.Println(len(s), len([]rune(s)))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := \"é\"\n\tfmt.Println(len(s), len([]rune(s)))\n}\n"
+    ],
+    "practice": "Đổi chuỗi ASCII thành é. In số byte và số rune, rồi thử thêm một dấu kết hợp.",
+    "trace": "A là một mã Unicode và cần một byte UTF-8. len(s) và len([]rune(s)) vì vậy trùng nhau. []rune(s) giải mã chuỗi trước khi đếm. Nháy đơn 'A' là một hằng rune chứ không phải chuỗi.",
+    "debug": "Ghi thêm %x để xem byte thực. Hai chuỗi hiển thị giống nhau có thể dùng mã dựng sẵn hoặc ký tự cơ sở kèm dấu tổ hợp.",
+    "caseText": "Chuỗi \"Goé\" có bao nhiêu byte, bao nhiêu rune và chữ é bắt đầu ở byte nào?",
+    "feedback": "G và o mỗi chữ một byte, é hai byte, tổng 4 byte và 3 rune. Offset tính từ 0 nên é bắt đầu ở 2."
+  },
+  {
+    "id": "k2-5",
+    "before": "utility-0.1",
+    "title": "Ép kiểu và chia số",
+    "body": "Biến int và float64 không tự nâng kiểu để cộng như Java. float64(n) tạo giá trị mới. Khi hai toán hạng nguyên, thương bị cắt về 0 trước mọi phép ép ở ngoài.",
+    "edge": "Literal chưa định kiểu nhận kiểu từ ngữ cảnh nếu biểu diễn được. Với float64(n)/1024, hằng 1024 dùng được ở kiểu thực. Chuyển float về int bỏ phần lẻ trong miền biểu diễn.",
+    "flow": [
+      "1536 / 1024",
+      "1",
+      "float64(1)",
+      "mất 0.5"
+    ],
+    "expected": [
+      "1",
+      "1.5"
+    ],
+    "question": "int(-1.9) với đầu vào là biến float64 cho gì?",
+    "right": "-1",
+    "wrong": "-2",
+    "why": "Cắt về 0 khác lấy sàn. Đối với hằng không nguyên, ép trực tiếp sang int còn có thể không biên dịch.",
+    "topics": [
+      "26 · Explicit Type Conversion",
+      "27 · Literals Are Untyped"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1536\n\tfmt.Println(float64(n / 1024))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1536\n\tfmt.Println(float64(n) / 1024)\n}\n"
+    ],
+    "practice": "Sửa phép chia để giữ phần lẻ 1536 byte. Thử cả 512 byte, đừng hard-code thương.",
+    "trace": "Dấu ngoặc trong float64(n / 1024) buộc phép chia hoàn tất với n kiểu int. Thương là 1, dư 512. Chỉ thương được truyền vào phép chuyển kiểu. In nhiều chữ số thập phân không đổi điều này.",
+    "debug": "In riêng n/1024 và n%1024. Nếu còn dư mà kết quả thực luôn tròn, tìm phép chia nguyên đầu tiên trong chuỗi tính.",
+    "caseText": "Với 1023 byte, kết quả sau khi quy đổi rồi làm tròn hai chữ số là 1.00. Có nên in 1.00 KiB?",
+    "feedback": "Không. So ngưỡng bằng số byte gốc trước khi định dạng. 1023 vẫn dùng B, 1024 mới đổi sang KiB. Làm tròn chỉ dành cho bước hiển thị."
+  },
+  {
+    "id": "k2-6",
+    "before": "hello-1.0",
+    "title": "var, khai báo ngắn và phép gán",
+    "body": "var cho phép chỉ định kiểu hoặc dùng zero value. Trong hàm, := suy kiểu và yêu cầu ít nhất một tên mới khác dấu gạch dưới trong cùng block. Dấu = chỉ gán lại.",
+    "edge": "n, err := parse() có thể cập nhật n nếu n đã khai báo tại cùng block và err mới. Ở block con, khai báo mới có thể che n ngoài. Phạm vi package dùng var hoặc const.",
+    "flow": [
+      "khai báo n",
+      "n và m cùng block",
+      "chỉ m mới",
+      "n được cập nhật"
+    ],
+    "expected": [
+      "2 4",
+      "3 4"
+    ],
+    "question": "Trong cùng block có n rồi, n := 9 hợp lệ?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Không có tên mới bên trái. Dùng phép gán nếu muốn thay n.",
+    "topics": [
+      "28 · var Versus :="
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tn, m := 2, 4\n\tfmt.Println(n, m)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 1\n\tn, m := 3, 4\n\tfmt.Println(n, m)\n}\n"
+    ],
+    "practice": "Gán n thành 3 khi khai báo m bằng 4 trong cùng block. Thử bỏ m để quan sát lỗi.",
+    "trace": "Dòng n, m := 2, 4 dùng lại n đã có và tạo m mới. Cả hai giá trị bên phải được tính trước khi ghi. Vì vậy có thể hoán đổi hai biến bằng một phép gán nhiều vế.",
+    "debug": "Nếu gặp no new variables on left side of :=, liệt kê từng tên trong block hiện tại. Dấu gạch dưới không tính là biến mới.",
+    "caseText": "Với n=2, m=4, thực hiện n, m = m, n+m. Hai giá trị cuối là gì?",
+    "feedback": "Hai vế phải dùng dữ liệu cũ nên lần lượt là 4 và 6. Nếu viết thành hai dòng gán nối tiếp, dòng sau có thể dùng n đã đổi."
+  },
+  {
+    "id": "k2-7",
+    "before": "utility-0.1",
+    "title": "Hằng có kiểu và chưa định kiểu",
+    "body": "const biểu diễn giá trị biết lúc biên dịch như số, bool hoặc chuỗi. Hằng chưa định kiểu giữ độ chính xác đến lúc cần kiểu cụ thể. Một hằng 20 có thể gán cho cả int và float64.",
+    "edge": "Khai báo const n int = 20 khóa kiểu. Muốn gán cho float64 phải chuyển kiểu. Gọi hàm thông thường hoặc tạo slice không thể làm giá trị const.",
+    "flow": [
+      "const n = 20",
+      "hai ngữ cảnh gán",
+      "int và float64"
+    ],
+    "expected": [
+      "20 20.0",
+      "30 30.0"
+    ],
+    "question": "const n int = 2 rồi var f float64 = n có hợp lệ?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Hằng đã có kiểu int. Biểu diễn được về mặt giá trị chưa đủ cho phép gán khác kiểu.",
+    "topics": [
+      "30 · Using const",
+      "32 · Typed and Untyped Constants"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tconst n = 20\n\tvar a int = n\n\tvar b float64 = n\n\tfmt.Printf(\"%d %.1f\", a, b)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tconst n = 30\n\tvar a int = n\n\tvar b float64 = n\n\tfmt.Printf(\"%d %.1f\", a, b)\n}\n"
+    ],
+    "practice": "Đổi hằng chưa định kiểu thành 30, dùng cho int và float64. Sau đó thử gắn kiểu int vào khai báo hằng.",
+    "trace": "Hằng 20 chưa bị cố định kiểu. Tại phép gán thứ nhất, compiler kiểm tra nó vừa int. Tại phép gán thứ hai nó có thể biểu diễn bằng float64. %.1f chỉ điều khiển số chữ số khi in.",
+    "debug": "Nếu gắn kiểu int vào const rồi thấy cannot use, hãy đọc cả kiểu nguồn lẫn đích. Đừng đổi format để chữa lỗi phép gán.",
+    "caseText": "Hằng chưa định kiểu 2.0 và 2.5 có gán được cho int không?",
+    "feedback": "2.0 biểu diễn chính xác một số nguyên nên dùng được. 2.5 mất phần lẻ nếu gán, compiler từ chối. Khác với chuyển một biến thực lúc chạy."
+  },
+  {
+    "id": "k2-8",
+    "before": "utility-0.1",
+    "title": "Tên biến và lỗi unused",
+    "body": "Tên ngắn phù hợp phạm vi nhỏ, còn đơn vị và vai trò nên rõ ở API như sizeBytes. Dùng camelCase và giữ nhóm chữ viết tắt như userID. Chữ đầu viết hoa ở khai báo package điều khiển khả năng export.",
+    "edge": "Biến cục bộ khai báo mà không dùng và import thừa gây lỗi compile. Dấu _ bỏ giá trị chủ động, không nên dùng để giấu lỗi cần xử lý. Thử bỏ Println và đọc chẩn đoán.",
+    "flow": [
+      "khai báo",
+      "kiểm tra nơi sử dụng",
+      "không có",
+      "lỗi biên dịch"
+    ],
+    "expected": [
+      "10",
+      "20"
+    ],
+    "question": "Tên biến cục bộ viết hoa có làm nó truy cập được từ package khác?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Phạm vi hàm không thay đổi theo cách viết hoa.",
+    "topics": [
+      "32 · Unused Variables",
+      "33 · Naming Variables and Constants"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsizeBytes := 10\n\tfmt.Println(sizeBytes)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsizeBytes := 20\n\tfmt.Println(sizeBytes)\n}\n"
+    ],
+    "practice": "Đổi sizeBytes thành 20. Thử tạo thêm một biến không dùng, ghi lỗi và dọn biến thừa.",
+    "trace": "Tên sizeBytes truyền đạt đơn vị. Dòng Println đọc biến nên biến đã được dùng. Nếu bỏ dòng in, cả biến và import fmt có thể trở thành thừa, tạo hai chẩn đoán khác nhau.",
+    "debug": "Xem từng dòng báo declared and not used hoặc imported and not used. Khôi phục thao tác cần thiết hoặc xóa khai báo thừa, đừng thêm phép bỏ qua chỉ để qua build.",
+    "caseText": "Khi chỉ cần lỗi của một hàm trả số và lỗi, nên đặt tên cho số rồi bỏ mặc hay làm gì?",
+    "feedback": "Đặt dấu gạch dưới đúng vị trí kết quả số và vẫn xử lý lỗi. Chỉ bỏ kết quả sau khi xác định nó không ảnh hưởng quyết định tiếp theo."
+  }
+]

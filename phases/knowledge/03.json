@@ -1,0 +1,281 @@
+[
+  {
+    "id": "k3-1",
+    "before": "expense-0.1",
+    "title": "Array và slice lưu gì?",
+    "body": "Độ dài thuộc kiểu [2]int. Gán array sao chép mọi phần tử, khác gán tham chiếu mảng Java. []int là slice có vùng dữ liệu, độ dài và sức chứa. Sao chép slice chỉ chép mô tả.",
+    "edge": "a[:] tạo slice nhìn vào mảng a. Sửa qua một cửa sổ sẽ hiện ở mọi nơi nhìn vào cùng ô. Nếu phần tử chứa con trỏ thì sao chép array cũng không sao chép sâu đối tượng đích.",
+    "flow": [
+      "a = [1 2]",
+      "b = a[:]",
+      "b[0] = 9",
+      "a[0] = 9"
+    ],
+    "expected": [
+      "[1 2]",
+      "[9 2]"
+    ],
+    "question": "[2]int và [3]int cùng kiểu?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Độ dài cố định là một phần danh tính kiểu array.",
+    "topics": [
+      "37 · Arrays—Too Rigid to Use Directly",
+      "39 · Slices"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := [2]int{1, 2}\n\tb := a\n\tb[0] = 9\n\tfmt.Println(a)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := [2]int{1, 2}\n\tb := a[:]\n\tb[0] = 9\n\tfmt.Println(a)\n}\n"
+    ],
+    "practice": "Tạo một slice từ array sao cho ghi b[0] làm đổi mảng gốc. So với gán nguyên array.",
+    "trace": "[2]int{1,2} tạo đúng hai ô. Khi gán b := a, b có hai ô riêng. Đổi b[0] không đi qua bất kỳ ô nào của a. Nếu b giữ một slice nhìn vào a thì quan hệ đó thay đổi.",
+    "debug": "In đồng thời a và b ngay sau phép ghi. Nếu chỉ thay b mà a cũng đổi, lần ngược xem b được tạo bằng gán array hay cắt slice.",
+    "caseText": "a là array chứa hai slice số. Sau b := a, sửa b[0][0] có thể làm đổi a không?",
+    "feedback": "Có. Array sao chép hai mô tả slice. Các mảng dữ liệu mà chúng trỏ tới vẫn có thể dùng chung. Cần sao chép từng lớp có dữ liệu cần tách."
+  },
+  {
+    "id": "k3-2",
+    "before": "expense-0.1",
+    "title": "len, cap, make và append",
+    "body": "len là số phần tử truy cập được, cap là số ô từ đầu slice tới giới hạn có thể mở rộng. make([]int,0,3) có ba chỗ trống nhưng chưa được ghi s[0].",
+    "edge": "append trả mô tả mới. Khi vượt cap, Go cấp vùng khác và chép dữ liệu. Khi còn chỗ, append có thể ghi lên ô mà slice khác đang dùng. Luôn nhận lại kết quả.",
+    "flow": [
+      "len 0 cap 3",
+      "append 7",
+      "len 1 cap 3",
+      "ô đầu là 7"
+    ],
+    "expected": [
+      "[7] 1 3",
+      "[0 0 7] 3 3"
+    ],
+    "question": "Có thể dựa vào cap luôn tăng gấp đôi?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Quy tắc bảo đảm đủ chỗ cho kết quả, không ấn định hệ số tăng.",
+    "topics": [
+      "41 · len",
+      "41 · append",
+      "42 · Capacity",
+      "43 · make"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := make([]int, 0, 3)\n\ts = append(s, 7)\n\tfmt.Println(s, len(s), cap(s))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := make([]int, 2, 3)\n\ts = append(s, 7)\n\tfmt.Println(s, len(s), cap(s))\n}\n"
+    ],
+    "practice": "Đặt hai phần tử ban đầu và capacity 3. Thêm 7 rồi in len và cap.",
+    "trace": "make với len 0 và cap 3 đã dành chỗ nhưng chưa có phần tử nào đọc được. append thêm 7 vào ô đầu và trả header có len 1. cap vẫn 3 vì chưa cần mảng mới.",
+    "debug": "Nếu thấy nhiều số 0 trước số vừa thêm, kiểm tra tham số len của make. Nếu panic index out of range, so index với len thay vì cap.",
+    "caseText": "Muốn nhập đúng 3 giá trị bằng s[i] trong vòng lặp, nên tạo len 0 hay 3?",
+    "feedback": "Dùng len 3 nếu ghi theo chỉ số 0,1,2. Nếu chọn len 0 thì phải dùng append và nhận lại slice. Không kết hợp len 3 với ba lần append."
+  },
+  {
+    "id": "k3-3",
+    "before": "expense-0.2",
+    "title": "Cắt slice và xóa dữ liệu",
+    "body": "var s []int cho slice nil, còn []int{} rỗng nhưng khác nil. Cả hai append được. s[:0] đặt lại độ dài và giữ mảng. clear(s) đặt phần tử trong len về zero value nhưng không rút ngắn.",
+    "edge": "s[lo:hi:max] có len hi-lo và cap max-lo. Giới hạn cap tránh ghi sang vùng kế khi append, nhưng phép gán vào ô đang chia sẻ vẫn đổi nguồn.",
+    "flow": [
+      "[1 2 3]",
+      "s[:1:1]",
+      "cap 1",
+      "append tách vùng"
+    ],
+    "expected": [
+      "[1 9 3] [1 9]",
+      "[1 2 3] [1 9]"
+    ],
+    "question": "clear trên slice dài 3 còn bao nhiêu phần tử?",
+    "right": "3",
+    "wrong": "0",
+    "why": "clear thay giá trị trong các ô, không sửa độ dài của header.",
+    "topics": [
+      "44 · Emptying a Slice",
+      "45 · Declaring Your Slice",
+      "46 · Slicing Slices"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []int{1, 2, 3}\n\tb := a[:1]\n\tb = append(b, 9)\n\tfmt.Println(a, b)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := []int{1, 2, 3}\n\tb := a[:1:1]\n\tb = append(b, 9)\n\tfmt.Println(a, b)\n}\n"
+    ],
+    "practice": "Giới hạn cửa sổ b để thêm 9 không làm đổi ô thứ hai của a.",
+    "trace": "b chỉ thấy phần tử đầu nhưng còn quyền mở rộng tới ô cuối. append ghi 9 vào ô thứ hai của mảng dùng chung. a vẫn dài 3 và đọc được ô vừa bị ghi. Sơ đồ dưới minh họa cùng quy tắc với mảng ngắn hơn.",
+    "debug": "Kiểm tra thứ tự clear và cắt. Sau khi s = s[:0], clear(s) không tác động đến ô nào vì độ dài đã bằng 0.",
+    "caseText": "Cho b = a[1:2:2] với a là [1 2 3]. Sửa b[0] thành 7 rồi append 8 vào b. a còn gì?",
+    "feedback": "a thành [1 7 3]. Ghi ô đầu của b vẫn chạm ô thứ hai của a. Sau đó append vượt cap 1 nên 8 nằm ở vùng mới."
+  },
+  {
+    "id": "k3-4",
+    "before": "expense-0.2",
+    "title": "copy và chuyển đổi mảng",
+    "body": "copy(dst,src) chép tối đa min(len(dst),len(src)) và xử lý được vùng chồng lấn. Chỉ đặt cap cho dst mà len bằng 0 thì không có ô để chép.",
+    "edge": "Từ array dùng a[:] để tạo view. Với slice đủ dài, [2]int(s) tạo bản sao, (*[2]int)(s) trỏ cùng vùng. Cả hai panic nếu len dưới 2, kể cả khi cap lớn.",
+    "flow": [
+      "src dài 3",
+      "dst dài 1",
+      "copy trả 1",
+      "chỉ ô đầu đổi"
+    ],
+    "expected": [
+      "0 []",
+      "2 [7 8]"
+    ],
+    "question": "Muốn sửa array mà không ảnh hưởng slice số, chọn gì?",
+    "right": "[2]int(s)",
+    "wrong": "(*[2]int)(s)",
+    "why": "Chuyển sang con trỏ mảng vẫn dùng vùng gốc.",
+    "topics": [
+      "49 · copy",
+      "50 · Converting Arrays to Slices",
+      "51 · Converting Slices to Arrays"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdst := make([]int, 0, 3)\n\tn := copy(dst, []int{7, 8, 9})\n\tfmt.Println(n, dst)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdst := make([]int, 2, 3)\n\tn := copy(dst, []int{7, 8, 9})\n\tfmt.Println(n, dst)\n}\n"
+    ],
+    "practice": "Cấp đủ độ dài cho đích để chép được hai ô. So với trường hợp chỉ có capacity.",
+    "trace": "Đích có 3 ô dự trữ nhưng độ dài 0. copy lấy số ô được phép ghi từ len(dst), không tự mở rộng. Vì vậy cả n và số phần tử hiển thị đều bằng 0.",
+    "debug": "Đọc số lượng trả về của copy. Với chuyển đổi slice sang array, kiểm tra len trước khi chuyển. Thử riêng khi len=1, cap=3 để thấy cap không cứu được việc chuyển sang array dài 2.",
+    "caseText": "copy(a[1:], a) với a ban đầu [1 2 3 4] cho gì?",
+    "feedback": "Chép 3 phần tử sang phải được [1 1 2 3]. copy hỗ trợ vùng chồng lấn. Tự duyệt tiến và ghi đè có thể làm thành toàn số 1."
+  },
+  {
+    "id": "k3-5",
+    "before": "expense-0.1",
+    "title": "Đếm và cắt UTF-8",
+    "body": "range trên string trả offset byte và rune vừa giải mã. Độ dài rune thay đổi nên offset không tăng đều. Cắt theo byte có thể tạo chuỗi UTF-8 lỗi, dù Go cho phép lưu byte bất kỳ.",
+    "edge": "Đổi sang []rune trước khi cắt theo mã. Độ rộng terminal còn phụ thuộc dấu kết hợp và ký tự rộng. Dữ liệu UTF-8 sai được range trả RuneError với bước một byte.",
+    "flow": [
+      "ắA",
+      "ắ dùng 3 byte",
+      "A bắt đầu ở 3",
+      "hai rune"
+    ],
+    "expected": [
+      "0:a 1:A",
+      "0:ắ 3:A"
+    ],
+    "question": "Cắt một byte đầu của ắ cho kết quả UTF-8 hợp lệ?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Cần đủ ba byte để giải mã chữ này.",
+    "topics": [
+      "52 · Strings and Runes and Bytes"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i, r := range \"aA\" {\n\t\tfmt.Printf(\"%d:%c \", i, r)\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i, r := range \"ắA\" {\n\t\tfmt.Printf(\"%d:%c \", i, r)\n\t}\n}\n"
+    ],
+    "practice": "Thay chữ đầu bằng ắ, in offset và rune từng ký tự. Thử thêm emoji trước A.",
+    "trace": "range giải mã rune tại offset hiện tại, sau đó tăng offset bằng số byte đã dùng. %d hiện chỉ số byte, %c in ký tự. Hai chữ ASCII che mất khác biệt giữa byte và rune.",
+    "debug": "Khi ký tự bị vỡ, in % x với []byte(s) rồi đánh dấu điểm cắt. Chuỗi gồm byte hợp lệ riêng lẻ chưa chắc là UTF-8 hợp lệ.",
+    "caseText": "Với \"AéB\", muốn lấy riêng é bằng s[lo:hi], lo và hi bằng mấy?",
+    "feedback": "A ở 0, é chiếm byte 1 và 2, B bắt đầu ở 3. Chọn [1:3] vì biên cuối bị loại. [1:2] chỉ lấy một nửa ký tự."
+  },
+  {
+    "id": "k3-6",
+    "before": "expense-1.0",
+    "title": "Map và khóa vắng",
+    "body": "Map liên kết khóa so sánh được với giá trị. make(map[string]int) cấp map rỗng có thể ghi. Map nil đọc được, ghi sẽ panic. Gán map sang biến khác không nhân bản dữ liệu.",
+    "edge": "Đọc một khóa thiếu trả zero value. Dùng v,ok := m[k] để phân biệt không có với giá trị 0 thực. So với Java, không cần dùng null để biểu diễn khóa vắng.",
+    "flow": [
+      "khóa Food",
+      "tra map",
+      "0",
+      "kiểm tra ok"
+    ],
+    "expected": [
+      "0 true",
+      "0 false"
+    ],
+    "question": "Map nil đọc khóa thiếu có panic?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Chỉ ghi vào map nil mới gây panic trong tình huống này.",
+    "topics": [
+      "56 · Maps",
+      "57 · Reading and Writing a Map",
+      "58 · The comma ok Idiom"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"Food\": 0}\n\tv, ok := m[\"Food\"]\n\tfmt.Println(v, ok)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"Food\": 0}\n\tv, ok := m[\"Travel\"]\n\tfmt.Println(v, ok)\n}\n"
+    ],
+    "practice": "Đọc khóa Travel và báo cả giá trị lẫn cờ hiện diện. Thử thêm Travel có giá trị 0.",
+    "trace": "Bản ghi Food có mặt nhưng tổng bằng 0. Phép đọc hai kết quả trả 0 và true. Khóa chưa ghi cũng trả 0 ở vị trí đầu. Do đó so số tiền không phát hiện được danh mục thiếu.",
+    "debug": "Khi panic assignment to entry in nil map, kiểm tra đã cấp map trước lần ghi đầu tiên hay chỉ khai báo var. Đừng nhầm với việc đọc map nil.",
+    "caseText": "Lệnh m[\"Food\"] += 5 trên map rỗng đã cấp có cần khởi tạo khóa trước không?",
+    "feedback": "Không. Đọc khóa thiếu trả 0, cộng 5 rồi ghi khóa. Nếu chính map là nil thì phần ghi vẫn panic."
+  },
+  {
+    "id": "k3-7",
+    "before": "expense-1.0",
+    "title": "Tập hợp và so sánh map",
+    "body": "Dùng map[string]struct{} làm set, kiểm tra thành viên bằng comma-ok. delete bỏ một khóa, không lỗi khi khóa vắng. clear xóa mọi khóa, kể cả qua biến cùng trỏ map đó.",
+    "edge": "Map chỉ so trực tiếp với nil. maps.Equal so khóa và giá trị so sánh được, coi nil và rỗng bằng nhau. Với giá trị slice dùng EqualFunc. Sắp khóa trước khi in vì range không cam kết thứ tự.",
+    "flow": [
+      "{a,b}",
+      "delete a",
+      "{b}",
+      "clear thành rỗng"
+    ],
+    "expected": [
+      "1",
+      "0"
+    ],
+    "question": "Có thể dùng []int trực tiếp làm khóa set?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Slice không hỗ trợ phép bằng giữa hai giá trị, nên không đủ điều kiện làm khóa.",
+    "topics": [
+      "59 · Deleting from Maps",
+      "59 · Emptying a Map",
+      "59 · Comparing Maps",
+      "60 · Using Maps as Sets"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"a\": 1, \"b\": 2}\n\tdelete(m, \"a\")\n\tfmt.Println(len(m))\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"a\": 1, \"b\": 2}\n\tclear(m)\n\tfmt.Println(len(m))\n}\n"
+    ],
+    "practice": "Thay thao tác bỏ một khóa bằng xóa hết map và kiểm tra độ dài.",
+    "trace": "delete chỉ loại khóa a nên b còn lại. Với set, giá trị struct{} không mang thông tin nghiệp vụ, chính sự có mặt của khóa mới quan trọng. Hai map bằng nội dung không nhất thiết là cùng vùng lưu.",
+    "debug": "Nếu xóa ở bản sao làm nguồn mất dữ liệu, kiểm tra phép gán m2 := m. Dùng maps.Clone để tách bảng khóa, nhớ rằng giá trị bên trong vẫn được sao chép nông.",
+    "caseText": "Nếu a và b cùng trỏ một map, clear(a) khác a = nil thế nào đối với b?",
+    "feedback": "clear xóa các khóa mà b cũng thấy. Gán nil chỉ đổi biến a. b vẫn giữ map cũ và các khóa."
+  },
+  {
+    "id": "k3-8",
+    "before": "expense-0.1",
+    "title": "Struct và bản sao",
+    "body": "Struct gom trường có tên và kiểu. Literal theo tên cho phép bỏ trường để dùng zero value. Struct vô danh thuận tiện cho fixture nhỏ. Gán struct sao chép từng trường theo quy tắc kiểu đó.",
+    "edge": "Chỉ so == nếu mọi trường so sánh được. Hai kiểu struct riêng có thể chuyển tường minh nếu cấu trúc nền khớp theo quy tắc chuyển đổi, có thể bỏ qua khác biệt tag. Đổi thứ tự trường làm mất điều kiện này.",
+    "flow": [
+      "a.ID 1",
+      "b nhận bản sao",
+      "b.ID 9",
+      "a.ID 1"
+    ],
+    "expected": [
+      "1",
+      "9"
+    ],
+    "question": "Thêm trường []string, còn so struct bằng == được không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Chỉ một trường slice đã khiến cả struct không comparable.",
+    "topics": [
+      "61 · Structs",
+      "63 · Anonymous Structs",
+      "64 · Comparing and Converting Structs"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := struct{ ID int }{1}\n\tb := a\n\tb.ID = 9\n\tfmt.Println(a.ID)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := struct{ ID int }{1}\n\tb := &a\n\tb.ID = 9\n\tfmt.Println(a.ID)\n}\n"
+    ],
+    "practice": "Đổi bản sao struct thành con trỏ để cập nhật ID gốc. So với struct vô danh có trường slice.",
+    "trace": "Giá trị struct vô danh có trường ID kiểu int. Dòng b := a sao chép trường số. Toán tử chấm có thể dùng với cả giá trị và con trỏ struct nên cú pháp b.ID không cho biết hai biến có dùng chung dữ liệu hay không.",
+    "debug": "Kiểm tra kiểu bằng %T. Nếu cần so struct, liệt kê từng trường trước khi dùng ==. Một trường map hoặc slice sẽ làm phép so không hợp lệ.",
+    "caseText": "Hai struct có cùng tên trường và kiểu nhưng đảo thứ tự. Chuyển trực tiếp giữa chúng được không?",
+    "feedback": "Không. Thứ tự trường là một phần của cấu trúc nền. Hãy tạo giá trị đích theo tên trường để ánh xạ tường minh."
+  }
+]

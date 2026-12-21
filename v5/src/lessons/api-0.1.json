@@ -1,0 +1,65 @@
+{
+  "title": "Làm sao phân biệt bỏ qua với đặt false?",
+  "rule": "Giải mã PATCH vào struct mới có Done *bool. Khi khóa vắng con trỏ vẫn nil, khi gửi false nó trỏ đến false. Với cách này null cũng thành nil. Quy ước lab coi null như bỏ qua.",
+  "detail": "Dùng MaxBytesReader trước Decoder, từ chối trường lạ và kiểm tra lần Decode kế trả io.EOF. Phân biệt MaxBytesError với lỗi cú pháp. Dùng httptest.NewRequest và Recorder để quan sát status.",
+  "tip": "Khóa toàn bộ đoạn cấp ID và ghi map. Chỉ khóa riêng lệnh gán map vẫn để hai request đọc cùng nextID. Sao chép dữ liệu cần trả trước khi mở khóa.",
+  "paths": [
+    [
+      "Không có khóa",
+      "{}",
+      "Done = nil",
+      "giữ true"
+    ],
+    [
+      "Đặt lại",
+      "{\"Done\":false}",
+      "Done → false",
+      "đổi true thành false"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tvar p struct{ Done *bool }\n\terr := json.Unmarshal([]byte(\"{}\"), &p)\n\tfmt.Println(p.Done == nil, err)\n}\n",
+    "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tvar p struct{ Done *bool }\n\terr := json.Unmarshal([]byte(\"{\\\"Done\\\":false}\"), &p)\n\tfmt.Println(p.Done == nil, err)\n}\n"
+  ],
+  "outputs": [
+    "true <nil>",
+    "false <nil>"
+  ],
+  "signature": "Patch(old bool,done *bool) bool",
+  "spec": "Áp dụng riêng trường done. nil giữ giá trị đang lưu. boolPtr trong test tạo con trỏ tới giá trị bool cho trước.",
+  "cases": [
+    [
+      "true,nil",
+      "true"
+    ],
+    [
+      "true,boolPtr(false)",
+      "false"
+    ],
+    [
+      "false,boolPtr(true)",
+      "true"
+    ],
+    [
+      "false,nil",
+      "false"
+    ]
+  ],
+  "question": "Đọc được object đầu của chuỗi {} {}. Có đủ để chấp nhận body một object?",
+  "answers": [
+    "Chưa, cần kiểm tra EOF",
+    "Đủ, vì JSON đầu hợp lệ",
+    "Đủ nếu dưới giới hạn"
+  ],
+  "why": "Decoder hỗ trợ stream. Dữ liệu thừa vẫn có thể còn sau lần Decode đầu.",
+  "experiment": "Gửi PATCH với {}, false và null trên ba bản sao task Done=true. Gửi thêm body 65537 byte trong httptest, kiểm tra status trước khi đọc JSON trả về.",
+  "transfer": {
+    "question": "Theo quy ước lab, gửi null cho Done đang true sẽ thế nào?",
+    "answers": [
+      "Giữ true",
+      "Chuyển false",
+      "Xóa task"
+    ],
+    "why": "Khi giải mã vào DTO mới, null và thiếu khóa đều cho con trỏ nil. Muốn phân biệt cần theo dõi sự hiện diện riêng."
+  }
+}

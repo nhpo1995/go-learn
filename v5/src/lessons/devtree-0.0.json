@@ -1,0 +1,65 @@
+{
+  "title": "Vì sao hai cách duyệt gặp file khác thứ tự?",
+  "rule": "DFS đi sâu hết một nhánh trước khi sang anh em. BFS lấy đầu hàng đợi rồi thêm con ở cuối. Với cây không chu trình, cả hai thăm mỗi node một lần. DFS đệ quy giữ đường gọi theo độ sâu, BFS giữ hàng đợi theo bề rộng.",
+  "detail": "Cây demo có hai con src và README. src có main.go. Sau khi thăm src, vị trí đưa main.go vào danh sách chờ quyết định kết quả.",
+  "tip": "Lọc bằng predicate func(T) bool chỉ cần T any. Chỉ dùng comparable khi cần so sánh == hoặc làm khóa map. []int không thỏa điều kiện đó.",
+  "paths": [
+    [
+      "DFS",
+      "demo → src",
+      "chờ [main.go README]",
+      "main.go → README"
+    ],
+    [
+      "BFS",
+      "demo → src",
+      "chờ [README main.go]",
+      "README → main.go"
+    ]
+  ],
+  "programs": [
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tfront := true\n\tq := []string{\"README\"}\n\tif front {\n\t\tq = append([]string{\"main.go\"}, q...)\n\t} else {\n\t\tq = append(q, \"main.go\")\n\t}\n\tfmt.Println(q)\n}\n",
+    "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tfront := false\n\tq := []string{\"README\"}\n\tif front {\n\t\tq = append([]string{\"main.go\"}, q...)\n\t} else {\n\t\tq = append(q, \"main.go\")\n\t}\n\tfmt.Println(q)\n}\n"
+  ],
+  "outputs": [
+    "[main.go README]",
+    "[README main.go]"
+  ],
+  "signature": "Indent(depth int,name string) string",
+  "spec": "Mỗi cấp thêm hai dấu cách, không thêm newline. Tên rỗng hoặc độ sâu âm trả chuỗi rỗng để bên gọi báo lỗi.",
+  "cases": [
+    [
+      "0,\"demo\"",
+      "\"demo\""
+    ],
+    [
+      "2,\"main.go\"",
+      "\"    main.go\""
+    ],
+    [
+      "1,\"\"",
+      "\"\""
+    ],
+    [
+      "-1,\"x\"",
+      "\"\""
+    ]
+  ],
+  "question": "Cây chỉ có một chuỗi 1000 node. BFS giữ tối đa mấy node trong hàng chờ khi lấy cha ra trước khi thêm con?",
+  "answers": [
+    "1",
+    "500",
+    "1000"
+  ],
+  "why": "Mỗi bước lấy ra một node rồi thêm tối đa một con. Độ sâu lớn làm tăng stack DFS đệ quy.",
+  "experiment": "Vẽ các hàng chờ sau mỗi node. Sau đó biên dịch thử hàm yêu cầu T comparable với []int trong file riêng để xem chẩn đoán.",
+  "transfer": {
+    "question": "Lọc []int bằng predicate nhận chính slice đó có cần T comparable?",
+    "answers": [
+      "Không, T any đủ",
+      "Luôn cần comparable",
+      "Phải dùng reflect"
+    ],
+    "why": "Predicate tự quyết định điều kiện. Bản thân hàm lọc không cần thực hiện == trên T."
+  }
+}

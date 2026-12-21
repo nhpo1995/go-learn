@@ -1,0 +1,445 @@
+[
+  {
+    "id": "k12-1",
+    "before": "monitor-0.2",
+    "title": "Goroutine và thời điểm kết thúc",
+    "body": "Concurrency tổ chức các việc có thể tiến triển độc lập. Parallelism là thực thi cùng lúc trên nhiều tài nguyên. go f(x) tính đối số ở goroutine gọi rồi lập lịch chạy f. Runtime ghép nhiều goroutine lên các thread.",
+    "edge": "Khác Future, go không trả handle để đợi. main kết thúc thì chương trình dừng. Dùng kênh báo xong thay vì sleep. Với việc nhỏ, chi phí lập lịch có thể lớn hơn lợi ích.",
+    "flow": [
+      "main tạo kênh",
+      "worker chạy",
+      "gửi giá trị",
+      "main nhận rồi thoát"
+    ],
+    "expected": [
+      "6",
+      "10"
+    ],
+    "question": "main return khi worker còn làm việc, runtime có tự đợi không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Phải tạo điểm đồng bộ trước khi main kết thúc.",
+    "topics": [
+      "287 · When to Use Concurrency",
+      "289 · Goroutines"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tgo func(n int) { ch <- n * 2 }(3)\n\tfmt.Println(<-ch)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tgo func(n int) { ch <- n * 2 }(5)\n\tfmt.Println(<-ch)\n}\n"
+    ],
+    "practice": "Đổi đối số worker thành 5 và dùng channel đợi kết quả thay vì sleep.",
+    "trace": "main tạo kênh chưa đệm rồi khởi chạy một goroutine. Đối số 3 được truyền vào n. Lệnh nhận <-ch trong main phải chờ giá trị nên không cần đoán worker mất bao nhiêu mili giây.",
+    "debug": "Nếu bỏ dòng nhận mà chương trình thoát ngay, thêm điểm đợi ở main. Nếu thay bằng gọi hàm đồng bộ, bên gửi bị chặn trước khi bên nhận có thể chạy.",
+    "caseText": "Đặt một lệnh ghi log sau lần gửi trong worker. main nhận xong rồi thoát. Có bảo đảm nhìn thấy log cuối không?",
+    "feedback": "Không. Lần nhận chỉ chứng minh việc trao đổi đã diễn ra. Muốn đợi phần sau gửi, chờ tín hiệu hoàn tất riêng hoặc WaitGroup."
+  },
+  {
+    "id": "k12-2",
+    "before": "monitor-0.2",
+    "title": "Gửi, nhận và sức chứa channel",
+    "body": "make(chan int) không có buffer. Gửi chỉ hoàn tất khi có bên nhận phối hợp. make(chan int,n) cho phép gửi trước tối đa n giá trị chưa đọc. Nhận trên kênh mở đang rỗng phải chờ.",
+    "edge": "chan<- T giới hạn bên gửi, <-chan T giới hạn bên nhận. select với default cho phép quan sát kênh chưa sẵn sàng mà không bị treo. len(ch) là ảnh chụp, không bảo đảm thao tác sau không chặn.",
+    "flow": [
+      "không receiver",
+      "cap 0 phải chờ",
+      "cap 1 giữ một giá trị",
+      "đầy thì chờ"
+    ],
+    "expected": [
+      "wait",
+      "sent"
+    ],
+    "question": "Buffer 2 đang giữ đủ 2 giá trị, không receiver. Gửi thường lần nữa thế nào?",
+    "right": "Chờ",
+    "wrong": "Bỏ dữ liệu",
+    "why": "Buffer giới hạn phần việc tồn đọng, không tự loại giá trị.",
+    "topics": [
+      "291 · Channels",
+      "291 · Reading, Writing, and Buffering"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int, 0)\n\tselect {\n\tcase ch <- 7:\n\t\tfmt.Println(\"sent\")\n\tdefault:\n\t\tfmt.Println(\"wait\")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int, 1)\n\tselect {\n\tcase ch <- 7:\n\t\tfmt.Println(\"sent\")\n\tdefault:\n\t\tfmt.Println(\"wait\")\n\t}\n}\n"
+    ],
+    "practice": "Cho kênh một ô đệm để lần gửi đầu không cần receiver. Thử thêm lần gửi nữa.",
+    "trace": "case ch <- 7 chỉ chạy khi việc gửi có thể hoàn tất ngay. Kênh không đệm và không bên nhận khiến select đi vào default. Không có giá trị 7 nằm lại trong kênh sau nhánh wait.",
+    "debug": "Nếu thấy wait, phân biệt không có receiver với buffer đầy. Quan sát cap và sự có mặt của receiver trong fixture có kiểm soát. Không dùng len để thay phép thử select.",
+    "caseText": "Kênh có sức chứa 1. Gửi 7, thử gửi 8 bằng select có default, sau đó nhận một lần. Dữ liệu nhận được là gì?",
+    "feedback": "Nhận 7. Lần gửi thứ hai chưa thực hiện, không thay thế ô đang có. Cần quyết định thử lại hoặc báo bận cho 8."
+  },
+  {
+    "id": "k12-3",
+    "before": "monitor-0.2",
+    "title": "Đóng kênh, range và nil",
+    "body": "Sau close, dữ liệu trong buffer vẫn nhận được với ok=true. Khi hết mới trả zero value và false. for range trên channel dừng ở thời điểm này. Đóng là tín hiệu hết dữ liệu, không bắt buộc cho mọi kênh.",
+    "edge": "Bên biết chắc không còn gửi mới đóng. Gửi vào kênh đóng, đóng hai lần hoặc đóng kênh nil đều panic. Gửi hoặc nhận kênh nil chặn mãi nếu không có nhánh khác.",
+    "flow": [
+      "buffer [0]",
+      "close",
+      "nhận 0,true",
+      "nhận 0,false"
+    ],
+    "expected": [
+      "0 true",
+      "0 false"
+    ],
+    "question": "close làm mất dữ liệu còn đợi trong buffer?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Các giá trị gửi thành công trước close vẫn được nhận trước tín hiệu hết dữ liệu.",
+    "topics": [
+      "292 · Using for-range and Channels",
+      "292 · Closing a Channel",
+      "293 · Understanding How Channels Behave"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int, 1)\n\tif true {\n\t\tch <- 0\n\t}\n\tclose(ch)\n\tv, ok := <-ch\n\tfmt.Println(v, ok)\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int, 1)\n\tif false {\n\t\tch <- 0\n\t}\n\tclose(ch)\n\tv, ok := <-ch\n\tfmt.Println(v, ok)\n}\n"
+    ],
+    "practice": "Đóng kênh chưa gửi và phân biệt với gửi 0 rồi đóng. Thử đọc lần hai.",
+    "trace": "Kênh có một ô lưu 0. close chỉ cấm gửi thêm. Lần nhận đầu vẫn lấy 0 với ok=true, lần sau mới lấy 0 với false. Kiểm tra ok để biết số 0 nào là dữ liệu.",
+    "debug": "Nếu range không kết thúc, liệt kê tất cả sender và chủ thể chịu trách nhiệm close. Nếu panic send on closed channel, tìm sender nào còn hoạt động khi close xảy ra.",
+    "caseText": "Kênh được gửi hai số rồi đóng. for range đọc hết, sau đó nhận thêm một lần bằng v,ok. Lần cuối có bị chặn không?",
+    "feedback": "Không. Kênh đã đóng và cạn trả zero value cùng false ngay. Điều này khác kênh mở nhưng tạm rỗng."
+  },
+  {
+    "id": "k12-4",
+    "before": "monitor-0.2",
+    "title": "select và tính sẵn sàng",
+    "body": "select xét các thao tác kênh. Nếu nhiều case sẵn sàng, một case được chọn giả ngẫu nhiên. Nếu chưa case nào chạy được, default chạy ngay nếu có, nếu không sẽ chờ.",
+    "edge": "Không dùng thứ tự case để ưu tiên cancel. Vòng lặp có default rỗng sẽ tiêu CPU. Nhận từ kênh đóng luôn sẵn sàng nên cần kiểm tra ok và loại nó.",
+    "flow": [
+      "kênh nil",
+      "không sẵn sàng",
+      "default chạy",
+      "không treo"
+    ],
+    "expected": [
+      "false",
+      "idle"
+    ],
+    "question": "Đặt Done ở case đầu có luôn ưu tiên hủy?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Nếu hai thao tác đã sẵn sàng, thứ tự văn bản không quyết định lựa chọn.",
+    "topics": [
+      "294 · select"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar ch chan int\n\tif true {\n\t\tch = make(chan int)\n\t\tclose(ch)\n\t}\n\tselect {\n\tcase _, ok := <-ch:\n\t\tfmt.Println(ok)\n\tdefault:\n\t\tfmt.Println(\"idle\")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar ch chan int\n\tif false {\n\t\tch = make(chan int)\n\t\tclose(ch)\n\t}\n\tselect {\n\tcase _, ok := <-ch:\n\t\tfmt.Println(ok)\n\tdefault:\n\t\tfmt.Println(\"idle\")\n\t}\n}\n"
+    ],
+    "practice": "Giữ kênh nil thay vì đóng. Kiểm tra nhánh default, không tạo vòng quay bận.",
+    "trace": "Sau close, receive trên ch không cần chờ. Nó được chọn thay cho default và ok bằng false. Nếu ch nil thì nhánh nhận bị vô hiệu hóa. default chỉ chạy khi không thao tác nào sẵn sàng.",
+    "debug": "Khi vòng select quay liên tục sau khi producer dừng, log ok và kiểm tra case nào đang được chọn. Một kênh đóng bị giữ lại có thể tạo vòng lặp nóng.",
+    "caseText": "Hai kênh cùng đã đóng, select có hai case nhận và một default. Có thể chọn default không?",
+    "feedback": "Không. Cả hai receive đều sẵn sàng. Một trong hai case được chọn, không có cam kết chọn theo thứ tự khai báo."
+  },
+  {
+    "id": "k12-5",
+    "before": "monitor-0.2",
+    "title": "API đồng bộ và closure trong vòng lặp",
+    "body": "Giữ API đồng bộ nếu caller chỉ cần một kết quả. Bên gọi có thể chọn khởi chạy song song. Đánh giá đối số trước khi go để cố định dữ liệu của mỗi lượt.",
+    "edge": "Với phiên bản ngôn ngữ Go từ 1.22, biến khai báo bằng := trong vòng lặp có bản riêng từng lượt. Dùng = với biến ngoài vẫn dùng chung. Probe lưu closure rồi gọi sau vòng, không cần tạo race.",
+    "flow": [
+      "i lần lượt 0,1",
+      "closure giữ biến",
+      "vòng kết thúc",
+      "gọi từng closure"
+    ],
+    "expected": [
+      "0 1",
+      "1 1"
+    ],
+    "question": "Hai closure cùng giữ biến ngoài được gán bằng =. Có tự sao chép mỗi lượt?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Ngữ nghĩa mới dành cho biến khai báo trong vòng. Nếu có goroutine cùng đọc và ghi còn có thể xuất hiện data race.",
+    "topics": [
+      "297 · Concurrency Practices and Patterns",
+      "297 · Keep Your APIs Concurrency-Free",
+      "298 · Goroutines, for Loops, and Varying Variables"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar fs []func() int\n\tvar i int\n\t_ = i\n\tfor i := range 2 {\n\t\tfs = append(fs, func() int { return i })\n\t}\n\tfmt.Println(fs[0](), fs[1]())\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar fs []func() int\n\tvar i int\n\t_ = i\n\tfor i = range 2 {\n\t\tfs = append(fs, func() int { return i })\n\t}\n\tfmt.Println(fs[0](), fs[1]())\n}\n"
+    ],
+    "practice": "Đổi khai báo trong range thành gán biến ngoài. So hai closure gọi sau vòng.",
+    "trace": "Hai closure được lưu rồi mới gọi, nên ví dụ tách quy tắc bắt biến khỏi thứ tự chạy goroutine. Với :=, mỗi lượt range có i riêng. Biến i ngoài chỉ dùng để chuẩn bị cho thử nghiệm đổi thành =.",
+    "debug": "Nếu ra 1 1, kiểm tra phiên bản ngôn ngữ trong go.mod và dấu khai báo trong vòng. Chạy file trong module có go từ 1.22 để dùng cả range trên số nguyên.",
+    "caseText": "Dùng biến i bên ngoài vòng và gọi worker bằng go f(i). Việc gán lại i ở lượt sau tự đổi tham số số nguyên của f không?",
+    "feedback": "Không. Đối số số nguyên được tính trước khi worker chạy và truyền theo giá trị. Điều này khác closure đọc i khi thực thi."
+  },
+  {
+    "id": "k12-6",
+    "before": "monitor-0.2",
+    "title": "Dừng worker và tránh leak",
+    "body": "Một goroutine chờ gửi không tự biến mất khi bên nhận rời đi. Xác định ai phát tín hiệu dừng và ai đợi xác nhận đã dừng. Truyền context xuyên suốt các thao tác có thể chặn.",
+    "edge": "Chờ một trong hai nhánh gửi và ctx.Done(). Kiểm tra cả lúc lấy job, khi gọi I/O và lúc trả kết quả. Probe dùng default để phát hiện đang bị chặn, worker thật có thể cần chờ.",
+    "flow": [
+      "collector rời",
+      "send không xong",
+      "Done đóng",
+      "worker return"
+    ],
+    "expected": [
+      "stop",
+      "blocked"
+    ],
+    "question": "Chỉ kiểm tra hủy lúc lấy job có đủ nếu gửi kết quả bị chặn?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Sau khi đã bắt đầu gửi, worker không quay lại vòng lấy job được.",
+    "topics": [
+      "299 · Always Clean Up Your Goroutines",
+      "300 · Use the Context to Terminate Goroutines"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tif true {\n\t\tcancel()\n\t}\n\tout := make(chan int)\n\tselect {\n\tcase out <- 1:\n\t\tfmt.Println(\"sent\")\n\tcase <-ctx.Done():\n\t\tfmt.Println(\"stop\")\n\tdefault:\n\t\tfmt.Println(\"blocked\")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"context\"\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tif false {\n\t\tcancel()\n\t}\n\tout := make(chan int)\n\tselect {\n\tcase out <- 1:\n\t\tfmt.Println(\"sent\")\n\tcase <-ctx.Done():\n\t\tfmt.Println(\"stop\")\n\tdefault:\n\t\tfmt.Println(\"blocked\")\n\t}\n}\n"
+    ],
+    "practice": "Chưa hủy context và không có receiver, dùng default để quan sát điểm kẹt.",
+    "trace": "cancel đóng Done trước khi vào select. Kênh out không có receiver nên không thể gửi. Nhánh Done nhận được ngay. Nếu không hủy, default cho thấy vị trí sẽ kẹt khi bỏ default.",
+    "debug": "Ghi riêng worker đã khởi chạy và đã kết thúc. Khi số kết thúc thiếu, tìm cả thao tác nhận jobs và gửi out. Kiểm tra lại với collector dừng sớm và có hạn đợi test.",
+    "caseText": "Tăng buffer kết quả từ 0 lên 1 có giải quyết triệt để khi worker cần gửi 10 giá trị và caller bỏ đi không?",
+    "feedback": "Không. Một giá trị có thể lọt vào buffer, lần tiếp theo vẫn kẹt. Cần hủy hợp tác hoặc bảo đảm nơi nhận tiêu thụ hết."
+  },
+  {
+    "id": "k12-7",
+    "before": "monitor-0.2",
+    "title": "Backpressure và giới hạn tải",
+    "body": "Số worker giới hạn việc đang xử lý. Dung lượng queue giới hạn việc chờ. Kênh không buffer buộc hai phía gặp nhau, buffer nhỏ hấp thụ đợt đến nhanh nhưng không làm consumer nhanh hơn.",
+    "edge": "Queue đầy thì chọn chờ có thể hủy hoặc báo bận rõ ràng. Mở một goroutine mới cho mỗi lượt gửi bị chặn sẽ chuyển hàng đợi sang bộ nhớ và phá giới hạn.",
+    "flow": [
+      "2 worker bận",
+      "queue đầy",
+      "job kế chờ hoặc bị từ chối",
+      "tải được giới hạn"
+    ],
+    "expected": [
+      "busy",
+      "queued"
+    ],
+    "question": "3 worker và buffer 20 cho phép chạy cùng lúc 23 job nếu mỗi worker làm một job?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Chỉ ba job đang xử lý, phần còn lại đang đợi.",
+    "topics": [
+      "301 · Know When to Use Buffered and Unbuffered Channels",
+      "302 · Implement Backpressure"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tq := make(chan int, 1)\n\tq <- 1\n\tselect {\n\tcase q <- 2:\n\t\tfmt.Println(\"queued\")\n\tdefault:\n\t\tfmt.Println(\"busy\")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tq := make(chan int, 2)\n\tq <- 1\n\tselect {\n\tcase q <- 2:\n\t\tfmt.Println(\"queued\")\n\tdefault:\n\t\tfmt.Println(\"busy\")\n\t}\n}\n"
+    ],
+    "practice": "Tăng sức chứa lên hai rồi kiểm tra thêm lần gửi thứ ba bằng select.",
+    "trace": "Một lệnh gửi đầu chiếm một ô. Với cap 1, lệnh gửi thứ hai không có chỗ và select trả busy. Thông báo busy chỉ có ích khi caller biết job chưa nhận và chọn chính sách xử lý.",
+    "debug": "Nếu queue luôn đầy, đo riêng thời gian chờ và thời gian xử lý. Đừng tăng đồng thời lượng dữ liệu, số worker và cap khi tìm nguyên nhân.",
+    "caseText": "Hai worker đang chạy, kênh việc có ba ô đều đầy. Có bao nhiêu job đã nhận nhưng chưa hoàn tất, nếu ngoài hai nơi này không giữ job nào?",
+    "feedback": "Năm. Hai đang xử lý và ba còn chờ. Việc tiếp theo phải chờ, bị từ chối hoặc theo một chính sách khác đã công bố."
+  },
+  {
+    "id": "k12-8",
+    "before": "monitor-0.2",
+    "title": "Tắt case và timeout",
+    "body": "Đặt biến channel cục bộ thành nil để loại case khỏi select sau khi nhận ok=false. Khi tất cả đã nil, kết thúc vòng thay vì select chờ mãi.",
+    "edge": "Dùng time.NewTimer cho một hạn và Stop khi xong sớm. Tạo timer ngoài vòng nếu hạn tính cho cả lượt. Tạo lại mỗi lần nhận sẽ đo khoảng im lặng. Timeout bên chờ không tự dừng công việc nền.",
+    "flow": [
+      "kênh đã đóng",
+      "case nhận luôn sẵn sàng",
+      "gán nil",
+      "đợi nhánh khác"
+    ],
+    "expected": [
+      "off",
+      "read"
+    ],
+    "question": "Timer chỉ đặt bên caller có tự ngắt syscall của worker?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Worker hoặc API I/O phải hỗ trợ hủy. Caller chỉ ngừng chờ.",
+    "topics": [
+      "304 · Turn Off a case in a select",
+      "304 · Time Out Code"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tclose(ch)\n\tif true {\n\t\tch = nil\n\t}\n\tselect {\n\tcase <-ch:\n\t\tfmt.Println(\"read\")\n\tdefault:\n\t\tfmt.Println(\"off\")\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tclose(ch)\n\tif false {\n\t\tch = nil\n\t}\n\tselect {\n\tcase <-ch:\n\t\tfmt.Println(\"read\")\n\tdefault:\n\t\tfmt.Println(\"off\")\n\t}\n}\n"
+    ],
+    "practice": "Giữ case của kênh đã đóng thay vì gán nil, chỉ thử một lượt để tránh lặp nóng.",
+    "trace": "close làm receive lập tức sẵn sàng. Sau đó gán ch = nil chỉ thay biến được đưa vào select. Kênh cũ vẫn đóng, nhưng nhánh dùng biến nil không còn được chọn.",
+    "debug": "Nếu tắt hết kênh mà select vẫn đợi, thêm điều kiện thoát vòng khi mọi kênh nguồn đều nil. Kiểm tra có vô tình đặt time.After bên trong mỗi lượt không.",
+    "caseText": "Nguồn gửi mỗi 80 ms. Bạn tạo lại timer 100 ms sau mỗi lần nhận. Chương trình có chắc dừng sau 100 ms tính từ đầu không?",
+    "feedback": "Không. Bạn đang đo thời gian im lặng. Muốn hạn tổng, tạo timer một lần bên ngoài vòng hoặc truyền context có deadline chung."
+  },
+  {
+    "id": "k12-9",
+    "before": "monitor-0.2",
+    "title": "WaitGroup và quyền đóng results",
+    "body": "Đăng ký Add trước khi khởi chạy, defer Done trong từng worker. Wait chỉ trả khi bộ đếm về 0. Không copy WaitGroup sau khi dùng. Nếu đăng ký bên trong worker, Wait có thể thấy 0 quá sớm.",
+    "edge": "Collector phải nhận song song nếu worker có thể kẹt khi gửi. Dùng một goroutine khác chờ Wait rồi đóng results. Tránh deadlock kiểu worker đợi nhận, main đợi worker.",
+    "flow": [
+      "Add",
+      "worker gửi",
+      "collector nhận",
+      "Done",
+      "Wait trả",
+      "close"
+    ],
+    "expected": [
+      "2",
+      "3"
+    ],
+    "question": "Gọi Wait trước khi đọc kênh không buffer ở main có thể treo?",
+    "right": "Có",
+    "wrong": "Không",
+    "why": "Worker phải gửi thành công mới Done, trong khi main chưa đọc vì còn Wait.",
+    "topics": [
+      "306 · Use WaitGroups"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tout := make(chan int)\n\tfor range 2 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tout <- 1\n\t\t}()\n\t}\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(out)\n\t}()\n\tn := 0\n\tfor x := range out {\n\t\tn += x\n\t}\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tout := make(chan int)\n\tfor range 3 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tout <- 1\n\t\t}()\n\t}\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(out)\n\t}()\n\tn := 0\n\tfor x := range out {\n\t\tn += x\n\t}\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Thêm worker thứ ba, giữ Wait và collector chạy song song. Thử 0 worker.",
+    "trace": "Add(1) đăng ký trước mỗi lần go. Worker chỉ Done sau khi gửi xong. Goroutine chờ Wait đóng out khi không còn sender. main đọc trong lúc chờ nên cả hai worker có thể hoàn tất.",
+    "debug": "Nếu test timeout, vẽ quan hệ đợi. main chờ Wait, worker chờ out, out cần main nhận. Phá vòng bằng cách nhận đồng thời với Wait, không bằng sleep.",
+    "caseText": "Tăng buffer out lên 2 làm phiên bản sai đang Wait trước khi đọc chạy qua với hai worker. Test nào vạch lại lỗi?",
+    "feedback": "Thử ba worker, mỗi bên gửi một kết quả trong khi chưa có người đọc. Worker thứ ba sẽ chặn. Dùng hạn cho test để kết thúc có kiểm soát."
+  },
+  {
+    "id": "k12-10",
+    "before": "monitor-0.2",
+    "title": "sync.Once và khởi tạo",
+    "body": "Nhiều goroutine gọi Do trên cùng Once thì chỉ một hàm được chạy. Các caller khác đợi lần đầu xong. Kết quả có thể lưu bên ngoài để dùng lại.",
+    "edge": "Nếu lần đầu trả lỗi thông qua biến ngoài, Once không tự retry. Hàm panic cũng được coi đã chạy. Cần cơ chế khác nếu khởi tạo phải thử lại. Không gọi đệ quy Do trên chính Once.",
+    "flow": [
+      "Do lần 1",
+      "khởi tạo",
+      "Do lần 2",
+      "dùng lại kết quả"
+    ],
+    "expected": [
+      "1",
+      "2"
+    ],
+    "question": "Đưa hàm khác vào lần gọi Do sau có chạy không?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Trạng thái thuộc instance Once, không thuộc danh tính hàm.",
+    "topics": [
+      "308 · Run Code Exactly Once"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\n\nfunc main() {\n\tvar once sync.Once\n\tn := 0\n\tonce.Do(func() { n = 1 })\n\tonce.Do(func() { n = 9 })\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\n\nfunc main() {\n\tvar once sync.Once\n\tn := 0\n\tonce.Do(func() { n = 2 })\n\tonce.Do(func() { n = 9 })\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Cho hàm Do đầu đặt n bằng 2. Thêm lần gọi khác và quan sát số lần thực thi.",
+    "trace": "Cùng một once nhận hai callback. Callback đầu đặt n và trả về. Callback sau không chạy dù nó là một hàm khác. Khi cần cache cả giá trị trả về, sync.OnceValue tạo hàm dùng lại kết quả lần đầu.",
+    "debug": "Nếu thấy khởi tạo nhiều lần, kiểm tra once có được tạo bên trong mỗi request hoặc bị sao chép không. Đặt bộ đếm thật trong callback chứ không đếm số lần gọi Do.",
+    "caseText": "Nếu hàm được bọc bởi OnceValue trả về map, có thể để nhiều worker sửa map cùng lúc vì đã khởi tạo đúng một lần không?",
+    "feedback": "Không. Khởi tạo một lần không bảo vệ các thao tác về sau. Đọc bất biến hoặc đồng bộ mọi đường sửa và đọc liên quan."
+  },
+  {
+    "id": "k12-11",
+    "before": "monitor-0.2",
+    "title": "Ghép pipeline có điểm dừng",
+    "body": "Producer kết thúc bằng đóng jobs. Worker đọc đến hết hoặc hủy. Collector sở hữu map kết quả. Chỉ bộ điều phối biết khi mọi worker kết thúc để đóng results. Thiết kế đường thoát cho từng chỗ chờ.",
+    "edge": "Trên luồng bình thường, số kết quả phải bằng số job đã nhận nếu mỗi job trả đúng một kết quả. Khi hủy, phân biệt chưa chạy với lỗi xử lý. Probe dùng một worker để thấy thứ tự đóng.",
+    "flow": [
+      "producer đóng jobs",
+      "worker thoát range",
+      "đóng results",
+      "collector thoát"
+    ],
+    "expected": [
+      "6",
+      "10"
+    ],
+    "question": "Hai worker có nên mỗi bên defer close(out) trên kênh chung?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Có nguy cơ đóng hai lần hoặc đóng khi bên khác đang gửi.",
+    "topics": [
+      "309 · Put Your Concurrent Tools Together"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tin := make(chan int, 1)\n\tin <- 3\n\tclose(in)\n\tout := make(chan int)\n\tgo func() {\n\t\tdefer close(out)\n\t\tfor n := range in {\n\t\t\tout <- n * 2\n\t\t}\n\t}()\n\tfor v := range out {\n\t\tfmt.Println(v)\n\t}\n}\n",
+      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tin := make(chan int, 1)\n\tin <- 5\n\tclose(in)\n\tout := make(chan int)\n\tgo func() {\n\t\tdefer close(out)\n\t\tfor n := range in {\n\t\t\tout <- n * 2\n\t\t}\n\t}()\n\tfor v := range out {\n\t\tfmt.Println(v)\n\t}\n}\n"
+    ],
+    "practice": "Truyền job giá trị 5 qua cả pipeline. Thử đóng đầu vào không có job.",
+    "extension": "Để A và B chạy độc lập. Chỉ cho C chạy sau khi đã nhận đủ hai kết quả thành công. Thử lỗi sớm ở A khi B đang đợi và thử hết hạn khi cả hai bị chặn. Hủy rồi Wait trước khi trả về.",
+    "trace": "Kênh in có chỗ cho một job. main ghi rồi đóng in. Worker vẫn đọc job đã đệm, nhân đôi và gửi ra out. Khi range cạn, worker trả về và defer đóng out để main dừng.",
+    "debug": "Nếu một nhánh lỗi sớm, theo dõi nhánh thành công còn gửi vào đâu. Với hai đầu vào độc lập, chỉ ghép khi cả hai thành công, hủy phần còn lại khi lỗi và đợi dọn dẹp.",
+    "caseText": "A lỗi sau 10 ms, B còn đợi, C cần cả A lẫn B. C có nên chạy với zero value thay cho A?",
+    "feedback": "Không khi hợp đồng yêu cầu đủ dữ liệu. Gửi hủy cho B, đợi B xác nhận dừng rồi trả lỗi A. Phân biệt lỗi đầu tiên với lỗi do quá trình dọn dẹp."
+  },
+  {
+    "id": "k12-12",
+    "before": "monitor-0.2",
+    "title": "Mutex, RWMutex và data race",
+    "body": "Hai goroutine cùng truy cập một vùng nhớ, ít nhất một ghi và không có đồng bộ phù hợp có thể tạo data race. Mutex bảo vệ cả chuỗi đọc, sửa, ghi. Mọi đường đọc cũng phải theo cùng quy tắc.",
+    "edge": "RWMutex cho nhiều reader giữ RLock đồng thời, writer cần Lock độc quyền. Không nâng RLock trực tiếp lên Lock. Tránh giữ khóa khi đợi I/O hay gửi kênh. So với collector, dùng khóa khi nhiều caller cần truy cập trạng thái ngắn.",
+    "flow": [
+      "worker A Lock",
+      "tăng",
+      "Unlock",
+      "worker B Lock",
+      "tăng tiếp"
+    ],
+    "expected": [
+      "2",
+      "4"
+    ],
+    "question": "Chỉ khóa phép ghi cuối sau khi đã đọc n ngoài khóa có đủ?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Phép đọc cũ vẫn có thể tranh chấp hoặc làm mất cập nhật. Bảo vệ toàn bộ n++.",
+    "topics": [
+      "313 · When to Use Mutexes Instead of Channels"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\n\nfunc main() {\n\tvar mu sync.Mutex\n\tvar wg sync.WaitGroup\n\tn := 0\n\tfor range 2 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tmu.Lock()\n\t\t\tn++\n\t\t\tmu.Unlock()\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(n)\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"sync\"\n\nfunc main() {\n\tvar mu sync.Mutex\n\tvar wg sync.WaitGroup\n\tn := 0\n\tfor range 4 {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tmu.Lock()\n\t\t\tn++\n\t\t\tmu.Unlock()\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(n)\n}\n"
+    ],
+    "practice": "Tăng lên 4 writer, bảo vệ toàn bộ phép tăng rồi đọc sau Wait.",
+    "trace": "Lock bao quanh cả n++. Worker thứ hai phải đọc n sau khi worker giữ khóa trước đã ghi xong. Wait bảo đảm main đọc sau khi tất cả kết thúc, còn Mutex bảo đảm các worker không ghi chồng nhau.",
+    "debug": "Nếu đôi lúc thiếu lượt tăng, thử log số lần chạy và đọc báo cáo race. Với RWMutex, kiểm tra có chỗ ghi dữ liệu bên trong RLock hoặc đổi từ RLock sang Lock khi chưa nhả không.",
+    "caseText": "Hàm A đã Lock rồi gọi hàm B cũng Lock cùng Mutex trước khi A nhả. Có giống synchronized lồng nhau trong Java không?",
+    "feedback": "Không. Mutex của Go không tự cho phép vào lại. Lần khóa thứ hai chờ lần nhả không thể tới. Tách hàm nội bộ có hợp đồng đã giữ khóa."
+  },
+  {
+    "id": "k12-13",
+    "before": "monitor-0.2",
+    "title": "Atomic và giới hạn đồng bộ",
+    "body": "atomic.Int64.Add phù hợp bộ đếm độc lập, Load lấy snapshot. Load rồi Store là hai thao tác riêng nên có thể mất cập nhật. CompareAndSwap chỉ ghi khi giá trị còn đúng như kỳ vọng.",
+    "edge": "Khi cần giữ quan hệ giữa tổng và danh sách, dùng một khóa hoặc một owner. Kiểm tra bằng go test -race trên đường chạy thật và đọc Go Memory Model khi cần giải thích thứ tự quan sát.",
+    "flow": [
+      "counter 2",
+      "CAS so kỳ vọng",
+      "khớp mới ghi",
+      "đọc lại"
+    ],
+    "expected": [
+      "true 8",
+      "false 2"
+    ],
+    "question": "Hai trường atomic riêng có bảo đảm snapshot nhất quán của cả cặp?",
+    "right": "Không",
+    "wrong": "Có",
+    "why": "Tính nguyên tử trên từng biến không tạo giao dịch chung cho hai biến.",
+    "topics": [
+      "317 · Atomics—You Probably Don’t Need These",
+      "317 · Where to Learn More About Concurrency"
+    ],
+    "programs": [
+      "package main\n\nimport \"fmt\"\nimport \"sync/atomic\"\n\nfunc main() {\n\tvar n atomic.Int64\n\tn.Store(2)\n\tok := n.CompareAndSwap(2, 8)\n\tfmt.Println(ok, n.Load())\n}\n",
+      "package main\n\nimport \"fmt\"\nimport \"sync/atomic\"\n\nfunc main() {\n\tvar n atomic.Int64\n\tn.Store(2)\n\tok := n.CompareAndSwap(1, 8)\n\tfmt.Println(ok, n.Load())\n}\n"
+    ],
+    "practice": "Đổi giá trị kỳ vọng của CAS thành 1. In cả cờ thành công và giá trị đang giữ.",
+    "trace": "Store đặt bộ đếm ban đầu là 2. CompareAndSwap so giá trị đang giữ với kỳ vọng trong cùng thao tác cập nhật. Khi sai, hàm trả false và không thay số hiện tại.",
+    "debug": "Nếu mất cập nhật dù đã dùng atomic, tìm cặp Load rồi Store tách rời. Muốn tăng độc lập dùng Add. Muốn thay theo điều kiện, xử lý cả lần CAS thất bại.",
+    "caseText": "Hai worker cùng Load giá trị 5 rồi mỗi bên Store giá trị đã đọc cộng 1. Kết quả cuối có thể là 6 không?",
+    "feedback": "Có. Từng thao tác an toàn nhưng cả chuỗi không nguyên tử. Cả hai cùng ghi 6, trong khi hai lần Add(1) mới cho 7."
+  }
+]
