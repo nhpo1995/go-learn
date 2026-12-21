@@ -1,0 +1,39 @@
+.syncbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  background: #e4f3f1;
+  color: #164a47;
+  font-size: 13px;
+  padding: 6px 14px;
+  overflow-wrap: anywhere;
+}
+.syncbar button {
+  padding: 6px 10px;
+  background: white;
+  color: #155c58;
+  border: 1px solid #add5d2;
+}
+.syncbar details {
+  max-width: 100%;
+}
+.syncwarn {
+  color: #80310b;
+}
+.conflict {
+  flex: 1 0 100%;
+  min-width: 0;
+  padding: 12px;
+  max-width: 900px;
+}
+.conflict pre {
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+  margin: 8px 0;
+}
+.reviewplan {
+  margin-top: 20px;
+}

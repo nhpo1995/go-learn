@@ -10,7 +10,8 @@ import {
   Upload,
   Layers,
 } from "lucide-react";
-import { get, set } from "idb-keyval";
+import { enabled, readLesson, saveLesson } from "../sync";
+import { SyncBar, Resume, ReviewPlan } from "../SyncBar";
 import {
   units,
   projects,
@@ -94,13 +95,7 @@ function Index() {
       </p>
       <div className="resume">
         <Terminal />
-        <div>
-          <b>Điểm chuyển từ V5 · Bài 1.3 Makefile</b>
-          <div>Thử chuỗi build trước và sau khi sửa Printf.</div>
-        </div>
-        <a href="#make">
-          Tiếp tục lab <ArrowRight />
-        </a>
+        <Resume />
       </div>
       <details className="study-guide">
         <summary>Cách tự học không cần AI tutor</summary>
@@ -132,9 +127,10 @@ function Index() {
           </li>
         </ol>
         <p>
-          <b>Cuối buổi.</b> Ghi log thật, xuất JSON của bài để sao lưu. Bản nháp
-          lưu trên trình duyệt, không tự cập nhật hồ sơ học. Ôn lại sau 1, 3, 7,
-          14 và 30 ngày, ưu tiên câu sai dù đã rất chắc.
+          <b>Cuối buổi.</b> Ghi log thật. Khi dùng Auto Sync, kiểm tra trạng
+          thái đồng bộ. Với bản offline, xuất JSON để sao lưu. Bản nháp lưu trên
+          trình duyệt, không tự cập nhật hồ sơ học. Ôn lại sau 1, 3, 7, 14 và 30
+          ngày, ưu tiên câu sai dù đã rất chắc.
         </p>
         <p>
           Ví dụ với bài 1.3, đọc <a href="#k1-5">quan hệ phụ thuộc Makefile</a>,
@@ -224,7 +220,7 @@ function Page({ init, offline }: { init: Data; offline: boolean }) {
   const p = { data, save };
   const step = Number(data.step ?? 0);
   useEffect(() => {
-    set(key, data).catch(() => fail(true));
+    saveLesson(key, data).catch(() => fail(true));
   }, [data]);
   const jump = (i: number) => {
     save("step", String(i));
@@ -303,8 +299,10 @@ function Page({ init, offline }: { init: Data; offline: boolean }) {
           />
         </div>
         <p>
-          Bản nháp riêng từng bài trên trình duyệt này. Hồ sơ học chính thức giữ
-          nguyên.
+          {enabled
+            ? "Auto Sync lưu bản nháp từng bài vào kho riêng."
+            : "Bản nháp riêng từng bài trên trình duyệt này."}{" "}
+          Hồ sơ học chính thức giữ nguyên.
         </p>
       </div>
       <main>
@@ -362,6 +360,7 @@ function Page({ init, offline }: { init: Data; offline: boolean }) {
           </summary>
           <Field {...p} id="notes" label="Ghi chú, câu hỏi và vị trí dừng" />
         </details>
+        {step === steps.length - 1 && <ReviewPlan {...p} />}
         <footer>
           <button disabled={!step} onClick={() => jump(step - 1)}>
             <ArrowLeft />
@@ -397,19 +396,20 @@ export async function courseApp() {
   document.title = "GoLearn V6 · " + entryTitle;
   if (active || review)
     try {
-      init = (await get(key)) ?? {};
+      init = (await readLesson(key)) ?? {};
     } catch {
       offline = true;
     }
   return (
     <div className="v6" data-route={route}>
+      <SyncBar lesson={active || review ? key : undefined} />
       <header>
         <div className="top">
           <a href="#course" className="brand">
             <span>
               <Terminal />
             </span>
-            GoLearn <small>V6</small>
+            GoLearn <small>V6.1</small>
           </a>
           <a href="#book">Kiến thức</a>
           <a href="#projects">Project</a>

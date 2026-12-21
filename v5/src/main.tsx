@@ -11,7 +11,8 @@ import {
 import { Binary, Dependencies } from "./Visuals";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { get, set } from "idb-keyval";
+import { boot, enabled, flush, readLesson, receive, saveLesson } from "./sync";
+import { SyncBar } from "./SyncBar";
 import {
   BookOpen,
   ArrowLeft,
@@ -67,7 +68,10 @@ document.title = project
   : input
     ? "GoLearn · Hello CLI V1.0 · Nhận đầu vào"
     : "GoLearn · 1.3 Makefile";
-window.addEventListener("hashchange", () => location.reload());
+window.addEventListener("hashchange", async () => {
+  if (enabled) await flush(true);
+  location.reload();
+});
 const icons = [
   BookOpen,
   Layers,
@@ -132,7 +136,7 @@ function App({ init, offline }: { init: Data; offline: boolean }) {
   const step = Number(data.page ?? first);
   const save = (k: string, v: string) => D((old) => ({ ...old, [k]: v }));
   useEffect(() => {
-    set(key, data).catch(() => W(true));
+    saveLesson(key, data).catch(() => W(true));
   }, [data]);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -546,9 +550,11 @@ function App({ init, offline }: { init: Data; offline: boolean }) {
             <>
               <h2>Dữ liệu học thử</h2>
               <p>
-                Xuất checklist, đáp án, ghi chú, bản nháp và log vào JSON. Dữ
-                liệu nằm riêng theo trình duyệt và địa chỉ mở bài. Không nhập
-                file V4.
+                Xuất checklist, đáp án, ghi chú, bản nháp và log vào JSON.{" "}
+                {enabled
+                  ? "Auto Sync lưu bản nháp vào kho riêng."
+                  : "Dữ liệu nằm riêng theo trình duyệt và địa chỉ mở bài."}{" "}
+                Không nhập file V4.
               </p>
               <div className="actions">
                 <button className="primary" onClick={backup}>
@@ -582,6 +588,8 @@ function App({ init, offline }: { init: Data; offline: boolean }) {
   );
 }
 async function start() {
+  receive();
+  await boot();
   if (!legacy) {
     createRoot(document.getElementById("root")!).render(await courseApp());
     return;
@@ -589,12 +597,15 @@ async function start() {
   let init: Data = {},
     offline = false;
   try {
-    init = (await get<Data>(key)) ?? {};
+    init = (await readLesson(key)) ?? {};
   } catch {
     offline = true;
   }
   createRoot(document.getElementById("root")!).render(
-    <App init={init} offline={offline} />,
+    <>
+      <SyncBar lesson={key} />
+      <App init={init} offline={offline} />
+    </>,
   );
 }
 start();

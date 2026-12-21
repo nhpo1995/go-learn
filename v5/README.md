@@ -1,4 +1,6 @@
-# GoLearn V6 · Tự học theo chương hoặc dự án
+# GoLearn V6.1 · Tự học theo chương hoặc dự án
+
+**Học trên nhiều máy** bằng `.\start.ps1` từ gốc repo. Xem [cài đặt Auto Sync, chuyển dữ liệu lần đầu và xử lý xung đột](../README.md#v61--học-trên-nhiều-máy-bằng-auto-sync). Các hướng dẫn lưu cục bộ và xuất JSON bên dưới dành cho bản HTML mở trực tiếp hoặc sao lưu dự phòng.
 
 [Mở V6](dist/index.html) · [116 bài kiến thức và 16 bài ôn](dist/index.html#book) · [36 phiên bản dự án](dist/index.html#projects) · [Bài 1.3 đang học](dist/index.html#make)
 

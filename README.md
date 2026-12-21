@@ -1,43 +1,50 @@
 # Go Systems & Tools Engineering
 
-GoLearn V6 là chương trình tự học Go cho người đã biết Java, dựa trên *Learning Go*, Second Edition. Lộ trình có **116 bài kiến thức, 16 bài ôn chương và 36 phiên bản dự án** trong 11 stage. Hai phiên bản là tùy chọn. Bạn có thể tự học từ CLI đầu tiên đến công cụ quản lý workspace có Git, cây thư mục sống và terminal.
+GoLearn V6.1 là chương trình tự học Go cho người đã biết Java, dựa trên *Learning Go*, Second Edition. Lộ trình có **116 bài kiến thức, 16 bài ôn chương và 36 phiên bản dự án** trong 11 stage. Hai phiên bản là tùy chọn. Bạn có thể tự học từ CLI đầu tiên đến công cụ quản lý workspace có Git, cây thư mục sống và terminal.
 
 **[Xem điểm dừng và lịch ôn](LEARNING_PROGRESS.md)** · [Bản đồ 116 bài](phases/knowledge/README.md) · [Danh sách dự án](curriculum/roadmap.md) · [Hướng dẫn web](v5/README.md)
 
-## Mở web lần đầu trên máy khác
+## V6.1 · Học trên nhiều máy bằng Auto Sync
 
-Các lệnh dưới đây dùng PowerShell trên Windows. Cài Git, Node.js kèm npm để build web, Go để chạy bài tập và GNU Make cho bài 1.3. Môi trường đã kiểm tra dùng Node.js 26.15.1 và Go 1.27.5. Module của lab Makefile khai báo Go 1.27.5.
+**Mỗi buổi, chạy `.\start.ps1` tại thư mục gốc.** PowerShell khởi động server Go, kiểm tra kho tiến độ và mở [GoLearn trên máy này](http://127.0.0.1:47831/). Giữ cửa sổ PowerShell mở khi học. Khi đổi máy, chờ **Đã đồng bộ** rồi mới dừng server bằng Ctrl+C. Không cần xuất hay nhập JSON hằng ngày.
+
+### Cài đặt một lần trên mỗi máy Windows
+
+Cài Git, GitHub CLI (`gh`), Go, Node.js kèm npm. Bài Makefile cần thêm GNU Make. Đã kiểm tra với Go 1.27.5 và Node.js 26.15.1. Dùng cùng tài khoản GitHub có quyền ghi vào [kho tiến độ private](https://github.com/nhpo1995/go-learn-progress) trên cả hai máy. Chỉ đăng nhập qua GitHub CLI, không dán token vào web.
 
 ```powershell
+gh auth login --hostname github.com --web --git-protocol https
+gh auth status
+gh repo view nhpo1995/go-learn-progress --json visibility
 git clone https://github.com/nhpo1995/go-learn.git
 Set-Location go-learn
-node --version
-npm.cmd --version
-go version
-make --version
-npm.cmd --prefix v5 ci
-npm.cmd --prefix v5 run build
-Start-Process .\v5\dist\index.html
+.\start.ps1
 ```
 
-V6 vẫn dùng thư mục `v5` để giữ đường dẫn và dữ liệu cũ. Lần cài đầu cần mạng. File `v5/dist/index.html` được tạo trên máy sau khi build, có thể mở lại trực tiếp khi offline. Nếu chỉ muốn mở web thì chưa cần Go hay Make. Khi thiếu lệnh, kiểm tra PATH rồi mở lại PowerShell.
+Nếu đã có repo, bỏ qua bước clone. Trong thư mục gốc, kiểm tra `git status`, lưu thay đổi riêng rồi chạy `git pull --ff-only origin main` để lấy **mã nguồn chương trình** trước khi chạy `.\start.ps1`. Đây cũng là cách cập nhật khi có bài học mới. Không cần clone kho tiến độ. Lần cài đầu cần mạng. Các lần sau, script dùng lại thư viện khi lockfile không đổi. Dùng `.\start.ps1 -NoBrowser` nếu muốn tự mở địa chỉ trên.
 
-**Nếu đã clone**, mở PowerShell tại thư mục gốc, kiểm tra `git status` và lưu các thay đổi đang làm trước khi cập nhật.
+### Chuyển dữ liệu từ bản HTML cũ một lần
 
-```powershell
-git pull --ff-only origin main
-npm.cmd --prefix v5 ci
-npm.cmd --prefix v5 run build
-Start-Process .\v5\dist\index.html
-```
+1. Trên máy cũ, chạy `.\start.ps1`. Mở lại **đúng file** `v5/dist/index.html` từ ổ đĩa bằng trình duyệt và hồ sơ đã học. Tải lại trang cũ để nhận giao diện mới. Đừng xóa dữ liệu trình duyệt.
+2. Vào trang lộ trình của bản file, chọn **Chuyển bản nháp sang Auto Sync**. Cho phép mở cửa sổ mới nếu trình duyệt hỏi. Đối chiếu số bài rồi xác nhận ở trang `127.0.0.1:47831`. Chỉ xác nhận cửa sổ do chính bạn vừa mở.
+3. Chờ đồng bộ xong, kiểm tra lại ghi chú, quiz và code ở vài bài V5/V6. Bản gốc vẫn còn. Nếu máy thứ hai cũng từng học riêng, thực hiện một lần ở đó, kiểm tra các mục trùng trước khi chọn bản giữ lại.
+4. Từ nay học trên địa chỉ server. Mở file HTML trực tiếp vẫn dùng bộ nhớ riêng và **không tự đồng bộ**. Nếu không tìm thấy bản nháp, kiểm tra đúng hồ sơ, đường dẫn và phiên bản. Xuất/nhập JSON từng bài vẫn dùng được để phục hồi.
+
+### Từ máy A sang máy B
+
+- **Máy A** lưu ngay vào IndexedDB, chuyển thay đổi cho server sau 30 giây ngừng nhập. Server đồng bộ khi khởi động, mỗi 5 phút và khi web yêu cầu lúc đổi bài. Khi sắp tắt máy, nhấn **Đồng bộ ngay** và đợi trạng thái **Đã đồng bộ** kèm thời gian mới.
+- **Máy B** chạy `.\start.ps1` rồi chọn **Học tiếp**. Nếu đã mở sẵn web, nhấn **Đồng bộ ngay** và chọn **Tải lại bài** khi có cập nhật. Vị trí điều hướng dùng lần cập nhật gần nhất. Mỗi bài giữ riêng bước đã dừng.
+- **Mất mạng** vẫn có thể học với bộ cài sẵn. Trạng thái chờ gửi hoặc lỗi chưa có nghĩa là máy B đã nhận dữ liệu. Kết nối lại trên máy A, giữ server chạy và đồng bộ lại. Nếu tắt đột ngột, mở lại cùng trình duyệt trên máy A để gửi phần còn trong IndexedDB.
+- **Hai máy cùng sửa** các trường khác nhau sẽ được gộp. Nếu cùng sửa một trường, hệ thống giữ các phương án trên máy phát hiện xung đột và dừng đẩy dữ liệu. Sao chép phần cần giữ, chọn bản mong muốn, chỉnh lại nếu cần rồi đồng bộ. Không dùng force push.
+- **Lỗi xác minh kho** cần kiểm tra mạng, `gh auth status` và quyền ghi. Auto Sync chỉ chấp nhận đúng kho private đã cấu hình, kể cả mã định danh. Nếu cổng 47831 đã được dùng, kiểm tra cửa sổ server đang chạy trước khi khởi động lại.
 
 ## Tiếp tục đúng bài đang học
 
-Đọc mục **Điểm tiếp tục** và lịch ôn trong [LEARNING_PROGRESS.md](LEARNING_PROGRESS.md) trước mỗi buổi. Nút **Tiếp tục lab** trên trang chủ dẫn đến bài 1.3 cũ. Khi đã chuyển bài, hãy theo hồ sơ và tìm tên bài trên web.
+[Hồ sơ học](LEARNING_PROGRESS.md) ghi bằng chứng và lịch ôn chính thức. Trang chủ gợi ý bài web gần nhất. Khi chưa có lịch sử web, nút **Tiếp tục lab** dẫn về Makefile. Mở lại lab này bất kỳ lúc nào tại [bài 1.3](http://127.0.0.1:47831/#make) khi server đang chạy.
 
 Ví dụ với **bài 1.3 Makefile**, bạn đã dự đoán điều xảy ra khi vet lỗi. Phần còn lại là thực nghiệm.
 
-1. Tìm **Makefile và quan hệ phụ thuộc** trong **Theo stage** để ôn cơ chế nếu cần. Mở **Tiếp tục lab** để vào phòng lab V5.
+1. Tìm **Makefile và quan hệ phụ thuộc** trong **Theo stage** để ôn cơ chế nếu cần. Vào [phòng lab V5](http://127.0.0.1:47831/#make) để làm tiếp.
 2. Trong thư mục gốc, chạy các lệnh dưới đây. Bản sao lab đã có trong Git. Giữ nguyên bài gốc trong `practice/hello`.
 
    ```powershell
@@ -63,15 +70,17 @@ Ví dụ với **bài 1.3 Makefile**, bạn đã dự đoán điều xảy ra kh
 
 Mỗi lượt có thể dành 15–25 phút cho một mục tiêu. Test của phần **Tự code** chỉ so stdout một ca. Trước khi chuyển bài, hãy đổi thêm một đầu vào, dự đoán và giải thích kết quả. Ghi câu còn vướng để ôn sau 1, 3, 7, 14 và 30 ngày.
 
-## Đồng bộ khi đổi máy
+## Dữ liệu nào đi đâu?
 
-| Dữ liệu | Cách chuyển |
+| Dữ liệu | Nơi lưu |
 | --- | --- |
-| Điểm dừng, lịch ôn, bằng chứng và code | Cập nhật [hồ sơ](LEARNING_PROGRESS.md) theo việc đã thực hiện. Ghi bài đang học, điều đã thử, đường dẫn code và bước tiếp theo. Commit và push các file liên quan rồi pull trên máy kia. |
-| Bản nháp, ghi chú, quiz và log trên web | Trước khi rời máy cũ, chọn **Xuất JSON** ở từng bài cần chuyển. Chuyển file riêng, mở đúng bài và đúng phiên bản trên máy mới rồi **Nhập JSON**. Lab V5 và bài V6 có dữ liệu riêng. |
-| Web offline, thư viện, binary và PDF sách | Build lại trên máy mới. Nếu cần tra sách, chép bản PDF của bạn vào `pdf/`. |
+| Vị trí, ghi chú, nháp code trên web, dự đoán, quiz, log và checklist V5/V6 | Tự động gửi lên nhánh main của kho private `go-learn-progress`, mỗi bài một file JSON. |
+| Lịch ôn web V6 | Ở bước cuối chọn **Tôi đã học · Lên lịch ôn**, rồi xác nhận từng lần ôn. Mốc tính từ lần đầu theo ngày 1, 3, 7, 14 và 30. Mở **Đến hạn ôn** để tra bài. |
+| Điểm dừng chính thức, lịch ôn cũ và mã nguồn trong practice | Auto Sync không sửa hoặc commit các file này. Cập nhật theo bằng chứng rồi chủ động commit nếu muốn chuyển qua repo chương trình **công khai**. |
+| Bộ nhớ server | `$HOME/.golearn/sync-v1/state.json` và bộ đệm Git riêng. Giữ lại khi còn bản chưa gửi hoặc xung đột. |
+| Sách PDF, binary và web build | Giữ riêng trên từng máy. Nếu cần tra sách, chép bản PDF của bạn vào `pdf/`. |
 
-**Git không đồng bộ dữ liệu trình duyệt.** Đánh dấu đã xem trên web cũng không tự sửa hồ sơ. Xuất JSON trước khi đổi trình duyệt, đổi đường dẫn hoặc xóa dữ liệu trang.
+Kho private vẫn lưu lịch sử Git. Không nhập mật khẩu, token hay log nhạy cảm vào bài học. Server chỉ lắng nghe trên loopback, dành cho tài khoản máy cá nhân đáng tin cậy. Không chuyển tiếp cổng ra mạng.
 
 Ví dụ sau buổi học Makefile, từ thư mục gốc trên nhánh `main`, chỉ chọn các file đã sửa và kiểm tra nội dung trước khi commit. Không đưa file thực thi, bản sao lưu cá nhân hay thông tin nhạy cảm lên Git.
 
@@ -90,6 +99,7 @@ git push origin main
 
 | Thư mục | Nội dung |
 | --- | --- |
+| [sync-server/](sync-server/) | Server Go, bộ kiểm thử đồng bộ và phục hồi. |
 | [v5/](v5/) | Mã nguồn web V6 và các phòng lab V5. |
 | [curriculum/](curriculum/) | Lộ trình, phương pháp học, nguồn tài liệu và tiêu chí đánh giá. |
 | [phases/](phases/) | Syllabus, module, đề bài, lab, mốc dự án và đánh giá của từng phase. |
@@ -98,6 +108,16 @@ git push origin main
 | [progress/](progress/) | Trạng thái học, nhật ký và kết quả đánh giá. |
 
 ## Bảo trì
+
+Kiểm tra V6.1 từ gốc repo sau khi build web. Cần Go, Git, Python, Playwright và Chrome. Dừng server thật trước khi chạy bài kiểm thử trình duyệt vì bài này dùng cùng cổng 47831.
+
+```powershell
+go -C sync-server vet ./...
+go -C sync-server test -count=1 ./...
+python sync-server/browser_sync.py
+```
+
+Các bài thử dùng kho Git và hồ sơ Chrome tạm. Để kiểm tra riêng quyền đọc kho thật, đặt `$env:GOLEARN_CHECK_PRIVATE = "1"` rồi chạy `go -C sync-server test -count=1 -run TestPrivateFetch`. Bài này chỉ đọc. Nếu tái sử dụng cho tài khoản khác, cấu hình lại chủ sở hữu, tên kho và mã định danh trong [repository.go](sync-server/repository.go) trước khi đồng bộ.
 
 Khi biên soạn V6, dùng [skill golearn-v5](.agents/skills/golearn-v5/SKILL.md), [quy trình review](v5/REVIEW.md) và [lệnh kiểm tra](v5/README.md#kiểm-tra-khi-biên-soạn). Sau khi đổi nội dung, build lại web.
 
