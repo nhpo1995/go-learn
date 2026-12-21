@@ -4,24 +4,13 @@
 
 Kiểm thử tích hợp, refactoring, đóng gói và phát hành.
 
-## Kiến thức đầu vào
+## Đề bài, phần đọc, lab và nghiệm thu
 
-## Mục tiêu đầu ra
-
-## Tài liệu theo mục tiêu
-
-## Module
-
-Mỗi module ghi câu hỏi trung tâm, kiến thức cần học, phần tài liệu cần đọc và tiêu chí đánh giá.
-
-## Bài tập
-
-## Lab
+- [06 · Task Management API](../projects/06-api.md)
+- [10 · Product Release](../projects/10-release.md)
 
 ## Mốc DevTree
 
 DevTree V1.0
 
-## Tiêu chí nghiệm thu
-
-## Đánh giá phase
+Đối chiếu [ca DevTree](../devtree.md) và [bằng chứng](../../curriculum/assessment-rubric.md) độc lập với checklist phiên bản.

@@ -5,8 +5,5 @@ Goroutine, channel, đồng bộ hóa, race và profiling.
 **Mốc DevTree** — Live Directory Tree
 
 - [Syllabus](syllabus.md)
-- [Modules](modules/)
-- [Bài tập theo module](exercises/)
-- [Lab thực nghiệm](labs/)
-- [Yêu cầu mốc dự án](project/)
-- [Đánh giá phase](assessment/)
+- [05 · API Monitor](../projects/05-monitor.md)
+- [07 · Live DevTree](../projects/07-live.md)

@@ -4,24 +4,12 @@
 
 Shell, PTY, phiên terminal và thay đổi kích thước cửa sổ.
 
-## Kiến thức đầu vào
+## Đề bài, phần đọc, lab và nghiệm thu
 
-## Mục tiêu đầu ra
-
-## Tài liệu theo mục tiêu
-
-## Module
-
-Mỗi module ghi câu hỏi trung tâm, kiến thức cần học, phần tài liệu cần đọc và tiêu chí đánh giá.
-
-## Bài tập
-
-## Lab
+- [09 · Developer Workspace Manager](../projects/09-workspace.md)
 
 ## Mốc DevTree
 
 Workspace Manager
 
-## Tiêu chí nghiệm thu
-
-## Đánh giá phase
+Đối chiếu [ca DevTree](../devtree.md) và [bằng chứng](../../curriculum/assessment-rubric.md) độc lập với checklist phiên bản.

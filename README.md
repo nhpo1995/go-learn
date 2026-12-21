@@ -1,8 +1,10 @@
 # Go Systems & Tools Engineering
 
-Chương trình tự học Go qua cấu trúc dữ liệu, lập trình hệ thống và xây dựng công cụ CLI/TUI. DevTree là dự án xuyên suốt tám phase.
+Học qua **11 stage, 34 phiên bản bắt buộc và 2 phiên bản tùy chọn**. Từ CLI đầu tiên đến công cụ quản lý workspace có Git, cây thư mục sống và terminal.
 
-Để bắt đầu hoặc tiếp tục một buổi học, mở [hồ sơ tiến độ chung](LEARNING_PROGRESS.md). [Syllabus sách](SYLLABUS.md) cung cấp trang đọc và tiêu chí cho 16 chương. Roadmap bên dưới nối các chương đó với tám mốc DevTree.
+- [Mở roadmap V4](go-lab-roadmap-v4.html) trong trình duyệt để xem mockup, mini lab và checklist. [V3](go-lab-roadmap-v3.html) giữ nguyên dữ liệu cũ, không dùng chung khóa lưu hay JSON với V4.
+- [Tiếp tục từ hồ sơ](LEARNING_PROGRESS.md). Bài 1.3 tương ứng [Hello CLI V0.2](phases/projects/00-hello.md). Dùng lại bằng chứng đã có.
+- [Danh sách project](curriculum/roadmap.md) · [16 chương](SYLLABUS.md) · [Đề mục và bài tập](phases/projects/coverage.md) · [Phương pháp](curriculum/learning-method.md) · [Đánh giá](curriculum/assessment-rubric.md).
 
 | Thư mục | Nội dung |
 | --- | --- |
@@ -12,6 +14,8 @@ Chương trình tự học Go qua cấu trúc dữ liệu, lập trình hệ th�
 | [projects/devtree/](projects/devtree/) | Mốc sản phẩm và nơi phát triển DevTree. |
 | [progress/](progress/) | Trạng thái học, nhật ký và kết quả đánh giá. |
 
-Xem [lộ trình tám phase](curriculum/roadmap.md) và [hướng dẫn làm việc trong repo](AGENTS.md). Syllabus từng phase hiện ở dạng khung.
+## Bảo trì
+
+Dữ liệu đề bài nằm trong `const DATA` của HTML V4. Sau khi chỉnh, chạy `python curriculum/sync_projects.py` để tạo lại 11 đề Markdown. Giữ thứ tự stage, phiên bản và checklist trong cùng phiên bản lưu trữ vì trình duyệt lưu theo chỉ số. Khi đổi thứ tự cần chuyển đổi dữ liệu hoặc tách phiên bản lưu trữ. Nếu đổi chương, đối chiếu cả bảng trong HTML và coverage.md.
 
 Bản PDF của sách được lưu riêng trên máy. Khi dùng checkout mới, đặt bản sách của bạn trong thư mục `pdf/` ở gốc repo để tutor đọc được.

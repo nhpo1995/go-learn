@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go Lab V4 — Project Field Guide</title>
+<style>
+:root{color-scheme:dark;--bg:#10161e;--panel:#1a2330;--sub:#121c26;--line:#354454;--muted:#afbeca;--txt:#e9f0f5;--green:#82e0bc;--blue:#a4c8ff;--orange:#f6c177;--red:#ff99a0;--mono:"Cascadia Code","JetBrains Mono",Consolas,monospace}*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,sans-serif;background:var(--bg);color:var(--txt)}a{color:var(--blue)}button,select,textarea,input{font:inherit}button{color:inherit;background:var(--sub);border:1px solid var(--line);cursor:pointer;padding:8px 13px;border-radius:8px}button:hover{border-color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:3px}h1,h2,h3,h4{line-height:1.22;margin:0 0 12px}h1{font-size:clamp(34px,5vw,58px);letter-spacing:-2px}h2{font-size:25px}h3{font-size:19px}h4{font-size:15px;color:var(--blue);margin:0 0 9px}p{margin:6px 0 14px}ul,ol{padding-left:22px}li{margin:5px 0}.muted{color:var(--muted)}.kicker{color:var(--green);font:13px var(--mono);letter-spacing:1.3px}.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1500px;margin:auto}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 16px;border-right:1px solid var(--line);background:#141b25}.brand{font:700 26px var(--mono);color:var(--green);margin-bottom:4px}.sidebar a{display:flex;align-items:center;gap:10px;text-decoration:none;padding:10px 9px;color:var(--txt);border-radius:8px}.sidebar a.active,.sidebar a:hover{background:#253746;color:var(--green)}.sidebar a small{font:12px var(--mono);color:var(--muted);margin-left:auto}.navlabel{font:12px var(--mono);color:var(--muted)}main{min-width:0;padding:32px clamp(16px,3.5vw,52px) 70px;max-width:1200px}.hero{padding:28px 0 22px;border-bottom:1px solid var(--line)}.hero p{max-width:750px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tile{background:var(--sub);padding:14px;border:1px solid var(--line);border-radius:9px}.big{font-size:28px;font-weight:700;display:block;color:var(--green)}.label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}progress{width:100%;height:13px;accent-color:var(--green)}.actions,.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.tabs button[aria-selected=true]{background:#23483f;border-color:var(--green);color:var(--green);font-weight:700}.tabs button.done::before{content:"✓ ";color:var(--green)}.sectionhead{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;margin:22px 0}.stage-title{font-size:clamp(27px,4vw,40px);letter-spacing:-1px}.pill{border:1px solid var(--line);padding:3px 8px;border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap}.step{margin:20px 0;padding-top:16px;border-top:1px solid var(--line)}.check{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #293845;cursor:pointer}.check:last-child{border:0}.check input{accent-color:var(--green);width:18px;height:18px;flex-shrink:0;margin:4px 0}.check:has(input:checked){color:var(--muted)}.check:has(input:checked) span{text-decoration:line-through}.source{border-left:3px solid var(--blue);padding:10px 14px;background:var(--sub);margin:8px 0}.docs{display:flex;flex-wrap:wrap;gap:8px}.docs a{font-size:13px;padding:5px 9px;border-radius:6px;background:#172838;border:1px solid #38556c;text-decoration:none}.docs a:hover{text-decoration:underline}.terminal{background:#0d131b;border:1px solid #45586a;border-radius:11px;overflow:hidden;box-shadow:0 12px 30px #080c1288;font-family:var(--mono);margin:10px 0 14px}.terminal.raw .term-title{background:transparent;color:#d4e0e8;padding:0 0 8px;border-bottom:1px solid #2c3d49;border-radius:0}.terminal.raw .term-panel{border:0;padding:3px 0}.terminal.raw .term-panel h4{color:#acb9c8;border-bottom:0;padding:0}.terminal.raw .term-row{padding:3px 0}.terminal.raw .term-row.selected{background:transparent;border:0}.terminal-chrome{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#263241;font:12px system-ui;color:#d7e1ea}.terminal-chrome i{width:8px;height:8px;border-radius:50%;background:#6c8193}.terminal-chrome i:first-child{background:#ef8585}.terminal-chrome i:nth-child(2){background:#f3c46f}.terminal-chrome i:nth-child(3){background:#79cfaa}.term-inner{padding:14px;min-height:150px;font-size:13px;overflow-x:auto}.term-title{padding:6px 10px;background:#22423b;color:#b5f5d9;font-weight:700;font-size:15px;margin-bottom:12px;border-radius:4px;overflow-wrap:anywhere}.term-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px}.term-panel{border:1px solid #45616e;border-radius:5px;padding:10px;min-width:0;position:relative}.term-panel:first-child{border-color:#79c8aa}.term-panel h4{font:700 12px var(--mono);color:#a9d9d0;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #293f48;overflow-wrap:anywhere}.term-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:5px 4px;min-height:25px;align-items:center}.term-row.selected{background:#28443f;color:#bdffe2;border-left:2px solid var(--green);padding-left:7px}.term-cell{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.term-row .term-cell:not(:first-child){text-align:right}.term-cell.ok{color:var(--green)}.term-cell.warn{color:var(--orange)}.term-cell.err{color:var(--red)}.gauge{background:#243742;height:10px;border-radius:2px;margin:5px 4px 9px;overflow:hidden}.gauge div{background:#78cbb0;height:100%;border-radius:2px}.term-foot{border-top:1px solid #334350;color:#9eb1bb;padding-top:10px;margin-top:12px;font-size:11.5px}.note{border-left:3px solid var(--orange);padding:8px 14px;background:#342d23;color:#eee2c7}.preview-label{font-size:12px;color:var(--muted)}textarea{background:var(--sub);color:inherit;width:100%;min-height:86px;border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical}.stage{display:none}.stage.active{display:block}.stepnum{color:var(--green);font:12px var(--mono);margin-right:8px}.roadmap{width:100%;border-collapse:collapse;font-size:14px}.roadmap td,.roadmap th{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}.roadmap th{color:var(--muted)}.tablewrap{overflow-x:auto}.overview-only{display:none}.overview-only.active{display:block}.mobile-select{display:none}.small{font-size:13px}.strong{font-weight:700}.bottom{display:flex;justify-content:space-between;gap:8px;margin-top:20px}.warning{color:var(--orange)}.linkbtn{color:var(--green);font-size:14px}.hidden{display:none!important}
+@media(max-width:800px){.shell{display:block}.sidebar{position:static;height:auto;padding:16px;border:0;border-bottom:1px solid var(--line)}.sidebar nav{display:none}.sidebar .navlabel{display:none}.mobile-select{display:block;width:100%;background:var(--sub);color:inherit;border:1px solid var(--line);border-radius:7px;padding:10px;margin-top:12px}main{padding:16px 14px 45px}.card{padding:15px}.sectionhead{display:block}.pill{display:inline-block}.hero{padding:12px 0}.term-inner{padding:9px}.term-row{font-size:12px}.term-panels{grid-template-columns:1fr}.roadmap{font-size:12px}}
+@media print{body{color:#222;background:white}.sidebar,.actions,.tabs,.bottom{display:none!important}.shell{display:block}main{max-width:100%;padding:0}.stage,.overview-only{display:block!important}.card,.tile,.source{background:white;color:#222;border-color:#ccc;break-inside:avoid}.terminal{print-color-adjust:exact;-webkit-print-color-adjust:exact;color:white}}
+</style>
+<style>details{margin:10px 0}summary{cursor:pointer;font-weight:600}details p{line-height:1.7} .sidebar{overflow-y:auto} .term-cell{white-space:pre-wrap;overflow-wrap:anywhere} .term-row{min-width:0} main{min-width:0}</style></head><body>
+<div class="shell">
+<aside class="sidebar"><div class="brand">go<span style="color:#e9f0f5">/lab</span> v4</div><div class="muted small">Java dev → tự tạo công cụ</div><p class="navlabel" style="margin-top:25px">LỘ TRÌNH</p><nav id="nav"></nav><select class="mobile-select" id="mobile" aria-label="Chọn giai đoạn"></select><div class="card" style="padding:12px;margin-top:20px"><div class="label">Tiến độ phiên bản</div><progress id="sideProgress" max="100" value="0"></progress><span class="small" id="sideStatus"></span></div></aside>
+<main>
+<div id="overview" class="overview-only active">
+<header class="hero"><div class="kicker">GO SYSTEMS & TOOLS ENGINEERING</div><h1>Học Go qua 11 dự án</h1><p>Từ Hello CLI đến Workspace Manager. Xem đầu ra, học cơ chế, tự làm lab rồi kiểm tra từng phiên bản.</p></header>
+<div class="card"><div class="grid"><div><span class="big" id="overall">—</span><span class="label">Checklist bắt buộc</span></div><div><span class="big">16</span><span class="label">Chương Learning Go</span></div><div><span class="big">11</span><span class="label">Giai đoạn · mốc mở rộng tùy chọn</span></div></div><progress id="progress" max="100" value="0"></progress><p id="next" aria-live="polite"></p><button id="resume">Mở checklist tiếp theo</button> <button id="export">Xuất tiến độ JSON</button> <button id="importBtn">Nhập tiến độ JSON</button><input type="file" id="import" accept=".json" hidden><p id="storage" class="muted small">Tiến độ được lưu tại trình duyệt nếu localStorage khả dụng. Xuất JSON thường xuyên để sao lưu.</p></div>
+<section class="card"><h2>Nhịp học & cách dùng</h2><div class="grid"><div class="tile"><h3>01 · Đọc có mục tiêu</h3><p>Đọc đúng trang in trong sách và các mục API được chỉ định cho phiên bản hiện tại. Chưa đọc phần chưa cần.</p></div><div class="tile"><h3>02 · Mini lab</h3><p>Tự gõ thử trong module lab riêng. Quan sát, biến đổi đầu vào, giải thích trước khi đưa vào project.</p></div><div class="tile"><h3>03 · Build một lát cắt</h3><p>Chỉ làm yêu cầu trong phiên bản. Mỗi checkbox tương ứng một kết quả có thể kiểm chứng, chia thành buổi nhỏ nếu cần.</p></div><div class="tile"><h3>04 · Ship & review</h3><p>So với màn hình mẫu; chạy test nghiệm thu; fmt, vet, test, commit/tag nếu dùng Git. Nếu chưa đạt, chưa tick xong.</p></div></div><p>Mỗi lượt 15–25 phút, một cơ chế. Tutor giảng và minh họa trước khi hỏi. Tự viết code, thay một điều kiện, lưu log và mức gợi ý. Thời lượng chỉ ước lượng phần thực hành.</p><p>Checklist V4 độc lập với V3 và <a href="LEARNING_PROGRESS.md">hồ sơ học chính thức</a>. Tiếp tục theo hồ sơ. <button class="linkbtn" onclick="navigate(0,1)">Mở lab 1.3 · Makefile</button>. Dùng lại bằng chứng cũ khi đối chiếu tiêu chí. Tổng toàn khóa bỏ qua hai mốc tùy chọn. Bộ đếm từng dự án tính cả phần tùy chọn.</p></section>
+<section class="card"><h2>Đường đi từ CLI tới TUI</h2><div class="tablewrap"><table class="roadmap"><thead><tr><th>Mốc</th><th>Project</th><th>Trọng tâm</th></tr></thead><tbody id="matrix"></tbody></table></div></section>
+<section class="card"><h2>Nguồn học đã đối chiếu</h2><div class="source"><b>Learning Go — Jon Bodner, Second Edition (O’Reilly, 2024)</b><p>Đối chiếu PDF 494 trang bạn gửi, mục lục PDF trang 9–17 (trang in vii–xv). Số trang ở mọi phiên bản là <b>số trang in trên sách</b>; trong PDF, trang in N tương ứng trang PDF N + 24. Ví dụ trang in 17 là trang PDF 41. Nội dung là chỉ dẫn đọc chọn lọc, không phải bản sao giáo trình.</p></div><p>Cuốn sách dạy Go idiomatic, không dạy Lip Gloss, Bubble Tea, Bubbles, Huh, thiết kế TUI, hay SQLite/Git worktree thành project. Các phần đó có tài liệu bổ sung riêng tại mỗi phiên bản.</p><p><b>Quy ước thư viện:</b> dùng Charm v2 nếu phiên bản Go cài đặt đáp ứng yêu cầu của các dependency: <code>charm.land/bubbletea/v2</code>, <code>charm.land/lipgloss/v2</code>, <code>charm.land/bubbles/v2/...</code>. Kiểm tra go.mod/README trước khi cài. Ví dụ v2 có View trả tea.View và KeyPressMsg, không trộn code mẫu v1. Huh tùy chọn, kiểm tra compatibility. Không bắt buộc đọc toàn bộ docs.</p><p><a href="https://go.dev/tour/" target="_blank" rel="noopener">Tour of Go</a> · <a href="https://go.dev/doc/effective_go" target="_blank" rel="noopener">Effective Go</a> · <a href="https://pkg.go.dev/std" target="_blank" rel="noopener">Standard library</a></p></section><section class="card"><h2>Đối chiếu 16 chương</h2><p>Mở từng chương để xem trang in. Làm bài tập cuối chương và lưu bằng chứng riêng.</p><details><summary>Ch. 1 · Setting Up Your Go Environment · tr. 1–15 · Stage 00</summary><p>Đối chiếu build, clean, compatibility và cập nhật. Giữ ngoại lệ Playground trong hồ sơ.</p><p>1 Installing the Go Tools · 2 Troubleshooting Your Go Installation · 2 Go Tooling · 3 Your First Go Program · 3 Making a Go Module · 4 go build · 5 go fmt · 7 go vet · 8 Choose Your Tools · 8 Visual Studio Code · 9 GoLand · 10 The Go Playground · 12 Makefiles · 13 The Go Compatibility Promise · 14 Staying Up-to-Date · 14 Exercises · 15 Wrapping Up</p></details><details><summary>Ch. 2 · Predeclared Types and Declarations · tr. 17–36 · Stage 01</summary><p>Đổi constant thành biến có kiểu. Giải thích overflow, literal và lỗi unused.</p><p>17 The Predeclared Types · 17 The Zero Value · 18 Literals · 19 Booleans · 20 Numeric Types · 25 A Taste of Strings and Runes · 26 Explicit Type Conversion · 27 Literals Are Untyped · 28 var Versus := · 30 Using const · 32 Typed and Untyped Constants · 32 Unused Variables · 33 Naming Variables and Constants · 35 Exercises · 36 Wrapping Up</p></details><details><summary>Ch. 3 · Composite Types · tr. 37–66 · Stage 02</summary><p>So sánh array, slice, map nil, clear, copy, conversion, set và byte/rune trên tên tiếng Việt.</p><p>37 Arrays—Too Rigid to Use Directly · 39 Slices · 41 len · 41 append · 42 Capacity · 43 make · 44 Emptying a Slice · 45 Declaring Your Slice · 46 Slicing Slices · 49 copy · 50 Converting Arrays to Slices · 51 Converting Slices to Arrays · 52 Strings and Runes and Bytes · 56 Maps · 57 Reading and Writing a Map · 58 The comma ok Idiom · 59 Deleting from Maps · 59 Emptying a Map · 59 Comparing Maps · 60 Using Maps as Sets · 61 Structs · 63 Anonymous Structs · 64 Comparing and Converting Structs · 65 Exercises · 66 Wrapping Up</p></details><details><summary>Ch. 4 · Blocks, Shadows, and Control Structures · tr. 67–92 · Stage 01</summary><p>Dự đoán shadowing và loop có nhãn. So sánh switch thường, switch không biểu thức và goto trong ví dụ cô lập.</p><p>67 Blocks · 68 Shadowing Variables · 71 if · 72 for, Four Ways · 72 The Complete for Statement · 73 The Condition-Only for Statement · 74 The Infinite for Statement · 75 break and continue · 76 The for-range Statement · 82 Labeling Your for Statements · 83 Choosing the Right for Statement · 84 switch · 87 Blank Switches · 89 Choosing Between if and switch · 89 goto—Yes, goto · 92 Exercises · 92 Wrapping Up</p></details><details><summary>Ch. 5 · Functions · tr. 93–117 · Stage 01</summary><p>So sánh variadic, multiple/named returns, closure và defer trên nhánh lỗi. Giải thích call by value.</p><p>93 Declaring and Calling Functions · 94 Simulating Named and Optional Parameters · 95 Variadic Input Parameters and Slices · 96 Multiple Return Values · 97 Multiple Return Values Are Multiple Values · 97 Ignoring Returned Values · 98 Named Return Values · 99 Blank Returns—Never Use These! · 100 Functions Are Values · 103 Function Type Declarations · 103 Anonymous Functions · 105 Closures · 107 Passing Functions as Parameters · 108 Returning Functions from Functions · 109 defer · 114 Go Is Call by Value · 116 Exercises · 117 Wrapping Up</p></details><details><summary>Ch. 6 · Pointers · tr. 119–141 · Stage 03</summary><p>Đối chiếu nil và zero, map và slice khi truyền tham trị. Dùng benchmark stage 07 để kiểm chứng chi phí buffer và GC.</p><p>119 A Quick Pointer Primer · 123 Don’t Fear the Pointers · 125 Pointers Indicate Mutable Parameters · 129 Pointers Are a Last Resort · 130 Pointer Passing Performance · 131 The Zero Value Versus No Value · 131 The Difference Between Maps and Slices · 135 Slices as Buffers · 136 Reducing the Garbage Collector’s Workload · 139 Tuning the Garbage Collector · 141 Exercises · 141 Wrapping Up</p></details><details><summary>Ch. 7 · Types, Methods, and Interfaces · tr. 143–179 · Stage 03</summary><p>Thử method set, embedding, function adapter, iota, interface nil và comparability. So sánh DI thủ công với Wire trong sách.</p><p>143 Types in Go · 144 Methods · 145 Pointer Receivers and Value Receivers · 148 Code Your Methods for nil Instances · 149 Methods Are Functions Too · 150 Functions Versus Methods · 150 Type Declarations Aren’t Inheritance · 151 Types Are Executable Documentation · 152 iota Is for Enumerations—Sometimes · 154 Use Embedding for Composition · 156 Embedding Is Not Inheritance · 157 A Quick Lesson on Interfaces · 158 Interfaces Are Type-Safe Duck Typing · 162 Embedding and Interfaces · 162 Accept Interfaces, Return Structs · 164 Interfaces and nil · 165 Interfaces Are Comparable · 166 The Empty Interface Says Nothing · 167 Type Assertions and Type Switches · 170 Use Type Assertions and Type Switches Sparingly · 173 Function Types Are a Bridge to Interfaces · 174 Implicit Interfaces Make Dependency Injection Easier · 178 Wire · 178 Go Isn’t Particularly Object-Oriented (and That’s Great) · 178 Exercises · 179 Wrapping Up</p></details><details><summary>Ch. 8 · Generics · tr. 181–202 · Stage 04</summary><p>So sánh lọc cụ thể và generic. Kiểm tra inference, type terms, comparable và giới hạn của cấu trúc generic.</p><p>181 Generics Reduce Repetitive Code and Increase Type Safety · 184 Introducing Generics in Go · 187 Generic Functions Abstract Algorithms · 188 Generics and Interfaces · 190 Use Type Terms to Specify Operators · 193 Type Inference and Generics · 193 Type Elements Limit Constants · 194 Combining Generic Functions with Generic Data Structures · 196 More on comparable · 198 Things That Are Left Out · 199 Idiomatic Go and Generics · 201 Adding Generics to the Standard Library · 201 Future Features Unlocked · 201 Exercises · 202 Wrapping Up</p></details><details><summary>Ch. 9 · Errors · tr. 203–221 · Stage 04</summary><p>Bọc nhiều nguyên nhân, kiểm tra Is/As, thử panic/recover, stack trace và defer trong lab tách riêng.</p><p>203 How to Handle Errors: The Basics · 205 Use Strings for Simple Errors · 205 Sentinel Errors · 208 Errors Are Values · 210 Wrapping Errors · 212 Wrapping Multiple Errors · 214 Is and As · 217 Wrapping Errors with defer · 218 panic and recover · 220 Getting a Stack Trace from an Error · 221 Exercises · 221 Wrapping Up</p></details><details><summary>Ch. 10 · Modules, Packages, and Imports · tr. 223–261 · Stage 10</summary><p>Giải thích dependency graph, major version, private proxy, init, tài liệu API và workspace qua hai module cục bộ.</p><p>223 Repositories, Modules, and Packages · 224 Using go.mod · 225 Use the go Directive to Manage Go Build Versions · 226 The require Directive · 227 Building Packages · 227 Importing and Exporting · 227 Creating and Accessing a Package · 230 Naming Packages · 230 Overriding a Package’s Name · 231 Documenting Your Code with Go Doc Comments · 234 Using the internal Package · 235 Avoiding Circular Dependencies · 236 Organizing Your Module · 238 Gracefully Renaming and Reorganizing Your API · 239 Avoiding the init Function if Possible · 240 Working with Modules · 240 Importing Third-Party Code · 245 Working with Versions · 247 Minimal Version Selection · 248 Updating to Compatible Versions · 248 Updating to Incompatible Versions · 250 Vendoring · 251 Using pkg.go.dev · 251 Publishing Your Module · 252 Versioning Your Module · 254 Overriding Dependencies · 255 Retracting a Version of Your Module · 255 Using Workspaces to Modify Modules Simultaneously · 259 Module Proxy Servers · 259 Specifying a Proxy Server · 260 Using Private Repositories · 260 Additional Details · 261 Exercises · 261 Wrapping Up</p></details><details><summary>Ch. 11 · Go Tooling · tr. 263–286 · Stage 10</summary><p>Đọc build info, so sánh tags, embed và generate. Kiểm tra artifact ở môi trường sạch.</p><p>263 Using go run to Try Out Small Programs · 264 Adding Third-Party Tools with go install · 266 Improving Import Formatting with goimports · 267 Using Code-Quality Scanners · 268 staticcheck · 269 revive · 270 golangci-lint · 272 Using govulncheck to Scan for Vulnerable Dependencies · 274 Embedding Content into Your Program · 277 Embedding Hidden Files · 278 Using go generate · 281 Working with go generate and Makefiles · 281 Reading the Build Info Inside a Go Binary · 283 Building Go Binaries for Other Platforms · 284 Using Build Tags · 285 Testing Versions of Go · 286 Using go help to Learn More About Go Tooling · 286 Exercises · 286 Wrapping Up</p></details><details><summary>Ch. 12 · Concurrency in Go · tr. 287–318 · Stage 07</summary><p>Thử close, nil channel, loop capture, Once, mutex, atomic và backpressure. Ghi phiên bản Go khi dự đoán.</p><p>287 When to Use Concurrency · 289 Goroutines · 291 Channels · 291 Reading, Writing, and Buffering · 292 Using for-range and Channels · 292 Closing a Channel · 293 Understanding How Channels Behave · 294 select · 297 Concurrency Practices and Patterns · 297 Keep Your APIs Concurrency-Free · 298 Goroutines, for Loops, and Varying Variables · 299 Always Clean Up Your Goroutines · 300 Use the Context to Terminate Goroutines · 301 Know When to Use Buffered and Unbuffered Channels · 302 Implement Backpressure · 304 Turn Off a case in a select · 304 Time Out Code · 306 Use WaitGroups · 308 Run Code Exactly Once · 309 Put Your Concurrent Tools Together · 313 When to Use Mutexes Instead of Channels · 317 Atomics—You Probably Don’t Need These · 317 Where to Learn More About Concurrency · 317 Exercises · 318 Wrapping Up</p></details><details><summary>Ch. 13 · The Standard Library · tr. 319–347 · Stage 06</summary><p>Thử JSON stream và custom parser, timer, HTTP client/server, ResponseController và log có cấu trúc.</p><p>319 io and Friends · 324 time · 326 Monotonic Time · 327 Timers and Timeouts · 327 encoding/json · 327 Using Struct Tags to Add Metadata · 329 Unmarshaling and Marshaling · 330 JSON, Readers, and Writers · 331 Encoding and Decoding JSON Streams · 332 Custom JSON Parsing · 336 net/http · 336 The Client · 337 The Server · 342 ResponseController · 344 Structured Logging · 347 Exercises · 347 Wrapping Up</p></details><details><summary>Ch. 14 · The Context · tr. 349–369 · Stage 07</summary><p>Phân biệt value theo request với tham số nghiệp vụ. Chứng minh server và worker thực sự thoát sau khi hủy.</p><p>349 What Is the Context? · 352 Values · 358 Cancellation · 363 Contexts with Deadlines · 367 Context Cancellation in Your Own Code · 368 Exercises · 369 Wrapping Up</p></details><details><summary>Ch. 15 · Writing Tests · tr. 371–408 · Stage 10</summary><p>Tổng hợp testdata, t.Setenv, cache, go-cmp, parallel, coverage, stub, fuzz, bench, httptest, integration và race.</p><p>371 Understanding the Basics of Testing · 373 Reporting Test Failures · 373 Setting Up and Tearing Down · 376 Testing with Environment Variables · 376 Storing Sample Test Data · 377 Caching Test Results · 377 Testing Your Public API · 378 Using go-cmp to Compare Test Results · 380 Running Table Tests · 382 Running Tests Concurrently · 384 Checking Your Code Coverage · 386 Fuzzing · 393 Using Benchmarks · 397 Using Stubs in Go · 402 Using httptest · 405 Using Integration Tests and Build Tags · 406 Finding Concurrency Problems with the Data Race Detector · 408 Exercises · 408 Wrapping Up</p></details><details><summary>Ch. 16 · Here Be Dragons: Reflect, Unsafe, and Cgo · tr. 409–438 · Stage 10</summary><p>Đối chiếu ba lab riêng, ghi giới hạn các kỹ thuật và lý do giữ chúng ngoài sản phẩm.</p><p>410 Reflection Lets You Work with Types at Runtime · 411 Types, Kinds, and Values · 415 Make New Values · 417 Use Reflection to Check If an Interface’s Value Is nil · 417 Use Reflection to Write a Data Marshaler · 422 Build Functions with Reflection to Automate Repetitive Tasks · 423 You Can Build Structs with Reflection, but Don’t · 424 Reflection Can’t Make Methods · 424 Use Reflection Only if It’s Worthwhile · 425 unsafe Is Unsafe · 426 Using Sizeof and Offsetof · 428 Using unsafe to Convert External Binary Data · 432 Accessing Unexported Fields · 433 Using unsafe Tools · 433 Cgo Is for Integration, Not Performance · 438 Exercises · 438 Wrapping Up</p></details></section>
+</div>
+<div id="stages"></div>
+</main></div>
+<script>
+const DATA = {
+  "stages": [
+    {
+      "title": "Khởi động",
+      "project": "Hello CLI",
+      "goal": "Tự tạo và build chương trình Go từ thư mục trống.",
+      "scope": "Dùng lại practice/hello và lab riêng của bài 1.3. Kiểm tra phần còn thiếu trước khi sang nhập liệu.",
+      "alternate": "CLI đổi đơn vị hoặc lời chào theo tên.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "Chạy và build",
+          "book": "Ch. 1 tr. 1–7. Dùng lại bằng chứng bài 1.1–1.2.",
+          "docs": [
+            "start",
+            "fmt"
+          ],
+          "lab": [
+            "Đối chiếu module, main và log trong practice/hello với kết quả build. Thay một đối số Printf, phân biệt lỗi vet với lỗi cú pháp."
+          ],
+          "build": [
+            "Dùng lại chương trình đã viết. Kiểm tra tên module và package main.",
+            "Chạy go fmt ./..., go vet ./...; build executable; chạy ngoài IDE."
+          ],
+          "ui": [
+            "Chỉ dùng stdout: fmt.Println và Printf; không dùng UI library."
+          ],
+          "tests": [
+            "Chạy trên Windows .\\hello.exe hoặc Linux ./hello.",
+            "Giải thích module và package main. So sánh stdout của go run và executable."
+          ],
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "PowerShell · hello",
+              "panels": [
+                {
+                  "title": "Terminal",
+                  "rows": [
+                    [
+                      "$ go build -o hello.exe ."
+                    ],
+                    [
+                      "$ .\\hello.exe"
+                    ],
+                    [
+                      "!Hello, World!"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 45
+        },
+        {
+          "ver": "0.2",
+          "title": "Bài 1.3 · Makefile",
+          "minutes": 75,
+          "book": "Ch. 1 tr. 8–15, Makefiles tr. 12–13. Giữ quyết định bỏ Playground đã ghi.",
+          "docs": [
+            "make",
+            "build"
+          ],
+          "lab": [
+            "Trong practice/labs/makefile-1-3, đối chiếu make -n build với phụ thuộc thực. Dự đoán có chạy build nếu vet lỗi.",
+            "Tái hiện lỗi thiếu đối số Printf. Lưu mã thoát ngay sau make build, sửa rồi chạy lại."
+          ],
+          "build": [
+            "Đọc phạm vi tương thích Go và cách kiểm tra phiên bản. Đối chiếu bài tập tr. 14–15.",
+            "Phân biệt clear và clean. Tự thêm target clean trong bản sao."
+          ],
+          "ui": [
+            "PowerShell hiển thị lệnh đã chạy, chẩn đoán và mã thoát. Không dùng binary cũ để kết luận."
+          ],
+          "tests": [
+            "Lần lỗi trả mã khác 0, không chạy go build. Sau sửa mã 0, chạy được file mới.",
+            "Sau clean mất binary, còn mã nguồn và go.mod. Build lại thành công."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Hello CLI · 0.2",
+              "panels": [
+                {
+                  "title": "make build",
+                  "rows": [
+                    [
+                      "fmt → vet"
+                    ],
+                    [
+                      "× missing argument"
+                    ],
+                    [
+                      "build skipped · exit ≠ 0"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Hello CLI · 0.2",
+              "panels": [
+                {
+                  "title": "make clean",
+                  "rows": [
+                    [
+                      "binary absent"
+                    ],
+                    [
+                      "main.go  go.mod  Makefile"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Sau khi sửa",
+              "head": "Hello CLI · 0.2",
+              "panels": [
+                {
+                  "title": "make build",
+                  "rows": [
+                    [
+                      "fmt → vet → build"
+                    ],
+                    [
+                      "!exit 0"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "1.0",
+          "title": "Nhận đầu vào",
+          "book": "Ch. 2 tr. 17–19, 25–33: zero value, string, khai báo; Ch. 4 tr. 71–75: điều kiện/vòng lặp; Ch. 5 tr. 93–99: hàm và nhiều giá trị trả về; Ch. 9 tr. 203–205: kiểm tra lỗi.",
+          "docs": [
+            "fmt",
+            "bufio",
+            "strings"
+          ],
+          "lab": [
+            "Đọc một dòng có khoảng trắng; thử dòng rỗng và EOF; quan sát kết quả trả về của Scanner."
+          ],
+          "build": [
+            "Nhận tên; TrimSpace; nếu rỗng yêu cầu nhập lại; EOF thoát lịch sự.",
+            "In lời chào, không hard-code tên; tách hàm tạo lời chào để kiểm tra."
+          ],
+          "ui": [
+            "CLI prompt bằng text; một dòng hướng dẫn nhập, một dòng kết quả."
+          ],
+          "tests": [
+            "NHP → lời chào NHP; tên có khoảng trắng vẫn giữ.",
+            "Tên rỗng/mất stdin không treo; build lại được."
+          ],
+          "screens": [
+            {
+              "name": "Tên hợp lệ",
+              "head": "hello",
+              "panels": [
+                {
+                  "title": "Nhập liệu",
+                  "rows": [
+                    [
+                      "Tên:",
+                      "NHP"
+                    ],
+                    [
+                      "!Xin chào, NHP!"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Nhập sai",
+              "head": "hello",
+              "panels": [
+                {
+                  "title": "Nhập liệu",
+                  "rows": [
+                    [
+                      "Tên:",
+                      ""
+                    ],
+                    [
+                      "~Tên không được rỗng."
+                    ],
+                    [
+                      "Tên:",
+                      "▌"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 45
+        }
+      ],
+      "slug": "00-hello"
+    },
+    {
+      "project": "Developer Utility CLI",
+      "title": "Kiểu và hàm",
+      "goal": "Đổi đơn vị và thời gian từ dữ liệu terminal, dùng lại formatter trong DevTree.",
+      "scope": "Dùng UTC, đơn vị nhị phân và số byte nguyên không âm.",
+      "alternate": "CLI chuyển đổi cơ số có kiểm tra biên.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "Byte và KiB",
+          "minutes": 90,
+          "book": "Ch. 2 tr. 17–36, Ch. 4 tr. 67–76, Ch. 5 tr. 93–99, Ch. 9 tr. 203–205.",
+          "docs": [
+            "sizes",
+            "bufio",
+            "fmt"
+          ],
+          "lab": [
+            "Thử 1023, 1024, 1536 và so sánh chia nguyên với chuyển kiểu trước khi chia.",
+            "Đổi := thành = trong block con. Dự đoán giá trị sau block rồi kiểm tra."
+          ],
+          "build": [
+            "Đọc từng dòng, báo lỗi số âm, chữ hoặc vượt uint64. EOF kết thúc.",
+            "Tách hàm định dạng. Chọn B/KiB/MiB/GiB theo ngưỡng, giữ hai số lẻ từ KiB."
+          ],
+          "ui": [
+            "Mỗi kết quả một dòng, lỗi sang stderr."
+          ],
+          "tests": [
+            "0 → 0 B, 1023 → 1023 B, 1536 → 1.50 KiB, 1048576 → 1.00 MiB.",
+            "-1 và abc cho lỗi, dòng hợp lệ tiếp theo vẫn chạy. EOF không lặp."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Developer Utility CLI · 0.1",
+              "panels": [
+                {
+                  "title": "size",
+                  "rows": [
+                    [
+                      "1536"
+                    ],
+                    [
+                      "!1.50 KiB"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Developer Utility CLI · 0.1",
+              "panels": [
+                {
+                  "title": "size",
+                  "rows": [
+                    [
+                      "-1"
+                    ],
+                    [
+                      "× invalid size"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "1.0",
+          "title": "Menu và thời gian",
+          "minutes": 150,
+          "book": "Ch. 4 tr. 72–92, Ch. 5 tr. 100–117, Ch. 10 tr. 223–227, 240–251, Ch. 13 tr. 324–327.",
+          "docs": [
+            "time",
+            "lip",
+            "mods",
+            "rand2"
+          ],
+          "lab": [
+            "So sánh hai closure đếm số lần gọi. Thử defer với tham số và biến bị thay đổi.",
+            "Lab riêng dùng secret cố định 70 rồi sinh số 1–100. Thử 40/90/70, tối đa 7 lượt, chữ không trừ lượt."
+          ],
+          "build": [
+            "Thêm menu size, unix seconds → UTC, duration seconds → h/m/s, quit. Dùng switch và tách hàm xử lý.",
+            "Đếm lượt chuyển đổi thành công. Thêm style Lip Gloss cho terminal, giữ output thuần khi xuất file."
+          ],
+          "ui": [
+            "Cho biết đơn vị đầu vào và UTC. Lỗi có chữ cả khi tắt màu."
+          ],
+          "tests": [
+            "Epoch 0 → 1970-01-01T00:00:00Z, 3661 → 1h1m1s. Không nhận duration âm.",
+            "Chọn sai không tăng đếm. Thử 2 lần đúng rồi quit → 2. File xuất không có ANSI."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Developer Utility CLI · 1.0",
+              "panels": [
+                {
+                  "title": "1 size   2 unix   3 duration   q quit",
+                  "rows": [
+                    [
+                      "unix seconds: 0"
+                    ],
+                    [
+                      "!1970-01-01T00:00:00Z"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Developer Utility CLI · 1.0",
+              "panels": [
+                {
+                  "title": "duration",
+                  "rows": [
+                    [
+                      "-2"
+                    ],
+                    [
+                      "× expected non-negative seconds"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        }
+      ],
+      "slug": "01-utility"
+    },
+    {
+      "title": "Dữ liệu & bảng",
+      "project": "Expense Tracker",
+      "goal": "Thực hành slice, map, struct qua quản lý chi tiêu có thống kê.",
+      "scope": "RAM; số nguyên int64 VND dương (giới hạn ví dụ 1..1e12 mỗi khoản và kiểm tra tràn tổng); không cần database.",
+      "alternate": "Inventory hoặc sách cá nhân với cùng CRUD/aggregation.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "Thêm và liệt kê",
+          "book": "Ch. 3 tr. 37–51 (array, slice, append, len/cap, make, copy), 52–55 (byte/rune), 61–64 (struct); Ch. 4 tr. 76–82 (range).",
+          "docs": [
+            "bufio",
+            "strconv",
+            "strings"
+          ],
+          "lab": [
+            "Thử append và quan sát len/cap; thử slice nil; tạo hai struct Expense với ID khác nhau.",
+            "Duyệt slice và thử nhập mô tả nhiều từ."
+          ],
+          "build": [
+            "Mỗi khoản: id (tăng dần), description, amount VND, category (Food/Travel/Other).",
+            "Menu add/list/exit; từ chối mô tả trống, số không dương hoặc ngoài biên; in danh sách."
+          ],
+          "ui": [
+            "fmt.Printf căn cột số; lưu ý tiếng Việt/Unicode không luôn bằng độ rộng terminal; giới hạn mô tả ở bản sau."
+          ],
+          "tests": [
+            "Thêm 50.000 Food và 20.000 Travel → 2 ID khác nhau; nhập 0/abc không thêm.",
+            "List rỗng báo chưa có dữ liệu."
+          ],
+          "screens": [
+            {
+              "name": "Danh sách",
+              "head": "expense",
+              "panels": [
+                {
+                  "title": "EXPENSES",
+                  "rows": [
+                    [
+                      "ID",
+                      "DESCRIPTION",
+                      "VND"
+                    ],
+                    [
+                      "01",
+                      "Ăn trưa",
+                      "50,000"
+                    ],
+                    [
+                      "02",
+                      "Di chuyển",
+                      "20,000"
+                    ],
+                    [
+                      "1 Add · 2 List · 0 Exit"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 120
+        },
+        {
+          "ver": "0.2",
+          "title": "Sửa, xóa, tìm kiếm",
+          "book": "Ch. 3 tr. 46–50: subslice, copy; Ch. 5 tr. 114–115: call by value; Ch. 6 tr. 125–131 đọc chọn lọc về thay đổi tham số và slice; Ch. 9 tr. 203–205. Ch. 3 tr. 39–50, Ch. 6 tr. 131–135.",
+          "docs": [
+            "slice",
+            "strings",
+            "errors"
+          ],
+          "lab": [
+            "Thử tìm ID bằng index; thay đổi bản sao struct so với phần tử slice thật; thử xóa ở đầu/cuối.",
+            "Tạo hai slice chung backing array. Dự đoán ghi qua append khi còn chỗ và khi cap bằng len, kiểm tra cả hai."
+          ],
+          "build": [
+            "Find/edit/delete theo ID, không dùng index hiển thị làm ID; ID không tái sử dụng.",
+            "Tìm mô tả không phân biệt hoa thường; nếu ID không có, báo lỗi không đổi dữ liệu.",
+            "Trả kết quả lọc độc lập, sắp theo amount giảm dần rồi ID tăng."
+          ],
+          "ui": [
+            "Menu có form nhập số ID, xem thông tin hiện tại trước khi sửa; confirm y/n trước khi xóa."
+          ],
+          "tests": [
+            "Xóa #1, #2 vẫn có ID #2; thêm mới là #3.",
+            "ID không tồn tại/amount sai không làm thay đổi dữ liệu; hủy xóa giữ nguyên.",
+            "Hai khoản cùng số tiền xếp theo ID. Sửa kết quả tìm kiếm không đổi dữ liệu gốc."
+          ],
+          "screens": [
+            {
+              "name": "Sửa khoản chi",
+              "head": "expense",
+              "panels": [
+                {
+                  "title": "EDIT #02",
+                  "rows": [
+                    [
+                      "Mô tả",
+                      "Di chuyển"
+                    ],
+                    [
+                      "Old amount",
+                      "20,000"
+                    ],
+                    [
+                      "New amount:",
+                      "30,000"
+                    ],
+                    [
+                      "!Saved."
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Xác nhận",
+              "head": "expense",
+              "panels": [
+                {
+                  "title": "DELETE #01",
+                  "rows": [
+                    [
+                      "Ăn trưa",
+                      "50,000 VND"
+                    ],
+                    [
+                      "~Xóa khoản này?",
+                      "[y/N]"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 120
+        },
+        {
+          "ver": "1.0",
+          "title": "Bảng và thống kê",
+          "book": "Ch. 3 tr. 56–60: map, comma-ok, delete, map as set; Ch. 4 tr. 76–82: range; Ch. 15 tr. 371–373, 380–382: test cơ bản và table tests.",
+          "docs": [
+            "slice",
+            "test",
+            "lip",
+            "liptable"
+          ],
+          "lab": [
+            "Tính tổng theo danh mục bằng map; thử key thiếu; sort tên danh mục để output ổn định.",
+            "Viết test cho tổng rỗng và tổng hai khoản."
+          ],
+          "build": [
+            "Tổng theo category, tổng toàn bộ, khoản cao nhất; sắp xếp bảng theo ID; kiểm tra overflow.",
+            "Dùng bảng tĩnh và card thống kê; render danh sách rỗng, lỗi và kết quả; chưa event loop."
+          ],
+          "ui": [
+            "Lip Gloss/table: Header, Rows, StyleFunc theo docs; style cột số căn phải, header dim; JoinHorizontal/JoinVertical cho card; xử lý terminal hẹp bằng bố cục dọc. Không cần Bubbles table.",
+            "Ở ≥ 80 cột, bảng transaction bên trái (~60%) và summary bên phải (~40%); nếu hẹp thì xếp dọc."
+          ],
+          "tests": [
+            "50k Food + 30k Travel → 80k, xóa Food → 30k.",
+            "Map không quyết định thứ tự hiển thị; kiểm thử số âm, tổng vượt giới hạn, danh sách rỗng."
+          ],
+          "screens": [
+            {
+              "name": "Thành phẩm",
+              "head": "EXPENSE TRACKER • v1.0",
+              "panels": [
+                {
+                  "title": "TRANSACTIONS",
+                  "rows": [
+                    [
+                      "ID",
+                      "CATEGORY",
+                      "VND"
+                    ],
+                    [
+                      "01",
+                      "Food",
+                      "50,000"
+                    ],
+                    [
+                      "02",
+                      "Travel",
+                      "30,000"
+                    ]
+                  ]
+                },
+                {
+                  "title": "SUMMARY",
+                  "rows": [
+                    [
+                      "Food",
+                      "62.5%"
+                    ],
+                    [
+                      "bar:63"
+                    ],
+                    [
+                      "Travel",
+                      "37.5%"
+                    ],
+                    [
+                      "bar:37"
+                    ],
+                    [
+                      "!TOTAL",
+                      "80,000 VND"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "1 Add  ·  2 Edit  ·  3 Delete  ·  4 Search  ·  0 Exit"
+            },
+            {
+              "name": "Rỗng",
+              "head": "EXPENSE TRACKER",
+              "panels": [
+                {
+                  "title": "TRANSACTIONS",
+                  "rows": [
+                    [
+                      "Chưa có khoản chi."
+                    ],
+                    [
+                      "!TOTAL",
+                      "0 VND"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "1 Add"
+            }
+          ],
+          "minutes": 150
+        }
+      ],
+      "slug": "02-expense"
+    },
+    {
+      "title": "Code có cấu trúc & TUI",
+      "project": "Task Manager",
+      "goal": "Tạo CLI lưu JSON rồi tiến hóa thành TUI thực sự: keyboard, state, form.",
+      "scope": "Không auth, database, deadline bắt buộc hoặc clean architecture nặng. JSON hỏng phải bảo toàn.",
+      "alternate": "Habit tracker hoặc snippet manager.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "CLI command + domain",
+          "book": "Ch. 6 tr. 119–131: pointer, mutation, nil; Ch. 7 tr. 143–152: type và receiver; Ch. 9 tr. 203–217: error, wrapping, Is/As; Ch. 10 tr. 223–240: package, visibility, internal.",
+          "docs": [
+            "flag",
+            "os",
+            "errors"
+          ],
+          "lab": [
+            "So sánh value/pointer receiver làm thay đổi task; dùng một method kiểm tra title.",
+            "Thử FlagSet hoặc os.Args để parse add/list; test thiếu tham số."
+          ],
+          "build": [
+            "Task gồm ID, title, done; add/list/done/delete; trước khi có persistence dùng interactive command loop hoặc test logic trong một process (không giả vờ lệnh riêng giữ dữ liệu).",
+            "Tách command parsing khỏi logic; package/domain chỉ khi có lợi; báo lỗi ID/title/command sai."
+          ],
+          "ui": [
+            "CLI thuần, một dòng kết quả hoặc lỗi. Cobra hoãn; flag đủ."
+          ],
+          "tests": [
+            "Add rồi list trong cùng process có task; done đúng ID; xóa ID sai không đổi state.",
+            "Giải thích pointer receiver; không lãng quên lỗi."
+          ],
+          "screens": [
+            {
+              "name": "Command loop",
+              "head": "task shell",
+              "panels": [
+                {
+                  "title": "SESSION",
+                  "rows": [
+                    [
+                      "$ add Learn Go"
+                    ],
+                    [
+                      "!Created #1"
+                    ],
+                    [
+                      "$ list"
+                    ],
+                    [
+                      "1",
+                      "[ ] Learn Go"
+                    ],
+                    [
+                      "$ done 1"
+                    ],
+                    [
+                      "!Completed #1"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 150
+        },
+        {
+          "ver": "0.2",
+          "title": "Lưu JSON",
+          "book": "Ch. 13 tr. 319–324: I/O; 327–331: struct tags và JSON; Ch. 5 tr. 109–113: defer; Ch. 15 tr. 371–380: tests, temp fixture. Ch. 7 tr. 154–178, Ch. 15 tr. 397–402.",
+          "docs": [
+            "os",
+            "json",
+            "errors",
+            "test"
+          ],
+          "lab": [
+            "Marshal/unmarshal slice vào file tạm; thử JSON sai, file không tồn tại, quyền ghi lỗi.",
+            "Dùng testing.TempDir tạo fixture; thử xử lý lỗi rename phù hợp Windows/Linux.",
+            "So sánh nil interface và interface chứa con trỏ nil. Thử storage giả trả lỗi ghi."
+          ],
+          "build": [
+            "Persist tasks và nextID; load ở mỗi lần chạy; missing file là danh sách trống, corrupted là lỗi; không ghi đè file hỏng.",
+            "Ghi file tạm cùng thư mục và thay thế khi phù hợp OS; chỉ báo saved khi thành công; không hỗ trợ nhiều process ghi đồng thời.",
+            "Tách nơi sử dụng storage bằng interface nhỏ. Kiểm tra ID trùng, nextID phải lớn hơn mọi ID hiện có."
+          ],
+          "ui": [
+            "CLI lệnh riêng: task add, task list, task done; dùng stderr/exit code lỗi; path lưu có thể cấu hình."
+          ],
+          "tests": [
+            "Add và restart thấy dữ liệu; ID không tái sử dụng; JSON sai không bị ghi đè.",
+            "Lỗi ghi hiển thị và không báo thành công; temp files được dọn.",
+            "JSON đúng cú pháp nhưng ID trùng hoặc nextID sai phải báo lỗi và giữ nguyên byte cũ. Stub lỗi không làm thay đổi task."
+          ],
+          "screens": [
+            {
+              "name": "Sau restart",
+              "head": "task",
+              "panels": [
+                {
+                  "title": "Terminal",
+                  "rows": [
+                    [
+                      "$ task add \"Read docs\""
+                    ],
+                    [
+                      "!Created #2"
+                    ],
+                    [
+                      "$ task list"
+                    ],
+                    [
+                      "1",
+                      "[x] Learn Go"
+                    ],
+                    [
+                      "2",
+                      "[ ] Read docs"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Lỗi dữ liệu",
+              "head": "task",
+              "panels": [
+                {
+                  "title": "Terminal",
+                  "rows": [
+                    [
+                      "$ task list"
+                    ],
+                    [
+                      "× Invalid tasks.json"
+                    ],
+                    [
+                      "File unchanged. Exit status 1."
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 150
+        },
+        {
+          "ver": "0.3",
+          "title": "Event loop & list",
+          "book": "Ch. 7 tr. 157–171: implicit interface, nil, type assertion/switch; Ch. 5 tr. 100–108: function values; ôn Ch. 10 tr. 240–251. Bubble Tea không nằm trong sách.",
+          "docs": [
+            "tea",
+            "upgrade",
+            "examples",
+            "list",
+            "key",
+            "lip"
+          ],
+          "lab": [
+            "Đọc tutorial basics; viết demo counter: ↑ tăng, ↓ giảm, q thoát. Nói rõ model, message, Update và View.",
+            "Làm list 3 item: focus, cursor, chọn, đổi chiều; thử data rỗng. Dùng v2 nhất quán."
+          ],
+          "build": [
+            "TUI mở list từ JSON; ↑↓/j/k di chuyển; Space toggle; q thoát; lưu thay đổi thành công mới cập nhật trạng thái hoặc rollback khi lỗi.",
+            "Model giữ tasks, cursor/filter, status; Update xử lý message, View render. Tách logic task tái sử dụng CLI."
+          ],
+          "ui": [
+            "Bubble Tea v2: tea.Model, Init, Update(tea.Msg), View() tea.View, tea.KeyPressMsg, tea.Quit. Bubbles list: item/delegate, selected item, update; key binding. Lip Gloss header/selected row.",
+            "Màn hình list 1 panel; hàng đang chọn có dấu ❯ và màu, số task xong ở cuối."
+          ],
+          "tests": [
+            "Cursor không vượt biên; list rỗng không panic; Space chỉ đổi đúng item.",
+            "Restart giữ trạng thái; q thoát; lỗi ghi hiển thị."
+          ],
+          "screens": [
+            {
+              "name": "TUI đầu tiên",
+              "head": "TASK LAB • v0.3",
+              "panels": [
+                {
+                  "title": "TASKS",
+                  "rows": [
+                    [
+                      "!✓",
+                      "Learn Go"
+                    ],
+                    [
+                      ">❯ ○",
+                      "Read docs"
+                    ],
+                    [
+                      "○",
+                      "Review Spring"
+                    ]
+                  ]
+                },
+                {
+                  "title": "STATUS",
+                  "rows": [
+                    [
+                      "Done",
+                      "1/3"
+                    ],
+                    [
+                      "bar:33"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "↑↓ move · space toggle · q quit"
+            }
+          ],
+          "minutes": 180
+        },
+        {
+          "ver": "1.0",
+          "title": "Form, filter & delete",
+          "book": "Ôn Ch. 7 tr. 145–150, 157–170; Ch. 9 tr. 210–217; Ch. 15 tr. 380–382. GUI bổ sung từ tài liệu chính thức.",
+          "docs": [
+            "input",
+            "list",
+            "key",
+            "help",
+            "lip",
+            "examples",
+            "test"
+          ],
+          "lab": [
+            "Demo textinput Focus/Blur, Update, View; Enter commit, Esc cancel; tạo mini state machine list/form/confirm.",
+            "Học list filter hoặc tự filter, giữ ID ổn định; không dùng cursor làm ID.",
+            "Gửi chuỗi message không mở terminal."
+          ],
+          "build": [
+            "a thêm task bằng form; Enter lưu, Esc hủy; x xác nhận xóa; Tab đổi focus trong form nếu nhiều trường; f lọc All/Todo/Done.",
+            "Hiển thị số hoàn thành, empty, error; help footer phím tắt; dữ liệu lưu JSON.",
+            "Tách thay đổi trạng thái khỏi render và lưu file."
+          ],
+          "ui": [
+            "Bubbles textinput, list, key/help; Lip Gloss panel, trạng thái focus, JoinVertical; Bubble Tea model screen enum và message routing. Khi form đang focus, q phải nhập được ký tự q, không thoát.",
+            "Desktop 80×24: list ~60%, detail ~40%; form/confirm là screen riêng; nếu terminal hẹp hiển thị 1 panel."
+          ],
+          "tests": [
+            "Esc không tạo; title trống báo lỗi; x rồi cancel không xóa.",
+            "Filter không toggle nhầm ID; mở lại giữ dữ liệu; test logic độc lập với render.",
+            "Lọc Todo, di chuyển, Esc rồi xóa có xác nhận. Kiểm tra ID còn lại và cursor sau từng bước."
+          ],
+          "screens": [
+            {
+              "name": "Danh sách",
+              "head": "TASK LAB • v1.0",
+              "panels": [
+                {
+                  "title": "ALL  /  TODO  /  DONE",
+                  "rows": [
+                    [
+                      "!✓",
+                      "Learn Go"
+                    ],
+                    [
+                      ">❯ ○",
+                      "Build a TUI"
+                    ],
+                    [
+                      "○",
+                      "Review Spring"
+                    ]
+                  ]
+                },
+                {
+                  "title": "DETAIL",
+                  "rows": [
+                    [
+                      "Title",
+                      "Build a TUI"
+                    ],
+                    [
+                      "Status",
+                      "TODO"
+                    ],
+                    [
+                      "Completion",
+                      "1 / 3"
+                    ],
+                    [
+                      "bar:33"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "a add · space toggle · f filter · x delete · q quit"
+            },
+            {
+              "name": "Thêm task",
+              "head": "TASK LAB • ADD",
+              "panels": [
+                {
+                  "title": "NEW TASK",
+                  "rows": [
+                    [
+                      "Title"
+                    ],
+                    [
+                      "> Read Bubble Tea docs▌"
+                    ],
+                    [
+                      "!Enter Save",
+                      "Esc Cancel"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "Focus: title"
+            },
+            {
+              "name": "Xóa",
+              "head": "TASK LAB • CONFIRM",
+              "panels": [
+                {
+                  "title": "DELETE TASK",
+                  "rows": [
+                    [
+                      "~Delete Build a TUI?"
+                    ],
+                    [
+                      ">Cancel",
+                      "Delete"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "←→ choose · Enter confirm · Esc cancel"
+            }
+          ],
+          "minutes": 180
+        }
+      ],
+      "slug": "03-task"
+    },
+    {
+      "title": "File system & layout",
+      "project": "DevTree · Disk Analyzer",
+      "goal": "Tạo công cụ phân tích dung lượng cho Windows/Ubuntu của bạn.",
+      "scope": "Read-only, tính kích thước logic file thường, không follow symlink; chưa xử lý hardlink/allocated blocks.",
+      "alternate": "Log analyzer hoặc file explorer read-only.",
+      "versions": [
+        {
+          "ver": "0.0",
+          "title": "Cây tĩnh và tìm kiếm",
+          "minutes": 210,
+          "book": "Ch. 3 tr. 37–64, Ch. 5 tr. 114–115, Ch. 6 tr. 119–135, Ch. 7 tr. 143–164, Ch. 8 tr. 181–202, Ch. 9 tr. 203–218.",
+          "docs": [
+            "slice",
+            "errors",
+            "test"
+          ],
+          "lab": [
+            "Vẽ thứ tự DFS và BFS cho demo/src/main.go và demo/README.md. Đếm node thăm và kích thước hàng đợi.",
+            "Lọc Expense và Entry bằng hàm cụ thể rồi generic. Thử constraint comparable với slice, giải thích lỗi."
+          ],
+          "build": [
+            "Làm Static Directory Tree của Phase 01. Thụt hai dấu cách, giữ thứ tự con. Tách render khỏi tìm kiếm.",
+            "Tìm tất cả tên khớp bằng DFS và BFS. Giải thích thời gian theo số node và bộ nhớ theo chiều sâu hoặc chiều rộng."
+          ],
+          "ui": [
+            "In một mục mỗi dòng, lỗi kèm đường dẫn cha."
+          ],
+          "tests": [
+            "Cây mẫu đúng 4 dòng, empty/ đúng 1 dòng, tên rỗng báo lỗi có nguyên nhân. Render lại không đổi.",
+            "Thêm demo/test/main.go. Hai cách trả cùng hai đường dẫn, tìm tên vắng trả rỗng."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "DevTree · Disk Analyzer · 0.0",
+              "panels": [
+                {
+                  "title": "tree demo",
+                  "rows": [
+                    [
+                      "demo/"
+                    ],
+                    [
+                      "  src/"
+                    ],
+                    [
+                      "    main.go"
+                    ],
+                    [
+                      "  README.md"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "DevTree · Disk Analyzer · 0.0",
+              "panels": [
+                {
+                  "title": "search main.go",
+                  "rows": [
+                    [
+                      "demo/src/main.go"
+                    ],
+                    [
+                      "demo/test/main.go"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "0.1",
+          "title": "Quét một tầng",
+          "book": "Ch. 13 tr. 319–324: io.Reader/Writer và I/O; Ch. 9 tr. 203–217; Ch. 15 tr. 371–376. Lưu ý os.ReadDir/FileInfo học từ docs, không có chương scanner riêng.",
+          "docs": [
+            "os",
+            "fs",
+            "path",
+            "test"
+          ],
+          "lab": [
+            "Tạo fixture thư mục gồm file 100B/200B và folder con; đọc ReadDir/Info, phân biệt regular file và directory.",
+            "Chạy qua process riêng, thu riêng stdout, stderr và exit code."
+          ],
+          "build": [
+            "disk scan PATH; liệt kê tên và size file thường ở tầng đầu, tổng byte; kiểm tra path tồn tại.",
+            "Không tính folder con ở bản này; báo lỗi truy cập; không sửa file.",
+            "Thêm --help, từ chối flag sai. Cho phép chuyển hướng stdout sang file ngoài fixture."
+          ],
+          "ui": [
+            "CLI bảng 2 cột; fmt và Lip Gloss table đã học."
+          ],
+          "tests": [
+            "100B+200B=300B; thư mục con không tính; thư mục rỗng 0.",
+            "Path không tồn tại báo lỗi rõ; fixture không thay đổi.",
+            "--help thoát 0. Flag sai thoát khác 0, stdout rỗng, stderr có tên flag. Path có dấu cách đọc được."
+          ],
+          "screens": [
+            {
+              "name": "Một tầng",
+              "head": "disk scan ./fixture",
+              "panels": [
+                {
+                  "title": "FILES",
+                  "rows": [
+                    [
+                      "FILE",
+                      "SIZE"
+                    ],
+                    [
+                      "a.txt",
+                      "100 B"
+                    ],
+                    [
+                      "b.txt",
+                      "200 B"
+                    ],
+                    [
+                      "!TOTAL",
+                      "300 B"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 90
+        },
+        {
+          "ver": "0.2",
+          "title": "Quét cây thư mục",
+          "book": "Ôn Ch. 5 tr. 93–99; Ch. 3 tr. 56–64: map/struct; Ch. 15 tr. 373–380. Thuật toán DFS / WalkDir và skip symlink tra ngoài sách.",
+          "docs": [
+            "path",
+            "fs",
+            "slice",
+            "test",
+            "sort"
+          ],
+          "lab": [
+            "Duyệt cây nhỏ bằng WalkDir; in path và depth; thử lỗi và symlink trên OS hỗ trợ, không follow.",
+            "Sắp xếp các kết quả bằng slices.SortFunc; kiểm tra tổng fixture biết trước.",
+            "Bỏ một file giữa đọc danh sách và lấy metadata bằng fixture có điểm chờ."
+          ],
+          "build": [
+            "Tính size subtree; nhóm theo thư mục con trực tiếp; --top N; format B/KiB/MiB/GiB; đánh dấu partial khi có lỗi truy cập.",
+            "Nếu là symlink bỏ qua; root symlink từ chối; không loop; danh sách lỗi không chặn phần còn lại nếu có thể.",
+            "Thêm chế độ top file dùng min-heap giới hạn N. So sánh với sort toàn bộ, hòa thì ưu tiên path tăng."
+          ],
+          "ui": [
+            "Bảng tĩnh cột tên/size/share; vẽ bar ký tự theo tỷ lệ; cảnh báo partial."
+          ],
+          "tests": [
+            "Fixture cache 200B/logs 100B → tổng 300B; top1 cache.",
+            "Symlink không tăng tổng, kể cả vòng lặp; file bị deny đánh dấu partial.",
+            "Hai thuật toán khớp với N=1 và N lớn hơn số file. N=0 báo lỗi. File biến mất báo partial kèm path."
+          ],
+          "screens": [
+            {
+              "name": "Tổng hợp",
+              "head": "disk scan ~/cache --top 3",
+              "panels": [
+                {
+                  "title": "DIRECTORIES",
+                  "rows": [
+                    [
+                      "PATH",
+                      "SIZE",
+                      "SHARE"
+                    ],
+                    [
+                      "cache",
+                      "2 MiB",
+                      "67%"
+                    ],
+                    [
+                      "bar:67"
+                    ],
+                    [
+                      "logs",
+                      "1 MiB",
+                      "33%"
+                    ],
+                    [
+                      "bar:33"
+                    ],
+                    [
+                      "!TOTAL",
+                      "3 MiB"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 150
+        },
+        {
+          "ver": "1.0",
+          "title": "Navigation & responsive panels",
+          "book": "Ôn Ch. 7 tr. 157–170: message/interface; Ch. 15 tr. 380–382: test. Kỹ thuật layout không nằm trong sách.",
+          "docs": [
+            "tea",
+            "examples",
+            "table",
+            "view",
+            "key",
+            "lip"
+          ],
+          "lab": [
+            "Demo 2 panel sử dụng JoinHorizontal; nhận WindowSizeMsg; width nhỏ xếp dọc; đo width/height hiển thị.",
+            "Demo viewport scroll danh sách 100 dòng, table row selection, giữ cursor theo path."
+          ],
+          "build": [
+            "Panel trái thư mục, phải thông tin size/path/file count/warnings; Enter drill down; Backspace lên cha; Tab focus; ↑↓ chọn/scroll.",
+            "Scan trước khi vào UI hoặc dùng Cmd (giai đoạn 5 mở rộng non-blocking); resize, empty/error states; cảnh báo logical size."
+          ],
+          "ui": [
+            "Bubble Tea WindowSizeMsg và modes; Bubbles table (interactive row), viewport (detail scroll); Lip Gloss JoinHorizontal/Vertical, Width/Height; khung focus sáng. Tránh đo chiều rộng Unicode bằng len.",
+            "80×24: danh sách 45%, detail 55%, footer 1 dòng; viewport trong detail, chiều cao phụ thuộc terminal."
+          ],
+          "tests": [
+            "80×24 hiển thị 2 panel, 40×20 tự xếp dọc hoặc yêu cầu resize; không panic.",
+            "Enter/backspace không rời root, cursor ổn định; lỗi scan có warning."
+          ],
+          "screens": [
+            {
+              "name": "Dashboard",
+              "head": "DISK LAB • ~/demo",
+              "panels": [
+                {
+                  "title": "DIRECTORIES   3 MiB",
+                  "rows": [
+                    [
+                      ">❯ cache",
+                      "2 MiB"
+                    ],
+                    [
+                      "bar:67"
+                    ],
+                    [
+                      " logs",
+                      "1 MiB"
+                    ],
+                    [
+                      "bar:33"
+                    ]
+                  ]
+                },
+                {
+                  "title": "DETAIL · cache",
+                  "rows": [
+                    [
+                      "Path",
+                      "~/demo/cache"
+                    ],
+                    [
+                      "Files",
+                      "12"
+                    ],
+                    [
+                      "Size",
+                      "2 MiB"
+                    ],
+                    [
+                      "Share",
+                      "67%"
+                    ],
+                    [
+                      "!Read-only"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "↑↓ select · Enter open · Backspace parent · Tab focus · q quit"
+            },
+            {
+              "name": "Thư mục con",
+              "head": "DISK LAB • ~/demo/cache",
+              "panels": [
+                {
+                  "title": "FILES",
+                  "rows": [
+                    [
+                      ">❯ index.bin",
+                      "1.5 MiB"
+                    ],
+                    [
+                      " data.bin",
+                      "0.5 MiB"
+                    ]
+                  ]
+                },
+                {
+                  "title": "DETAIL",
+                  "rows": [
+                    [
+                      "Type",
+                      "Regular file"
+                    ],
+                    [
+                      "Logical size",
+                      "1.5 MiB"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "Backspace parent"
+            },
+            {
+              "name": "Partial scan",
+              "head": "DISK LAB",
+              "panels": [
+                {
+                  "title": "SUMMARY",
+                  "rows": [
+                    [
+                      "~Partially scanned"
+                    ],
+                    [
+                      "Total known",
+                      "2 MiB"
+                    ],
+                    [
+                      "Denied",
+                      "private/"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "q quit"
+            }
+          ],
+          "minutes": 180
+        }
+      ],
+      "slug": "04-devtree"
+    },
+    {
+      "title": "Concurrency & realtime",
+      "project": "API Monitor",
+      "goal": "Kiểm tra nhiều endpoint theo chu kỳ, giới hạn concurrency, dừng được.",
+      "scope": "Chỉ server local hoặc được phép; GET /health read-only. Mỗi request timeout 2s, 3 workers; không load testing.",
+      "alternate": "Concurrent file metadata scanner hoặc job queue.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "HTTP tuần tự",
+          "book": "Ch. 13 tr. 319–327: I/O và time; 336–337: HTTP client; Ch. 5 tr. 109–113: defer (không dồn defer cho mọi response trong vòng lặp dài); Ch. 15 tr. 402–405: httptest. Ch. 14 tr. 358–368.",
+          "docs": [
+            "http",
+            "time",
+            "httptest",
+            "io",
+            "ctx"
+          ],
+          "lab": [
+            "Dựng httptest server 200/500/delay; GET bằng client timeout; đo time.Since; đóng response body ngay sau xử lý.",
+            "Thử phân biệt HTTP 500 (có response) và lỗi network.",
+            "Mô phỏng 503, 503, 200 và 404. Dùng đồng hồ giả để đo chờ."
+          ],
+          "build": [
+            "Nhập danh sách URL, request từng cái; output status/latency/error; status 2xx là UP, còn lại DOWN; timeout phân loại riêng.",
+            "Mỗi request deadline 2s; không gửi credential; không request public nếu chưa được phép.",
+            "Thêm chế độ retry tối đa hai lần cho 503, chờ 100 rồi 200 ms, dùng chung deadline 2s."
+          ],
+          "ui": [
+            "Bảng CLI: status chữ + màu; latency ms; hàng lỗi riêng."
+          ],
+          "tests": [
+            "Server test 200→UP, 500→DOWN, delay>2s→TIMEOUT; không treo.",
+            "Tất cả body được đóng; URL sai có error.",
+            "503 hai lần rồi 200 → 3 lần gọi. 404 → 1 lần. Hủy giữa lúc đợi không gửi lần kế."
+          ],
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "monitor check",
+              "panels": [
+                {
+                  "title": "CHECK RESULTS",
+                  "rows": [
+                    [
+                      "ENDPOINT",
+                      "STATE",
+                      "LATENCY"
+                    ],
+                    [
+                      "health",
+                      "!200 UP",
+                      "12ms"
+                    ],
+                    [
+                      "report",
+                      "× 500 DOWN",
+                      "20ms"
+                    ],
+                    [
+                      "slow",
+                      "~TIMEOUT",
+                      "2s"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 150
+        },
+        {
+          "ver": "0.2",
+          "title": "Worker pool & cancellation",
+          "book": "Ch. 12 tr. 287–296: goroutine/channel/select; 297–309: cleanup/backpressure/timeout/WaitGroup; 313–317: mutex; Ch. 14 tr. 349–352, 358–368: cancellation/deadline; Ch. 15 tr. 406–408 race.",
+          "docs": [
+            "ctx",
+            "sync",
+            "race",
+            "httptest",
+            "time"
+          ],
+          "lab": [
+            "Viết lab 6 job/3 worker, instrument active count; đóng channel đúng phía producer; thử cancel khi queue còn job.",
+            "Demo select chờ cancellation; test -race khi hỗ trợ."
+          ],
+          "build": [
+            "Pool 3 worker, job channel và result channel; mỗi request context timeout; đợi workers kết thúc, đóng results đúng lúc.",
+            "Không ghi shared map tự do; một collector aggregate hoặc mutex; SIGINT/cancel dừng mọi tác vụ và không leak."
+          ],
+          "ui": [
+            "CLI progress theo số kết quả; không vẽ UI từ worker. Chưa spinner realtime."
+          ],
+          "tests": [
+            "Local fixture 6 job, max active <=3; tất cả có kết quả hoặc cancellation.",
+            "Cancel khi queue đầy không deadlock; go test -race nếu môi trường hỗ trợ; timeout đúng."
+          ],
+          "screens": [
+            {
+              "name": "Đang chạy",
+              "head": "monitor check --workers 3",
+              "panels": [
+                {
+                  "title": "BATCH #01",
+                  "rows": [
+                    [
+                      "Active",
+                      "3 / 3"
+                    ],
+                    [
+                      "Completed",
+                      "3 / 6"
+                    ],
+                    [
+                      "bar:50"
+                    ],
+                    [
+                      "Pending",
+                      "3"
+                    ],
+                    [
+                      "~Waiting for workers…"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 240
+        },
+        {
+          "ver": "1.0",
+          "title": "Realtime dashboard",
+          "book": "Ôn Ch. 12 tr. 299–306, 309–313; Ch. 13 tr. 324–327; Ch. 14 tr. 358–368. Đọc thêm Bubble Tea commands/timers.",
+          "docs": [
+            "cmd",
+            "examples",
+            "spinner",
+            "progress",
+            "table",
+            "ctx",
+            "time",
+            "fullscreen",
+            "spinExample"
+          ],
+          "lab": [
+            "Demo tea.Tick / message sau 1s, spinner tick, custom result message; xác nhận Update không block khi Cmd đang chạy.",
+            "Mô phỏng batch kết quả; chỉ lên lịch batch sau khi batch trước hoàn thành; xử lý message cũ bằng batch ID.",
+            "Tạo batch cũ hoàn tất sau khi đổi danh sách URL."
+          ],
+          "build": [
+            "Refresh mỗi 10s sau kết thúc batch trước, r refresh khi idle; hiển thị health, status, last latency, uptime theo số lần check, loading và lỗi.",
+            "Dùng Cmd chạy batch ngoài Update, trả immutable result/message; q hủy context và shutdown; không nhân worker mỗi tick.",
+            "Bỏ message sai batch ID. Hiển thị min/mean/max/p95 của 20 lần thành công gần nhất theo endpoint, p95 lấy hạng làm tròn lên."
+          ],
+          "ui": [
+            "Bubble Tea Cmd, Msg, Init, Tick; Bubbles spinner/table/progress; Lip Gloss header, status chips, footer; loading/error/idle states. Bảng cập nhật từ Model, không từ goroutine.",
+            "80×24: bảng 65%, summary 35%; header trạng thái LIVE/CHECKING, footer refresh/cancel; khi hẹp xếp dọc."
+          ],
+          "tests": [
+            "Không chồng batch, 3 concurrency; refresh manual không tạo batch kép.",
+            "q hủy, không treo; uptime đúng (2/3=66.7%); spinner không làm UI đứng.",
+            "Mẫu 1..20 ms cho 1/10.5/20/19 ms. Chưa có mẫu hiển thị —. Kết quả cũ không ghi đè batch mới."
+          ],
+          "screens": [
+            {
+              "name": "Dashboard",
+              "head": "API MONITOR • LIVE",
+              "panels": [
+                {
+                  "title": "ENDPOINTS",
+                  "rows": [
+                    [
+                      "SERVICE",
+                      "STATE",
+                      "LATENCY"
+                    ],
+                    [
+                      ">health",
+                      "!UP 200",
+                      "12ms"
+                    ],
+                    [
+                      "report",
+                      "× DOWN 500",
+                      "20ms"
+                    ],
+                    [
+                      "slow",
+                      "~TIMEOUT",
+                      "2s"
+                    ]
+                  ]
+                },
+                {
+                  "title": "BATCH",
+                  "rows": [
+                    [
+                      "Available",
+                      "1 / 3"
+                    ],
+                    [
+                      "bar:33"
+                    ],
+                    [
+                      "Next refresh",
+                      "08s"
+                    ],
+                    [
+                      "Workers",
+                      "3 max"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "r refresh · q stop"
+            },
+            {
+              "name": "Đang kiểm tra",
+              "head": "API MONITOR • CHECKING",
+              "panels": [
+                {
+                  "title": "ENDPOINTS",
+                  "rows": [
+                    [
+                      "health",
+                      "!UP 200"
+                    ],
+                    [
+                      "report",
+                      "~Checking"
+                    ],
+                    [
+                      "slow",
+                      "~Checking"
+                    ]
+                  ]
+                },
+                {
+                  "title": "PROGRESS",
+                  "rows": [
+                    [
+                      "⠋ Checking 3 endpoints"
+                    ],
+                    [
+                      "1 / 3"
+                    ],
+                    [
+                      "bar:33"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "q cancel"
+            },
+            {
+              "name": "Chi tiết",
+              "head": "API MONITOR • REPORT",
+              "panels": [
+                {
+                  "title": "HISTORY",
+                  "rows": [
+                    [
+                      "Total checks",
+                      "3"
+                    ],
+                    [
+                      "Successful",
+                      "2"
+                    ],
+                    [
+                      "Uptime",
+                      "66.7%"
+                    ],
+                    [
+                      "Last error",
+                      "HTTP 500"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "Esc back"
+            }
+          ],
+          "minutes": 210
+        }
+      ],
+      "slug": "05-monitor"
+    },
+    {
+      "project": "Task Management API",
+      "title": "Backend",
+      "goal": "Dùng lại Task của stage 03, tách HTTP khỏi logic và thử nhiều storage.",
+      "scope": "Chỉ bind 127.0.0.1. Dữ liệu thử riêng, không triển khai public.",
+      "alternate": "API quản lý issue có project, version và giao dịch tương đương.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "HTTP contract",
+          "minutes": 240,
+          "book": "Ch. 7 tr. 157–178, Ch. 12 tr. 313–317, Ch. 13 tr. 327–347, Ch. 15 tr. 402–405.",
+          "docs": [
+            "http",
+            "httptest",
+            "json",
+            "sync"
+          ],
+          "lab": [
+            "Dùng httptest cho GET /health và JSON sai. Thử hai request cùng tạo task trong RAM.",
+            "Đối chiếu PATCH bỏ qua done với gửi done=false."
+          ],
+          "build": [
+            "Tái dùng ID/title/done. Thêm projectID và version khởi tạo 1. Dùng project mẫu #1. POST và GET /tasks, GET/PATCH/DELETE /tasks/{id}.",
+            "Bảo vệ RAM store. Giới hạn body 64 KiB, từ chối title trắng, ID sai, JSON thừa. Ghi log method, path, status và duration qua middleware."
+          ],
+          "ui": [
+            "Trả JSON trừ 204. Log bỏ body, lỗi có mã và tên trường."
+          ],
+          "tests": [
+            "POST hợp lệ 201, đọc và sửa 200, xóa 204 rồi đọc 404. Sai JSON 400, body quá lớn 413.",
+            "Hai POST đồng thời có ID riêng. PATCH chỉ đổi title giữ nguyên done. Chạy race test khi hỗ trợ."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Task Management API · 0.1",
+              "panels": [
+                {
+                  "title": "POST /tasks",
+                  "rows": [
+                    [
+                      "{\"projectID\":1,\"title\":\"Build\"}"
+                    ],
+                    [
+                      "!201 Created"
+                    ],
+                    [
+                      "id=1   done=false   version=1"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Task Management API · 0.1",
+              "panels": [
+                {
+                  "title": "PATCH /tasks/1",
+                  "rows": [
+                    [
+                      "{\"title\":\" \"}"
+                    ],
+                    [
+                      "× 400 invalid_title"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "0.2",
+          "title": "SQLite và truy vấn",
+          "minutes": 270,
+          "book": "Ch. 10 tr. 234–251, Ch. 14 tr. 349–368, Ch. 15 tr. 373–382, 397–406.",
+          "docs": [
+            "sql",
+            "sqlite",
+            "db",
+            "httptest",
+            "ctx"
+          ],
+          "lab": [
+            "Dùng DB tạm, chạy migration hai lần. Thử title có dấu nháy, đóng rows và kiểm tra lỗi khi duyệt.",
+            "Tạo 3 task rồi so sánh trang 1 và 2 với pageSize=2."
+          ],
+          "build": [
+            "Tạo projects và tasks quan hệ 1–n, kiểm tra project tồn tại. Thêm POST /projects. Thay RAM bằng SQLite qua interface của nơi gọi.",
+            "Truy vấn tham số hóa kèm context. Lọc projectID, done, sắp ID tăng trước phân trang, page≥1 và pageSize 1..100."
+          ],
+          "ui": [
+            "Hiện page, total sau lọc và items. Giữ nguyên contract stage trước."
+          ],
+          "tests": [
+            "Cùng bộ test chạy với RAM và DB tạm. Restart giữ title O’Reilly và trạng thái. Không tồn tại trả 404.",
+            "ID 1,2,3 → [1,2] và [3]. page=0 trả 400. Trang vượt cuối trả items rỗng. Migration lặp không mất dữ liệu."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Task Management API · 0.2",
+              "panels": [
+                {
+                  "title": "GET /tasks?projectID=1&page=2&pageSize=2",
+                  "rows": [
+                    [
+                      "!200 OK"
+                    ],
+                    [
+                      "page 2   total 3"
+                    ],
+                    [
+                      "#3  Ship"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Task Management API · 0.2",
+              "panels": [
+                {
+                  "title": "GET /tasks?page=0",
+                  "rows": [
+                    [
+                      "× 400 invalid_page"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "0.3",
+          "title": "Transaction và xung đột",
+          "minutes": 240,
+          "book": "Ch. 9 tr. 208–218, Ch. 13 tr. 337–347, Ch. 14 tr. 358–368, Ch. 15 tr. 402–408.",
+          "docs": [
+            "tx",
+            "sql",
+            "ctx",
+            "signal"
+          ],
+          "lab": [
+            "Giả lập lỗi sau lần ghi đầu, đọc lại bằng kết nối khác sau rollback.",
+            "Hai client đọc version 1 rồi gửi hai lần sửa khác nhau."
+          ],
+          "build": [
+            "Thêm POST /tasks/move chuyển cả nhóm sang project khác trong một transaction. Với PATCH yêu cầu version, update có điều kiện và tăng version.",
+            "Truyền context xuống SQL. Dừng nhận request khi shutdown, chờ tối đa 3s rồi hủy tác vụ còn lại."
+          ],
+          "ui": [
+            "Phân biệt conflict, missing và lỗi nội bộ. Chỉ báo thành công sau commit."
+          ],
+          "tests": [
+            "Chuyển [1,999] thất bại → task 1 còn ở project cũ. [1,2] hợp lệ → cả hai đổi và tăng version.",
+            "Hai PATCH v1 → một 200 v2, một 409. Hủy giữa transaction không ghi dở. Shutdown không treo."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Task Management API · 0.3",
+              "panels": [
+                {
+                  "title": "PATCH #1 · client A",
+                  "rows": [
+                    [
+                      "!200 · version 2"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Task Management API · 0.3",
+              "panels": [
+                {
+                  "title": "PATCH #1 · client B",
+                  "rows": [
+                    [
+                      "× 409 conflict"
+                    ],
+                    [
+                      "reload before editing"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "1.0",
+          "title": "TUI client (tùy chọn)",
+          "minutes": 180,
+          "book": "Ch. 13 tr. 336–337, Ch. 14 tr. 358–368.",
+          "docs": [
+            "cmd",
+            "input",
+            "list",
+            "http"
+          ],
+          "lab": [
+            "Thử Cmd khi server tắt và khi server chậm.",
+            "Đổi focus trong form rồi gửi Esc."
+          ],
+          "build": [
+            "Dùng lại danh sách stage 03, tải qua HTTP. Cho thêm, sửa, lọc và xóa có xác nhận.",
+            "Chống gửi trùng, giữ bản nháp khi conflict, cho tải lại."
+          ],
+          "ui": [
+            "Hiện loading, retry và lỗi ngay trong form."
+          ],
+          "tests": [
+            "Server tắt → retry sau restart tải lại được. Esc không gửi PATCH.",
+            "Nhấn lưu hai lần chỉ có một request. 409 giữ nội dung nhập."
+          ],
+          "optional": true,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Task Management API · 1.0",
+              "panels": [
+                {
+                  "title": "Tasks · online",
+                  "rows": [
+                    [
+                      "> #1  Build",
+                      "Todo"
+                    ],
+                    [
+                      "  #2  Test",
+                      "Done"
+                    ],
+                    [
+                      "a add   e edit   r reload"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Task Management API · 1.0",
+              "panels": [
+                {
+                  "title": "Draft preserved",
+                  "rows": [
+                    [
+                      "× conflict"
+                    ],
+                    [
+                      "r reload"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        }
+      ],
+      "slug": "06-api"
+    },
+    {
+      "project": "Live DevTree",
+      "title": "Hiệu năng",
+      "goal": "Đo và cải tiến scanner stage 04, tái dùng cancellation stage 05.",
+      "scope": "Chỉ theo dõi cây thử, không ghi nội dung file.",
+      "alternate": "Theo dõi kích thước cache của một ứng dụng thử.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "Baseline và profiling",
+          "minutes": 180,
+          "book": "Ch. 6 tr. 130–141, Ch. 15 tr. 384–397.",
+          "docs": [
+            "bench",
+            "prof",
+            "test"
+          ],
+          "lab": [
+            "Tạo cây cố định 100 và 10.000 mục. Đặt bước dựng cây ngoài vùng đo.",
+            "Đo bản sort và heap với cùng N=10. Thay đổi độ sâu khi giữ tổng số node."
+          ],
+          "build": [
+            "Viết benchmark lặp 5 lần với benchmem. Lưu OS, CPU, Go, dữ liệu và kết quả gốc.",
+            "Đọc CPU và heap profile, chọn một điểm tốn chi phí. Thử một thay đổi, đo lại trên cùng fixture."
+          ],
+          "ui": [
+            "Bảng gồm phiên bản, n, ns/op, B/op và allocs/op. Ghi số đo thật."
+          ],
+          "tests": [
+            "Hai thuật toán cho cùng danh sách và thứ tự. Đủ 2 cỡ × 2 thuật toán × 5 mẫu.",
+            "Chỉ ra điểm nóng và chi phí đánh đổi. Chấp nhận kết quả chậm hơn nếu giải thích và hoàn nguyên tối ưu vô ích."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Live DevTree · 0.1",
+              "panels": [
+                {
+                  "title": "benchmark · mẫu bố cục",
+                  "rows": [
+                    [
+                      "n",
+                      "algorithm",
+                      "ns/op",
+                      "B/op"
+                    ],
+                    [
+                      "100",
+                      "sort",
+                      "…",
+                      "…"
+                    ],
+                    [
+                      "10000",
+                      "heap",
+                      "…",
+                      "…"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Live DevTree · 0.1",
+              "panels": [
+                {
+                  "title": "validation",
+                  "rows": [
+                    [
+                      "× top mismatch"
+                    ],
+                    [
+                      "reject optimization"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "0.2",
+          "title": "Quét có thể hủy",
+          "minutes": 210,
+          "book": "Ch. 12 tr. 287–318, Ch. 14 tr. 358–368, Ch. 15 tr. 406–408.",
+          "docs": [
+            "sync",
+            "ctx",
+            "race"
+          ],
+          "lab": [
+            "Thử 1 và 4 worker, chặn collector rồi hủy. Theo dõi số worker bắt đầu, kết thúc.",
+            "So sánh chi phí phiên bản tuần tự và song song trên cùng cây."
+          ],
+          "build": [
+            "Giới hạn 4 tác vụ đọc metadata. Một nơi hợp nhất kết quả, giữ thứ tự xác định.",
+            "Hỗ trợ hủy khi gửi job hoặc nhận kết quả, không thay snapshot hoàn chỉnh bằng bản bị hủy."
+          ],
+          "ui": [
+            "Hiển thị tiến độ và trạng thái cancelled tách biệt với partial."
+          ],
+          "tests": [
+            "Tổng byte và top N giống bản tuần tự. Active tối đa 4, về 0 sau hủy trên fixture có thể ngắt.",
+            "Hủy khi queue đầy rồi quét lại thành công. Ghi kết quả race hoặc lý do môi trường chưa hỗ trợ."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Live DevTree · 0.2",
+              "panels": [
+                {
+                  "title": "scan #8",
+                  "rows": [
+                    [
+                      "workers 4/4"
+                    ],
+                    [
+                      "files 230",
+                      "1000"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Live DevTree · 0.2",
+              "panels": [
+                {
+                  "title": "cancelled #8",
+                  "rows": [
+                    [
+                      "workers 0/4"
+                    ],
+                    [
+                      "showing snapshot #7"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "1.0",
+          "title": "Theo dõi thay đổi",
+          "minutes": 240,
+          "book": "Ch. 12 tr. 299–317, Ch. 13 tr. 324–327, Ch. 14 tr. 358–368.",
+          "docs": [
+            "watch",
+            "time",
+            "cmd",
+            "ctx"
+          ],
+          "lab": [
+            "Gửi chuỗi event giả tại 0, 50, 90 ms với đồng hồ kiểm soát được.",
+            "Thêm thư mục con sau lúc khởi động rồi đổi tên file trong đó."
+          ],
+          "build": [
+            "Gộp thay đổi sau 200 ms yên lặng, tối đa một lần quét đang chạy. Nếu có sự kiện khi quét, lên lịch lại.",
+            "Cập nhật watcher cho thư mục mới. Hỗ trợ rescan khi mất sự kiện, đóng watcher khi thoát."
+          ],
+          "ui": [
+            "Giữ selection theo path hoặc về cha hợp lệ. Hiện lần quét cuối, cảnh báo và phím r."
+          ],
+          "tests": [
+            "Ba event giả tạo đúng 1 lần quét ở 290 ms. Thêm 100 B rồi xóa trả lại tổng cũ.",
+            "Đổi tên, xóa mục đang chọn không panic. Thoát khi chờ timer không còn watcher hoặc worker."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Live DevTree · 1.0",
+              "panels": [
+                {
+                  "title": "demo/ · watching",
+                  "rows": [
+                    [
+                      "> src/",
+                      "100 B"
+                    ],
+                    [
+                      "README.md",
+                      "20 B"
+                    ],
+                    [
+                      "total 120 B"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Live DevTree · 1.0",
+              "panels": [
+                {
+                  "title": "watch interrupted",
+                  "rows": [
+                    [
+                      "~ snapshot stale"
+                    ],
+                    [
+                      "r rescan"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        }
+      ],
+      "slug": "07-live"
+    },
+    {
+      "title": "Cá nhân hóa & capstone",
+      "project": "Git Worktree Manager",
+      "goal": "Build một công cụ dùng hằng ngày cho workflow nhiều worktree/AI của bạn.",
+      "scope": "Chỉ repo thử riêng trước; read-only MVP, tạo worktree sau xác nhận là tùy chọn; không remove/force/exec shell input.",
+      "alternate": "Local dev dashboard hoặc project launcher.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "Đọc worktree",
+          "book": "Ch. 10 tr. 234–238: tổ chức module; Ch. 9 tr. 210–217: wrapping; Ch. 14 tr. 358–368: timeout. os/exec không có mục riêng, đọc docs. Ch. 15 tr. 386–393.",
+          "docs": [
+            "exec",
+            "ctx",
+            "gitwt",
+            "strings",
+            "test",
+            "fuzz"
+          ],
+          "lab": [
+            "Chạy git worktree list --porcelain -z trên repo test; quan sát record và NUL delimiter, detached HEAD.",
+            "Dùng exec.CommandContext với args riêng và Dir/ -C; mock parser bằng fixture chứa path có dấu cách.",
+            "Fuzz parser với record thiếu NUL, path Unicode, record bị cắt và field chưa biết."
+          ],
+          "build": [
+            "wt list --repo PATH; parse worktree path, HEAD, branch hoặc detached; hỗ trợ locked/prunable như trạng thái đọc.",
+            "Git exit lỗi báo kèm context, không shell concat, timeout hữu hạn.",
+            "Lưu fixture regression cho lỗi parse."
+          ],
+          "ui": [
+            "CLI bảng path/branch/head, trạng thái detached/locked; đường dài wrap hoặc cắt."
+          ],
+          "tests": [
+            "2 worktree hiện đúng; path có space và detached HEAD parse chuẩn; repo sai báo lỗi.",
+            "Không mutation Git.",
+            "Input hỏng trả lỗi hoặc kết quả được đánh dấu thiếu, không panic. Fixture đúng giữ nguyên path."
+          ],
+          "screens": [
+            {
+              "name": "Danh sách",
+              "head": "wt list --repo ./demo",
+              "panels": [
+                {
+                  "title": "WORKTREES",
+                  "rows": [
+                    [
+                      "BRANCH",
+                      "PATH",
+                      "HEAD"
+                    ],
+                    [
+                      "main",
+                      "./demo",
+                      "a12bc3"
+                    ],
+                    [
+                      "feature",
+                      "../demo-feature",
+                      "f22ad1"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 120
+        },
+        {
+          "ver": "0.2",
+          "title": "Status & background refresh",
+          "book": "Ôn Ch. 12 tr. 289–309, 313–317; Ch. 14 tr. 358–368; Ch. 15 tr. 380–382, 406–408.",
+          "docs": [
+            "gitstatus",
+            "exec",
+            "ctx",
+            "sync",
+            "race",
+            "test"
+          ],
+          "lab": [
+            "Parse git status --porcelain=v1 -z fixture: modified, staged, untracked và rename (hai path); giữ dữ liệu raw nếu chưa parse hỗ trợ đầy đủ.",
+            "Tái dùng 3-worker pool từ API Monitor để refresh; thử Git error tại một worktree."
+          ],
+          "build": [
+            "Hiển thị clean/dirty, nhóm staged/unstaged/untracked, số file thay đổi; lỗi từng worktree độc lập, timeout.",
+            "Refresh theo yêu cầu; dữ liệu kết quả có timestamp; không tự update repo."
+          ],
+          "ui": [
+            "CLI status table + detail selected path; chuẩn bị model data cho TUI."
+          ],
+          "tests": [
+            "Thêm file untracked → dirty; commit rồi clean nếu không còn thay đổi.",
+            "Rename không đếm nhầm, git lỗi không làm mất kết quả khác; không quá 3 subprocess đồng thời."
+          ],
+          "screens": [
+            {
+              "name": "Status",
+              "head": "wt status",
+              "panels": [
+                {
+                  "title": "WORKTREES",
+                  "rows": [
+                    [
+                      "BRANCH",
+                      "STATUS",
+                      "FILES"
+                    ],
+                    [
+                      "main",
+                      "!CLEAN",
+                      "0"
+                    ],
+                    [
+                      "feature",
+                      "~DIRTY",
+                      "3"
+                    ]
+                  ]
+                },
+                {
+                  "title": "FEATURE",
+                  "rows": [
+                    [
+                      "M",
+                      "main.go"
+                    ],
+                    [
+                      "??",
+                      "notes.md"
+                    ],
+                    [
+                      "A",
+                      "test.go"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ],
+          "minutes": 180
+        },
+        {
+          "ver": "0.3",
+          "title": "TUI nhiều panel",
+          "book": "Ôn Ch. 7 tr. 157–170, Ch. 12–14 phần đã học. Không cần thêm chương sách mới.",
+          "docs": [
+            "tea",
+            "cmd",
+            "examples",
+            "list",
+            "table",
+            "view",
+            "key",
+            "help",
+            "lip",
+            "compose"
+          ],
+          "lab": [
+            "Demo 3 panels; Tab đổi focus, border focus, phím riêng cho mỗi panel; thử 40 cột và 80 cột.",
+            "Tạo Cmd refresh returning result; giữ selection theo canonical worktree path nếu sort/refresh.",
+            "Nạp hai repo trùng tên ở hai đường dẫn khác nhau."
+          ],
+          "build": [
+            "Panel worktrees, changed files, info/detail; ↑↓ chọn; Tab focus, r refresh, q quit; loading/empty/error; resize; selected worktree detail.",
+            "Read-only, không stage/commit/reset; không hiển thị trạng thái AI giả (chỉ Git state).",
+            "Đọc danh sách repo từ JSON, lọc theo repo hoặc branch. Giới hạn 3 process trên toàn bộ repo."
+          ],
+          "ui": [
+            "Bubble Tea Msg/Cmd + WindowSizeMsg; Bubbles list/table/viewport/key/help; Lip Gloss layout/primitives và màu; event routing theo focus. Tái sử dụng kỹ thuật giai đoạn 3–5.",
+            "80×24: worktree ~35%, detail ~65%, changed-file list có thể là panel dưới; khi hẹp dùng screen chuyển bằng Tab."
+          ],
+          "tests": [
+            "Tab luân chuyển focus; r không block UI/không chồng refresh; giữ selection khi refresh.",
+            "Thử 80×24 và 40×20, repo không worktree bổ sung, detached/locked.",
+            "Repo A lỗi vẫn thấy repo B. Xóa filter giữ đúng worktree theo path, không theo index."
+          ],
+          "screens": [
+            {
+              "name": "Dashboard",
+              "head": "WORKTREE LAB • demo",
+              "panels": [
+                {
+                  "title": "WORKTREES",
+                  "rows": [
+                    [
+                      ">❯ main",
+                      "!clean"
+                    ],
+                    [
+                      " feature/ticket-42",
+                      "~3 changes"
+                    ],
+                    [
+                      " fix/report",
+                      "!clean"
+                    ]
+                  ]
+                },
+                {
+                  "title": "DETAIL · main",
+                  "rows": [
+                    [
+                      "Path",
+                      "~/dev/demo"
+                    ],
+                    [
+                      "HEAD",
+                      "a12bc3"
+                    ],
+                    [
+                      "Branch",
+                      "main"
+                    ],
+                    [
+                      "!No changes"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "Tab focus · ↑↓ navigate · r refresh · q quit"
+            },
+            {
+              "name": "Worktree thay đổi",
+              "head": "WORKTREE LAB • feature/ticket-42",
+              "panels": [
+                {
+                  "title": "WORKTREES",
+                  "rows": [
+                    [
+                      " main",
+                      "!clean"
+                    ],
+                    [
+                      ">❯ feature/ticket-42",
+                      "~dirty"
+                    ]
+                  ]
+                },
+                {
+                  "title": "CHANGED FILES",
+                  "rows": [
+                    [
+                      "M",
+                      "src/main.go"
+                    ],
+                    [
+                      "A",
+                      "src/main_test.go"
+                    ],
+                    [
+                      "??",
+                      "notes.md"
+                    ]
+                  ]
+                },
+                {
+                  "title": "DETAIL",
+                  "rows": [
+                    [
+                      "Branch",
+                      "feature/ticket-42"
+                    ],
+                    [
+                      "Staged",
+                      "1"
+                    ],
+                    [
+                      "Unstaged",
+                      "1"
+                    ],
+                    [
+                      "Untracked",
+                      "1"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "Tab focus · r refresh"
+            },
+            {
+              "name": "Đang refresh",
+              "head": "WORKTREE LAB",
+              "panels": [
+                {
+                  "title": "STATUS",
+                  "rows": [
+                    [
+                      "⠋ Refreshing 3 worktrees"
+                    ],
+                    [
+                      "bar:33"
+                    ],
+                    [
+                      "~Previous result retained"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "q cancel"
+            }
+          ],
+          "minutes": 240
+        },
+        {
+          "ver": "1.0",
+          "title": "Form tạo worktree (tùy chọn)",
+          "book": "Ôn Ch. 9 tr. 203–217; Ch. 11 tr. 281–284: build info/cross-build; Ch. 15 tr. 373–380: fixtures. Git và Huh ngoài sách.",
+          "docs": [
+            "huh",
+            "gitwt",
+            "exec",
+            "ctx",
+            "test",
+            "cobra"
+          ],
+          "lab": [
+            "Demo Huh Input/Confirm với validate branch/path, hoặc tự làm form Bubbles; đọc worktree add, xác minh lệnh trên repo test.",
+            "Test Cancel không gọi Git; validate path không tồn tại, branch mới không trùng, không dùng -f/-B."
+          ],
+          "build": [
+            "n mở form tạo branch mới/path; preview args; chọn Create/Cancel mặc định Cancel; xác nhận mới gọi Git; reload sau success, show lỗi/stderr.",
+            "Build binary và README hướng dẫn chạy. Không hỗ trợ xóa/force ở MVP; Cobra tùy chọn nếu nhiều subcommand."
+          ],
+          "ui": [
+            "Huh form, Input, Confirm, validation, integration với v2 nếu phù hợp; hoặc Bubbles textinput+modal. Focus rõ, Enter confirm, Esc cancel, loading state. Không cần popup nổi thật.",
+            "Form một cột, preview lệnh bên dưới, Cancel mặc định; chuyển về dashboard sau khi thao tác thành công."
+          ],
+          "tests": [
+            "Cancel không mutate; branch/path trùng báo lỗi; path chứa space chạy đúng; lệnh dùng args riêng.",
+            "Thử trên repo sandbox; tạo hợp lệ nhìn thấy trong dashboard; build chạy ngoài IDE."
+          ],
+          "screens": [
+            {
+              "name": "Tạo mới",
+              "head": "WORKTREE LAB • NEW",
+              "panels": [
+                {
+                  "title": "CREATE WORKTREE",
+                  "rows": [
+                    [
+                      "Branch",
+                      "feature/ticket-43▌"
+                    ],
+                    [
+                      "Path",
+                      "../demo-ticket43"
+                    ],
+                    [
+                      "Base",
+                      "main"
+                    ]
+                  ]
+                },
+                {
+                  "title": "COMMAND PREVIEW",
+                  "rows": [
+                    [
+                      "git worktree add -b feature/ticket-43 ../demo-ticket43 main"
+                    ],
+                    [
+                      ">Cancel",
+                      "Create"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "Tab field · Enter confirm · Esc cancel"
+            },
+            {
+              "name": "Kết quả",
+              "head": "WORKTREE LAB",
+              "panels": [
+                {
+                  "title": "WORKTREES",
+                  "rows": [
+                    [
+                      " main",
+                      "!clean"
+                    ],
+                    [
+                      " feature/ticket-42",
+                      "~dirty"
+                    ],
+                    [
+                      ">❯ feature/ticket-43",
+                      "!clean"
+                    ]
+                  ]
+                },
+                {
+                  "title": "STATUS",
+                  "rows": [
+                    [
+                      "!Created successfully"
+                    ],
+                    [
+                      "Path",
+                      "../demo-ticket43"
+                    ]
+                  ]
+                }
+              ],
+              "foot": "r refresh · q quit"
+            }
+          ],
+          "minutes": 180,
+          "optional": true
+        }
+      ],
+      "slug": "08-git"
+    },
+    {
+      "project": "Developer Workspace Manager",
+      "title": "Tích hợp terminal",
+      "goal": "Kết hợp Git, cây sống và phiên terminal trong một workspace.",
+      "scope": "Chạy trên hệ điều hành đích đã chọn. Windows dùng ConPTY, Unix dùng PTY. Chỉ thử với thư mục sandbox.",
+      "alternate": "Workspace chỉ dùng repo Git thử và terminal cục bộ.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "Workspace và subprocess",
+          "minutes": 210,
+          "book": "Ch. 9 tr. 210–217, Ch. 13 tr. 319–324, Ch. 14 tr. 358–368.",
+          "docs": [
+            "exec",
+            "io",
+            "signal",
+            "ctx"
+          ],
+          "lab": [
+            "Dùng process thử in stdout và stderr lớn đồng thời, thoát mã 7. Đọc cả hai luồng đến EOF.",
+            "Truyền path có khoảng trắng qua đối số riêng. Hủy process đang đợi."
+          ],
+          "build": [
+            "Chọn worktree để mở cây stage 07. Khi đổi root hủy tác vụ cũ và bỏ kết quả trễ.",
+            "Mở editor cấu hình sẵn theo yêu cầu, truyền argv riêng. Thu exit code và giới hạn log hiển thị."
+          ],
+          "ui": [
+            "Repo, nhánh, cây và trạng thái process cùng chỉ về một root."
+          ],
+          "tests": [
+            "Đổi A → B trong lúc quét A chỉ hiển thị B. Lỗi editor không đóng app.",
+            "Process thử không kẹt pipe, ghi đúng mã 7 và phân biệt stderr. Hủy xong thu hồi process."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Developer Workspace Manager · 0.1",
+              "panels": [
+                {
+                  "title": "Repos / Files",
+                  "rows": [
+                    [
+                      "> demo",
+                      "src/"
+                    ],
+                    [
+                      "main",
+                      "README.md"
+                    ],
+                    [
+                      "e editor   t terminal"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Developer Workspace Manager · 0.1",
+              "panels": [
+                {
+                  "title": "Editor",
+                  "rows": [
+                    [
+                      "× executable missing"
+                    ],
+                    [
+                      "workspace active"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "0.2",
+          "title": "Phiên terminal",
+          "minutes": 360,
+          "book": "Ch. 13 tr. 319–324, Ch. 14 tr. 358–368. Đọc tài liệu PTY đúng nền tảng trước khi triển khai.",
+          "docs": [
+            "pseudo",
+            "pty",
+            "ansi",
+            "io"
+          ],
+          "lab": [
+            "So sánh pipe và terminal tương tác bằng lệnh xem thư mục hiện tại. Thử thay đổi số cột.",
+            "Thử đóng shell trước rồi đóng giao diện trước. Theo dõi handle và goroutine đọc."
+          ],
+          "build": [
+            "Khởi tạo một shell tại root đã chọn. Dùng thành phần mô phỏng terminal phù hợp để hiển thị ký tự, cursor và màu.",
+            "Truyền input chỉ khi terminal có focus. Đồng bộ resize, đóng phiên và thu hồi tài nguyên."
+          ],
+          "ui": [
+            "Phân biệt phím gửi shell với phím chuyển focus. Luôn có đường quay lại cây."
+          ],
+          "tests": [
+            "Đường dẫn có dấu cách mở đúng cwd. Resize 100×30 → 60×20, shell nhận kích thước vùng terminal mới.",
+            "Gõ q ở shell không thoát app. Exit trả focus về cây. Mở/đóng 5 lần không còn process phiên cũ."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Developer Workspace Manager · 0.2",
+              "panels": [
+                {
+                  "title": "Files / Terminal",
+                  "rows": [
+                    [
+                      "src/",
+                      "PS C:\\demo>"
+                    ],
+                    [
+                      "README.md",
+                      "echo ready"
+                    ],
+                    [
+                      "",
+                      "!ready"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Developer Workspace Manager · 0.2",
+              "panels": [
+                {
+                  "title": "session ended",
+                  "rows": [
+                    [
+                      "exit 0"
+                    ],
+                    [
+                      "focus: files"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "1.0",
+          "title": "Tích hợp và phục hồi",
+          "minutes": 240,
+          "book": "Ch. 7 tr. 154–178, Ch. 12 tr. 299–317, Ch. 15 tr. 397–408.",
+          "docs": [
+            "cmd",
+            "key",
+            "view",
+            "ctx",
+            "test"
+          ],
+          "lab": [
+            "Phát message refresh và resize xen kẽ khi terminal có focus.",
+            "Xóa worktree thử khỏi cấu hình trong lúc còn phiên mở."
+          ],
+          "build": [
+            "Ghép ba vùng repo, cây và terminal. Khi đổi root yêu cầu đóng phiên hiện tại hoặc hủy chuyển.",
+            "Khôi phục root hợp lệ gần nhất từ cấu hình. Khi thoát dừng watcher, tiến trình và worker theo thứ tự."
+          ],
+          "ui": [
+            "Tab chuyển vùng ngoài shell, có phím thoát focus riêng. Dưới 80 cột dùng một vùng mỗi lần."
+          ],
+          "tests": [
+            "Cancel đổi root giữ nguyên shell và cây. Xác nhận mới chuyển, không đưa input sang shell cũ.",
+            "Mất root vẫn chọn được repo khác. Kiểm tra 120×35 và 40×20, thoát lúc refresh không treo."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Developer Workspace Manager · 1.0",
+              "panels": [
+                {
+                  "title": "Workspace · demo",
+                  "rows": [
+                    [
+                      "Repos",
+                      "Files",
+                      "Terminal"
+                    ],
+                    [
+                      "> demo",
+                      "src/",
+                      "PS demo>"
+                    ],
+                    [
+                      " tools",
+                      "main.go",
+                      "git status"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Developer Workspace Manager · 1.0",
+              "panels": [
+                {
+                  "title": "Switch workspace?",
+                  "rows": [
+                    [
+                      "~ Close session in demo?"
+                    ],
+                    [
+                      "> Cancel",
+                      "Close and switch"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        }
+      ],
+      "slug": "09-workspace"
+    },
+    {
+      "project": "Product Release",
+      "title": "Phát hành",
+      "goal": "Đóng gói Workspace Manager và kiểm tra trên máy đích.",
+      "scope": "Tạo bản phát hành thử cục bộ. Chương 16 dùng module lab tách khỏi sản phẩm.",
+      "alternate": "Phát hành DevTree nếu nền tảng chưa có PTY, ghi riêng phần tích hợp còn chờ.",
+      "versions": [
+        {
+          "ver": "0.1",
+          "title": "Module và CI",
+          "minutes": 240,
+          "book": "Ch. 10 tr. 223–261, Ch. 11 tr. 263–281, Ch. 15 tr. 371–386, 405–408.",
+          "docs": [
+            "mod",
+            "build",
+            "ci",
+            "test",
+            "race"
+          ],
+          "lab": [
+            "Tạo hai module tạm dùng chung dependency khác version. Dự đoán MVS rồi kiểm tra go list -m all với workspace bật và tắt.",
+            "Thử package internal từ ngoài phạm vi, import cycle và một test lỗi có chủ ý."
+          ],
+          "build": [
+            "Tách API và internal. Thử replace, retract, vendor, version major, proxy và private module trên dữ liệu giả. Không publish.",
+            "Tạo pipeline kiểm tra fmt, vet, lint, govulncheck, test, coverage, race và integration tag. Tách cache và fixture, chạy thử local."
+          ],
+          "ui": [
+            "Mỗi bước có trạng thái, phiên bản Go và nguyên nhân thất bại."
+          ],
+          "tests": [
+            "Test lỗi chặn đóng gói. Sau sửa chạy sạch từ checkout không phụ thuộc go.work cá nhân.",
+            "Ghi được version được chọn và nguyên nhân. Test tích hợp có log riêng. Bước chưa chạy ghi pending."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Product Release · 0.1",
+              "panels": [
+                {
+                  "title": "CI local",
+                  "rows": [
+                    [
+                      "!fmt  vet  test"
+                    ],
+                    [
+                      "integration · pending"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Product Release · 0.1",
+              "panels": [
+                {
+                  "title": "CI local",
+                  "rows": [
+                    [
+                      "× TestWorkspaceRestore"
+                    ],
+                    [
+                      "package skipped"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "0.2",
+          "title": "Lab riêng · Reflect, unsafe và cgo",
+          "minutes": 300,
+          "book": "Ch. 16 tr. 409–438, thực nghiệm trong practice/labs riêng.",
+          "docs": [
+            "reflect",
+            "unsafe",
+            "binary",
+            "cgo",
+            "build"
+          ],
+          "lab": [
+            "So sánh Type/Kind của defined type, nil và typed nil. Thử giá trị settable, đọc tag, tạo struct và gọi hàm qua reflect.",
+            "Đo Sizeof/Offsetof hai thứ tự field. Đọc cùng fixture nhị phân bằng encoding/binary. Giải thích padding, endian và giới hạn field không export.",
+            "Trong module riêng, thử gọi hàm C nhỏ và so với bản Go. Ghi compiler, CGO_ENABLED và ranh giới quản lý bộ nhớ."
+          ],
+          "build": [
+            "So sánh marshaler thử nghiệm với JSON chuẩn, xử lý kind ngoài phạm vi. Ghi giới hạn tạo method và chi phí reflection.",
+            "So sánh kết quả decode trên fixture hợp lệ và thiếu byte. Chạy vet. Tách file cgo bằng build constraint, có bản thuần Go."
+          ],
+          "ui": [
+            "Bảng bằng chứng theo nền tảng. Thiếu compiler thì ghi pending cho phần cgo."
+          ],
+          "tests": [
+            "Typed nil được giải thích đúng. Input không hỗ trợ trả lỗi thay vì panic. Ghi offset thật, không hard-code kích thước máy.",
+            "Fixture ngắn trả lỗi. C và Go cho cùng kết quả trên 0, 1, 42 khi đủ toolchain. Build sản phẩm không phụ thuộc lab."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Product Release · 0.2",
+              "panels": [
+                {
+                  "title": "Lab · isolated",
+                  "rows": [
+                    [
+                      "type=Size  kind=int64"
+                    ],
+                    [
+                      "binary",
+                      "truncated → error"
+                    ],
+                    [
+                      "Go",
+                      "C",
+                      "42 = 42"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Product Release · 0.2",
+              "panels": [
+                {
+                  "title": "Toolchain",
+                  "rows": [
+                    [
+                      "~ compiler unavailable"
+                    ],
+                    [
+                      "cgo pending"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        },
+        {
+          "ver": "1.0",
+          "title": "Đóng gói và smoke test",
+          "minutes": 240,
+          "book": "Ch. 11 tr. 274–286, Ch. 15 tr. 402–408. Đối chiếu toàn bộ chương 1–16.",
+          "docs": [
+            "build",
+            "test",
+            "exec"
+          ],
+          "lab": [
+            "Thử embed help, generate metadata và build tags. Kiểm tra go version -m trên binary.",
+            "Build cho máy đích và thử cross-build thành phần portable. Ghi rõ giới hạn backend PTY và cgo."
+          ],
+          "build": [
+            "Đóng gói binary, README, license của dependency cần phân phối, cấu hình mẫu không chứa đường dẫn riêng và checksum.",
+            "Viết hướng dẫn cài, nâng cấp, rollback. Thử từ thư mục trống trên OS đích với repo giả, không phát hành công khai."
+          ],
+          "ui": [
+            "--version và --help chạy độc lập. Có bảng phân biệt đã build và đã chạy."
+          ],
+          "tests": [
+            "Kiểm tra checksum, chạy ngoài IDE, mở repo, lọc branch, refresh cây, mở/đóng terminal rồi thoát sạch.",
+            "Config lỗi có hướng phục hồi. Thay về bản trước vẫn mở được config cũ. Đối chiếu từng đề mục, bài tập và bằng chứng còn thiếu."
+          ],
+          "optional": false,
+          "screens": [
+            {
+              "name": "Kết quả",
+              "head": "Product Release · 1.0",
+              "panels": [
+                {
+                  "title": "workspace --version",
+                  "rows": [
+                    [
+                      "workspace 1.0.0",
+                      "windows-amd64"
+                    ],
+                    [
+                      "!smoke · repo  tree  shell"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            },
+            {
+              "name": "Ca biên",
+              "head": "Product Release · 1.0",
+              "panels": [
+                {
+                  "title": "Verification",
+                  "rows": [
+                    [
+                      "× checksum mismatch"
+                    ],
+                    [
+                      "installation stopped"
+                    ]
+                  ]
+                }
+              ],
+              "foot": ""
+            }
+          ]
+        }
+      ],
+      "slug": "10-release"
+    }
+  ],
+  "docs": {
+    "start": [
+      "Go tutorial: bắt đầu",
+      "https://go.dev/doc/tutorial/getting-started"
+    ],
+    "fmt": [
+      "fmt: Printf, Fscan",
+      "https://pkg.go.dev/fmt"
+    ],
+    "bufio": [
+      "bufio: Scanner",
+      "https://pkg.go.dev/bufio#Scanner"
+    ],
+    "strconv": [
+      "strconv: Atoi, ParseInt",
+      "https://pkg.go.dev/strconv"
+    ],
+    "rand": [
+      "math/rand/v2: IntN (Go ≥ 1.22)",
+      "https://pkg.go.dev/math/rand/v2#IntN"
+    ],
+    "strings": [
+      "strings: TrimSpace, Contains",
+      "https://pkg.go.dev/strings"
+    ],
+    "slice": [
+      "slices: SortFunc, Delete",
+      "https://pkg.go.dev/slices"
+    ],
+    "mods": [
+      "Go: quản lý dependency",
+      "https://go.dev/doc/modules/managing-dependencies"
+    ],
+    "lip": [
+      "Lip Gloss v2: README, styling và layout",
+      "https://github.com/charmbracelet/lipgloss"
+    ],
+    "liptable": [
+      "Lip Gloss v2: bảng tĩnh",
+      "https://pkg.go.dev/charm.land/lipgloss/v2/table"
+    ],
+    "tea": [
+      "Bubble Tea: tutorial cơ bản",
+      "https://github.com/charmbracelet/bubbletea/tree/main/tutorials/basics"
+    ],
+    "cmd": [
+      "Bubble Tea: tutorial Commands",
+      "https://github.com/charmbracelet/bubbletea/tree/main/tutorials/commands"
+    ],
+    "examples": [
+      "Bubble Tea: danh mục ví dụ",
+      "https://github.com/charmbracelet/bubbletea/tree/main/examples"
+    ],
+    "upgrade": [
+      "Bubble Tea: phân biệt v1 và v2",
+      "https://github.com/charmbracelet/bubbletea/blob/main/UPGRADE_GUIDE_V2.md"
+    ],
+    "list": [
+      "Bubbles v2: list",
+      "https://pkg.go.dev/charm.land/bubbles/v2/list"
+    ],
+    "input": [
+      "Bubbles v2: textinput",
+      "https://pkg.go.dev/charm.land/bubbles/v2/textinput"
+    ],
+    "textarea": [
+      "Bubbles v2: textarea",
+      "https://pkg.go.dev/charm.land/bubbles/v2/textarea"
+    ],
+    "table": [
+      "Bubbles v2: table",
+      "https://pkg.go.dev/charm.land/bubbles/v2/table"
+    ],
+    "view": [
+      "Bubbles v2: viewport",
+      "https://pkg.go.dev/charm.land/bubbles/v2/viewport"
+    ],
+    "key": [
+      "Bubbles v2: key",
+      "https://pkg.go.dev/charm.land/bubbles/v2/key"
+    ],
+    "help": [
+      "Bubbles v2: help",
+      "https://pkg.go.dev/charm.land/bubbles/v2/help"
+    ],
+    "spinner": [
+      "Bubbles v2: spinner",
+      "https://pkg.go.dev/charm.land/bubbles/v2/spinner"
+    ],
+    "progress": [
+      "Bubbles v2: progress",
+      "https://pkg.go.dev/charm.land/bubbles/v2/progress"
+    ],
+    "huh": [
+      "Huh: form Input, Confirm, validation",
+      "https://github.com/charmbracelet/huh"
+    ],
+    "os": [
+      "os: ReadFile, WriteFile, Rename, CreateTemp",
+      "https://pkg.go.dev/os"
+    ],
+    "flag": [
+      "flag: FlagSet",
+      "https://pkg.go.dev/flag"
+    ],
+    "json": [
+      "encoding/json: Marshal, Unmarshal, Decoder",
+      "https://pkg.go.dev/encoding/json"
+    ],
+    "errors": [
+      "errors: Is, As",
+      "https://pkg.go.dev/errors"
+    ],
+    "test": [
+      "testing: T, TempDir, Run",
+      "https://pkg.go.dev/testing"
+    ],
+    "fs": [
+      "io/fs: DirEntry, FileInfo",
+      "https://pkg.go.dev/io/fs"
+    ],
+    "path": [
+      "filepath: WalkDir, Join, Rel",
+      "https://pkg.go.dev/path/filepath"
+    ],
+    "http": [
+      "net/http: Client, Request, ServeMux",
+      "https://pkg.go.dev/net/http"
+    ],
+    "httptest": [
+      "httptest: NewServer, NewRecorder",
+      "https://pkg.go.dev/net/http/httptest"
+    ],
+    "ctx": [
+      "context: WithCancel, WithTimeout",
+      "https://pkg.go.dev/context"
+    ],
+    "sync": [
+      "sync: WaitGroup, Mutex",
+      "https://pkg.go.dev/sync"
+    ],
+    "time": [
+      "time: Since, Timer, Ticker",
+      "https://pkg.go.dev/time"
+    ],
+    "race": [
+      "Go race detector",
+      "https://go.dev/doc/articles/race_detector"
+    ],
+    "db": [
+      "Go tutorial: database/sql (ví dụ MySQL; áp dụng tương tự SQLite)",
+      "https://go.dev/doc/tutorial/database-access"
+    ],
+    "sql": [
+      "database/sql: QueryContext, ExecContext",
+      "https://pkg.go.dev/database/sql"
+    ],
+    "sqlite": [
+      "SQLite driver pure Go: modernc.org/sqlite",
+      "https://pkg.go.dev/modernc.org/sqlite"
+    ],
+    "exec": [
+      "os/exec: CommandContext",
+      "https://pkg.go.dev/os/exec"
+    ],
+    "gitwt": [
+      "Git worktree: porcelain, add",
+      "https://git-scm.com/docs/git-worktree"
+    ],
+    "gitstatus": [
+      "Git status: porcelain -z",
+      "https://git-scm.com/docs/git-status"
+    ],
+    "cobra": [
+      "Cobra: command tree (tùy chọn)",
+      "https://github.com/spf13/cobra"
+    ],
+    "io": [
+      "io: Reader, Writer, Discard",
+      "https://pkg.go.dev/io"
+    ],
+    "counter": [
+      "Ví dụ Bubble Tea v2: tutorial basics",
+      "https://github.com/charmbracelet/bubbletea/tree/main/tutorials/basics"
+    ],
+    "fullscreen": [
+      "Ví dụ fullscreen và Tick",
+      "https://github.com/charmbracelet/bubbletea/tree/main/examples/fullscreen"
+    ],
+    "spinExample": [
+      "Ví dụ spinner v2",
+      "https://github.com/charmbracelet/bubbletea/tree/main/examples/spinner"
+    ],
+    "compose": [
+      "Ví dụ composable views",
+      "https://github.com/charmbracelet/bubbletea/tree/main/examples/composable-views"
+    ],
+    "textareaExample": [
+      "Ví dụ textarea",
+      "https://github.com/charmbracelet/bubbletea/tree/main/examples/textarea"
+    ],
+    "sizes": [
+      "strconv",
+      "https://pkg.go.dev/strconv"
+    ],
+    "sort": [
+      "container/heap",
+      "https://pkg.go.dev/container/heap"
+    ],
+    "prof": [
+      "pprof",
+      "https://go.dev/blog/pprof"
+    ],
+    "bench": [
+      "testing.B",
+      "https://pkg.go.dev/testing#B"
+    ],
+    "fuzz": [
+      "Fuzzing",
+      "https://go.dev/doc/security/fuzz/"
+    ],
+    "signal": [
+      "os/signal",
+      "https://pkg.go.dev/os/signal"
+    ],
+    "watch": [
+      "fsnotify",
+      "https://github.com/fsnotify/fsnotify"
+    ],
+    "tx": [
+      "Transactions",
+      "https://go.dev/doc/database/execute-transactions"
+    ],
+    "pseudo": [
+      "ConPTY",
+      "https://learn.microsoft.com/en-us/windows/console/creating-a-pseudoconsole-session"
+    ],
+    "pty": [
+      "PTY-Unix",
+      "https://pkg.go.dev/github.com/creack/pty"
+    ],
+    "ansi": [
+      "Terminal-sequences",
+      "https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences"
+    ],
+    "ci": [
+      "GitHub-Actions",
+      "https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-go"
+    ],
+    "build": [
+      "go-build",
+      "https://pkg.go.dev/cmd/go"
+    ],
+    "reflect": [
+      "reflect",
+      "https://pkg.go.dev/reflect"
+    ],
+    "unsafe": [
+      "unsafe",
+      "https://pkg.go.dev/unsafe"
+    ],
+    "cgo": [
+      "cgo",
+      "https://pkg.go.dev/cmd/cgo"
+    ],
+    "binary": [
+      "encoding/binary",
+      "https://pkg.go.dev/encoding/binary"
+    ],
+    "make": [
+      "GNU-Make",
+      "https://www.gnu.org/software/make/manual/html_node/Rules.html"
+    ],
+    "rand2": [
+      "math/rand/v2",
+      "https://pkg.go.dev/math/rand/v2"
+    ],
+    "mod": [
+      "Module-reference",
+      "https://go.dev/ref/mod"
+    ],
+    "parse": [
+      "go/parser",
+      "https://pkg.go.dev/go/parser"
+    ]
+  }
+};
+const stageLabels=DATA.stages.map(s=>s.title);
+const KEY="go-lab-v4-progress"; let state={checks:{},notes:{}};let localOK=true;
+try{const s=localStorage.getItem(KEY);if(s){const x=JSON.parse(s);if(x&&x.checks&&x.notes)state=x}}catch{localOK=false}
+function chapterReview(i){
+ const chapters=Array.from(document.querySelectorAll('#overview details')).filter(el=>el.querySelector('summary').textContent.endsWith('Stage '+String(i).padStart(2,'0')));
+ if(!chapters.length)return '';
+ return '<section class="card"><h3>Rà soát cuối stage</h3><p>Đối chiếu từng mục với bài làm, làm Exercises và ghi phần thiếu trong hồ sơ. Nếu mục nào cần kiến thức ở stage sau, ghi rõ lúc quay lại. Checklist phiên bản và kết quả chương được đánh giá riêng.</p>'+chapters.map(el=>el.outerHTML).join('')+'</section>';
+}
+let selectedStage=-1,selectedVersion=0,selectedScreen=0;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function vid(i,j){return i+"."+j}
+function items(v){return [...v.lab.map((t,k)=>["lab"+k,t]),...v.build.map((t,k)=>["build"+k,t]),...v.tests.map((t,k)=>["test"+k,t])]}
+function complete(i,j){return items(DATA.stages[i].versions[j]).every(([key])=>state.checks[vid(i,j)+"."+key]===true)&&state.checks[vid(i,j)+".read"]===true&&state.checks[vid(i,j)+".ui"]===true}
+function getNext(){for(let i=0;i<DATA.stages.length;i++){for(let j=0;j<DATA.stages[i].versions.length;j++){if(!DATA.stages[i].versions[j].optional&&!complete(i,j))return [i,j]}}return null}
+function status(){const total=DATA.stages.flatMap(s=>s.versions.filter(v=>!v.optional)).length, done=DATA.stages.reduce((sum,s,i)=>sum+s.versions.filter((v,j)=>!v.optional&&complete(i,j)).length,0);document.querySelector("#overall").textContent=done+"/"+total;document.querySelector("#sideStatus").textContent=done+"/"+total+" bắt buộc";for(const p of document.querySelectorAll("progress"))p.value=100*done/total;const n=getNext();document.querySelector("#next").textContent=n?"Checklist chưa tick: "+DATA.stages[n[0]].project+" · V"+DATA.stages[n[0]].versions[n[1]].ver+" — "+DATA.stages[n[0]].versions[n[1]].title:"Đã tick các mốc bắt buộc. Đối chiếu hồ sơ và 16 chương.";document.querySelector("#resume").disabled=!n;document.querySelector("#storage").textContent=localOK?"Tiến độ lưu trong localStorage của trình duyệt. Xuất JSON để sao lưu hoặc chuyển máy.":"Không thể lưu localStorage. Xuất JSON trước khi đóng trang.";document.querySelectorAll("[data-nav-stage]").forEach(el=>{let i=Number(el.dataset.navStage);if(i>=0)el.querySelector("small").textContent=DATA.stages[i].versions.filter((_,j)=>complete(i,j)).length+"/"+DATA.stages[i].versions.length});document.querySelectorAll("[data-vtab]").forEach(el=>el.classList.toggle("done",complete(selectedStage,Number(el.dataset.vtab))))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{localOK=false}status()}
+function check(i,j,key,t){let k=vid(i,j)+"."+key;return '<label class="check"><input type="checkbox" data-check="'+k+'" '+(state.checks[k]?"checked":"")+'><span>'+esc(t)+'</span></label>'}
+function checks(i,j,arr,prefix){return arr.map((t,k)=>check(i,j,prefix+k,t)).join("")}
+function renderScreen(s){const color=(c)=>c.startsWith("!")?"ok":c.startsWith("~")?"warn":c.startsWith("×")?"err":"";let panels=s.panels.map(p=>'<div class="term-panel"><h4>'+esc(p.title)+'</h4>'+p.rows.map(r=>r[0].startsWith("bar:")?'<div class="gauge" role="img" aria-label="'+Number(r[0].slice(4))+' phần trăm"><div style="width:'+Math.max(0,Math.min(100,Number(r[0].slice(4))))+'%"></div></div>':'<div class="term-row '+(r[0].startsWith(">")?"selected":"")+'">'+r.map(c=>'<div class="term-cell '+color(c)+'">'+esc(c.startsWith("!")||c.startsWith("~")||c.startsWith(">")?c.slice(1):c)+'</div>').join("")+'</div>').join("")+'</div>').join("");let raw=selectedStage===0;return '<div class="terminal '+(raw?"raw":"")+'"><div class="terminal-chrome"><i></i><i></i><i></i><span style="margin-left:8px">Terminal · '+esc(s.name)+'</span></div><div class="term-inner"><div class="term-title">'+esc(s.head)+'</div><div class="term-panels">'+panels+'</div>'+(s.foot?'<div class="term-foot">'+esc(s.foot)+'</div>':'')+'</div></div>'}
+function preview(v){return '<div class="tabs" role="group" aria-label="Chọn màn hình mẫu">'+v.screens.map((s,k)=>'<button data-screen="'+k+'" aria-selected="'+(k===selectedScreen)+'">'+esc(s.name)+'</button>').join("")+'</div><div id="screen">'+renderScreen(v.screens[selectedScreen])+'</div><div class="preview-label">Mô phỏng giao diện terminal bằng HTML/CSS, dữ liệu ví dụ. Các nút chọn màn hình chỉ đổi mockup, không chạy chương trình Go. Màu sắc và khoảng cách có thể khác ở terminal thật.</div>'}
+function navigate(i,j=0,scroll=true){history.replaceState(null,"",i<0?"#overview":"#stage-"+i+"-v"+j);selectedStage=i;selectedVersion=j;selectedScreen=0;document.querySelector("#overview").classList.toggle("active",i===-1);document.querySelector("#mobile").value=String(i);document.querySelectorAll("[data-nav-stage]").forEach(e=>e.classList.toggle("active",Number(e.dataset.navStage)===i));
+if(i===-1){document.querySelector("#stages").innerHTML="";status();if(scroll)window.scrollTo(0,0);return}
+const s=DATA.stages[i],v=s.versions[j];let stageDone=s.versions.filter((_,k)=>complete(i,k)).length;
+document.querySelector("#stages").innerHTML='<section class="stage active"><div class="kicker">GIAI ĐOẠN '+String(i).padStart(2,"0")+' / '+esc(s.title.toUpperCase())+'</div><div class="sectionhead"><div><h1 class="stage-title">'+esc(s.project)+'</h1><p>'+esc(s.goal)+'</p></div><span class="pill" id="stageCount">'+stageDone+'/'+s.versions.length+' gồm cả tùy chọn</span></div><div class="card" style="margin-top:0"><b>Phạm vi:</b> '+esc(s.scope)+'<p class="muted small" style="margin-bottom:0"><b>Project thay thế:</b> '+esc(s.alternate)+'</p></div><div class="tabs" aria-label="Phiên bản project">'+s.versions.map((x,k)=>'<button data-vtab="'+k+'" aria-selected="'+(k===j)+'" class="'+(complete(i,k)?"done":"")+'">V'+esc(x.ver)+' · '+esc(x.title)+'</button>').join("")+'</div><div class="card"><div class="sectionhead" style="margin:0"><div><div class="kicker">V'+esc(v.ver)+'</div><h2>'+esc(v.title)+'</h2></div><span class="pill">~'+v.minutes+' phút · '+Math.ceil(v.minutes/20)+' buổi 20p</span></div><h3>Thành phẩm mục tiêu</h3><div id="preview">'+preview(v)+'</div><div class="note small" style="margin-top:16px"><b>Lịch cho phiên bản này:</b> bắt đầu bằng đọc + mini lab; đọc trước mục 04 để biết công cụ giao diện; chia mục 03 thành các buổi theo từng checkbox; buổi cuối nghiệm thu và ghi nhật ký. Nếu một mục quá 25 phút, tách nhỏ, không nhờ AI viết hộ.</div><div class="step"><h3><span class="stepnum">01</span>Đọc sách Go đúng phần</h3><div class="source">'+esc(v.book)+'</div>'+check(i,j,"read","Đã đọc phần chỉ định và giải thích được nó liên quan thế nào đến yêu cầu phiên bản.")+'<h4 style="margin-top:14px">Tài liệu ngoài sách / API cần tra</h4><div class="docs">'+v.docs.map(k=>'<a target="_blank" rel="noopener" href="'+esc(DATA.docs[k][1])+'">'+esc(DATA.docs[k][0])+' ↗</a>').join("")+'</div></div><div class="step"><h3><span class="stepnum">02</span>Mini lab trước khi code project</h3>'+checks(i,j,v.lab,"lab")+'</div><div class="step"><h3><span class="stepnum">03</span>Yêu cầu triển khai (theo thứ tự)</h3>'+checks(i,j,v.build,"build")+'</div><div class="step"><h3><span class="stepnum">04</span>Kiến thức giao diện → chức năng</h3><ul>'+v.ui.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+check(i,j,"ui","Đã tự triển khai giao diện/output tương ứng và hiểu cách input/state/render hoạt động ở mức phiên bản này.")+'</div><div class="step"><h3><span class="stepnum">05</span>Test nghiệm thu và chuyển mốc</h3>'+checks(i,j,v.tests,"test")+'<p class="muted small">Chạy go fmt ./..., go vet ./..., go test ./... nếu có test. Tự thay một đầu vào mới; ghi lại kết quả. Không cần giống mockup từng pixel.</p></div><div class="step"><h3><span class="stepnum">06</span>Nhật ký học</h3><textarea id="notes" placeholder="Đường dẫn, dự đoán, kết quả thực, ca biến thể, gợi ý đã dùng, mục còn thiếu…" aria-label="Nhật ký phiên bản">'+esc(state.notes[vid(i,j)]||"")+'</textarea></div><div class="bottom"><button id="prev" '+((i===0&&j===0)?"disabled":"")+'>← Phiên bản trước</button><button id="nextVersion">Phiên bản tiếp theo →</button></div><p id="gate" class="small muted"></p></div></section>';
+document.querySelector('#stages').insertAdjacentHTML('beforeend',chapterReview(i));
+document.querySelectorAll("[data-vtab]").forEach(b=>b.onclick=()=>navigate(i,Number(b.dataset.vtab),false));bindScreens(v);document.querySelectorAll("[data-check]").forEach(el=>el.onchange=()=>{state.checks[el.dataset.check]=el.checked;save();gate(i,j)});document.querySelector("#notes").oninput=e=>{state.notes[vid(i,j)]=e.target.value;save()};document.querySelector("#prev").onclick=()=>j>0?navigate(i,j-1):navigate(i-1,DATA.stages[i-1].versions.length-1);document.querySelector("#nextVersion").onclick=()=>j+1<s.versions.length?navigate(i,j+1):i+1<DATA.stages.length?navigate(i+1,0):navigate(-1);status();gate(i,j);if(scroll)window.scrollTo(0,0)}
+function gate(i,j){const count=document.querySelector("#stageCount");if(count)count.textContent=DATA.stages[i].versions.filter((v,j)=>complete(i,j)).length+"/"+DATA.stages[i].versions.length+" tổng cộng";const e=document.querySelector("#gate");if(e)e.textContent=complete(i,j)?"Đã tick checklist. Tutor cần đối chiếu bằng chứng trước khi xác nhận.":"Chưa đạt tất cả tiêu chí. Bạn vẫn có thể xem trước phiên bản khác, nhưng đừng coi là đã hoàn thành."}
+function bindScreens(v){document.querySelectorAll("[data-screen]").forEach(b=>b.onclick=()=>{selectedScreen=Number(b.dataset.screen);document.querySelector("#preview").innerHTML=preview(v);bindScreens(v)})}
+const nav=document.querySelector("#nav");nav.innerHTML='<a href="#overview" data-nav-stage="-1">Tổng quan <small></small></a>'+DATA.stages.map((s,i)=>'<a href="#stage-'+i+'" data-nav-stage="'+i+'"><span style="font-family:var(--mono);color:var(--muted)">'+String(i).padStart(2,"0")+'</span><span>'+esc(s.project)+'</span><small></small></a>').join("");nav.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();navigate(Number(a.dataset.navStage))});
+const mobile=document.querySelector("#mobile");mobile.innerHTML='<option value="-1">Tổng quan</option>'+DATA.stages.map((s,i)=>'<option value="'+i+'">'+String(i).padStart(2,"0")+' · '+esc(s.project)+'</option>').join("");mobile.onchange=()=>navigate(Number(mobile.value));
+document.querySelector("#matrix").innerHTML=DATA.stages.map((s,i)=>'<tr><td>'+String(i).padStart(2,"0")+'</td><td><button class="linkbtn" data-matrix="'+i+'">'+esc(s.project)+'</button></td><td>'+stageLabels[i]+'</td></tr>').join("");document.querySelectorAll("[data-matrix]").forEach(b=>b.onclick=()=>navigate(Number(b.dataset.matrix)));
+document.querySelector("#resume").onclick=()=>{const n=getNext();if(n)navigate(...n)};
+document.querySelector("#export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:4,...state},null,2)],{type:"application/json"}));a.download="go-lab-v4-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+document.querySelector("#importBtn").onclick=()=>document.querySelector("#import").click();document.querySelector("#import").onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(x.schema!==4||!x.checks||!x.notes||typeof x.checks!=="object"||typeof x.notes!=="object")throw Error("Chỉ hỗ trợ file tiến độ V4");const clean={checks:{},notes:{}};DATA.stages.forEach((s,i)=>s.versions.forEach((v,j)=>{const base=vid(i,j);for(const k of ["read","ui",...items(v).map(r=>r[0])]){if(x.checks[base+"."+k]===true)clean.checks[base+"."+k]=true}if(typeof x.notes[base]==="string")clean.notes[base]=x.notes[base]}));state=clean;save();navigate(selectedStage,selectedVersion,false)}catch(err){alert("Không nhập được tiến độ: "+err.message)}finally{e.target.value=""}};
+const initial=location.hash.match(/^#stage-(\d+)-v(\d+)$/);if(initial&&DATA.stages[+initial[1]]?.versions[+initial[2]])navigate(+initial[1],+initial[2]);else navigate(-1);
+</script></body></html>

@@ -1,27 +1,25 @@
-# Lộ trình
+# Lộ trình học qua dự án
 
-## Dùng sách trong từng phase
+Mở [hồ sơ](../LEARNING_PROGRESS.md) trước khi chọn phiên bản. [V4 tương tác](../go-lab-roadmap-v4.html) có mockup và checklist. Bấm tên dự án bên dưới để đọc đề bài trong repo. Các stage đi theo sản phẩm. Tám phase cũ dùng để đối chiếu năng lực DevTree và giữ lịch sử.
 
-Đọc chương 1–16 theo [syllabus Learning Go](../SYLLABUS.md). Bảng sau ghi kiến thức có thể vận dụng ở mỗi phase. Chọn phần vừa sức sau bài sách. Ví dụ, sau chương 3 có thể biểu diễn danh sách tên thư mục bằng slice; phần kiểm thử theo bảng của Phase 01 có thể chờ đến chương 15. Mỗi mốc sản phẩm có thể tích lũy qua nhiều chương.
+| Stage | Đề bài | Chương dùng khi làm | Chương cần rà soát | Phase liên quan |
+|---|---|---|---|---|
+| 00 | [Hello CLI](../phases/projects/00-hello.md) | 1, 2, 4, 5, 9 | 1 | 01 |
+| 01 | [Developer Utility CLI](../phases/projects/01-utility.md) | 2, 4, 5, 9, 10, 13 | 2, 4 | 01 |
+| 02 | [Expense Tracker](../phases/projects/02-expense.md) | 3–6, 9, 15 | 3 | 01 |
+| 03 | [Task Manager](../phases/projects/03-task.md) | 5–7, 9, 10, 13, 15 | 5, 6, 7 | 01, 03, 06 |
+| 04 | [DevTree · Disk Analyzer](../phases/projects/04-devtree.md) | 3–9, 13, 15 | 8, 9 | 01–04, 06 |
+| 05 | [API Monitor](../phases/projects/05-monitor.md) | 5, 12–15 | — | 05 |
+| 06 | [Task Management API](../phases/projects/06-api.md) | 7, 9, 10, 12–15 | 13 | 05, 08 |
+| 07 | [Live DevTree](../phases/projects/07-live.md) | 6, 12–15 | 12, 14 | 05, 06 |
+| 08 | [Git Worktree Manager](../phases/projects/08-git.md) | 7, 9–15 | — | 03, 04, 06 |
+| 09 | [Developer Workspace Manager](../phases/projects/09-workspace.md) | 7, 9, 12–15 | — | 07 |
+| 10 | [Product Release](../phases/projects/10-release.md) | 10, 11, 15, 16 | 10, 11, 15, 16 | 08 |
 
-| Phase | Phần sách và cách vận dụng |
-| --- | --- |
-| 01 | Học chương 1–7 và 9. Dùng phần nhập môn của chương 10 và 15 để tổ chức package và kiểm thử cây tĩnh. Xem [lịch đọc chi tiết](../phases/phase-01-go-foundation/syllabus.md). |
-| 02 | Dùng chương 3, 5 và 6 khi biểu diễn và duyệt cây. Học chương 8 để cân nhắc generics khi viết cấu trúc dữ liệu tái sử dụng. Duyệt cây và độ phức tạp là nội dung bổ sung của phase. |
-| 03 | Dùng chương 9–11 và phần I/O của chương 13 để tổ chức CLI, kiểm tra lỗi và tách luồng xuất. |
-| 04 | Dùng interface của chương 7, xử lý lỗi của chương 9 và I/O của chương 13 khi làm việc với filesystem. Process, signal và pipe cần tài liệu hệ thống bổ sung. |
-| 05 | Học concurrency ở chương 12, cancellation ở chương 14, benchmark và race detector ở chương 15. Kiểm tra tác vụ cập nhật cây có dừng được khi hủy. |
-| 06 | Vận dụng chương 7, 12 và 14 để tách trạng thái giao diện, sự kiện và vòng đời tác vụ. Dùng tài liệu TUI cho phần rendering và bàn phím. |
-| 07 | Dùng chương 9, 13 và 14 cho I/O, lỗi và vòng đời phiên terminal. Dùng tài liệu hệ điều hành cho shell, PTY và resize. |
-| 08 | Tổng hợp chương 10, 11 và 15 khi kiểm thử, đóng gói và phát hành. Đối chiếu các mục còn thiếu trong cả 16 chương. Học chương 16 bằng thực nghiệm riêng nếu DevTree chưa có nhu cầu dùng reflect, unsafe hoặc cgo. |
+## Cách học
 
-| Phase | Phạm vi | Mốc DevTree |
-| --- | --- | --- |
-| [01 · Go Language Foundation](../phases/phase-01-go-foundation/README.md) | Kiểu dữ liệu, slice, map, con trỏ, interface và xử lý lỗi. | Static Directory Tree |
-| [02 · Data Structures & Algorithms](../phases/phase-02-algorithms/README.md) | Cấu trúc dữ liệu, duyệt cây, tìm kiếm và phân tích độ phức tạp. | Searchable Tree Engine |
-| [03 · CLI Engineering](../phases/phase-03-cli/README.md) | Đối số, flags, luồng nhập xuất và mã thoát. | DevTree CLI |
-| [04 · Operating Systems & System Programming](../phases/phase-04-system-programming/README.md) | Filesystem, process, signal và pipe. | System Explorer |
-| [05 · Concurrency & Performance](../phases/phase-05-concurrency/README.md) | Goroutine, channel, đồng bộ hóa, race và profiling. | Live Directory Tree |
-| [06 · Terminal UI Engineering](../phases/phase-06-terminal-ui/README.md) | Rendering, sự kiện bàn phím và trạng thái giao diện terminal. | Interactive Explorer |
-| [07 · Shell & Terminal Integration](../phases/phase-07-terminal-integration/README.md) | Shell, PTY, phiên terminal và thay đổi kích thước cửa sổ. | Workspace Manager |
-| [08 · Product Engineering](../phases/phase-08-product-engineering/README.md) | Kiểm thử tích hợp, refactoring, đóng gói và phát hành. | DevTree V1.0 |
+1. Xem mockup và chọn một ca nghiệm thu. Đọc phần sách tương ứng, học cơ chế và thử mini lab trước khi tự code. Mỗi phiên 15–25 phút có thể chỉ đủ một ý.
+2. Dùng lại bài đã làm. Stage 03 → 06 giữ domain Task. Stage 04 → 07 giữ cây và scanner. Stage 05 → 08 dùng lại cách giới hạn tác vụ. Stage 09 tích hợp 07 và 08, stage 10 đóng gói sản phẩm stage 09.
+3. Khi tới cột rà soát, mở [từng đề mục và bài tập](../phases/projects/coverage.md). Tách mục sách chưa gặp thành lượt học riêng có ví dụ, biến thể tự thử và bằng chứng. Nội dung cần kiến thức sau ghi chờ và quay lại trước khi kết thúc stage 10.
+4. Hai phần tự chọn là TUI client stage 06 và tạo worktree stage 08. Dùng repo thử có sẵn cho stage 09. Các lab chương 16 là bắt buộc trong chương trình, chạy riêng khỏi sản phẩm. Không tự đóng chương nếu thiếu môi trường.
+5. Lưu lab trong `practice/` và mã sản phẩm trong `projects/`. Đánh giá theo [rubric](assessment-rubric.md). Chỉ cập nhật phase cũ khi đủ bằng chứng tương ứng trong [DevTree](../phases/devtree.md).

@@ -4,24 +4,13 @@
 
 Goroutine, channel, đồng bộ hóa, race và profiling.
 
-## Kiến thức đầu vào
+## Đề bài, phần đọc, lab và nghiệm thu
 
-## Mục tiêu đầu ra
-
-## Tài liệu theo mục tiêu
-
-## Module
-
-Mỗi module ghi câu hỏi trung tâm, kiến thức cần học, phần tài liệu cần đọc và tiêu chí đánh giá.
-
-## Bài tập
-
-## Lab
+- [05 · API Monitor](../projects/05-monitor.md)
+- [07 · Live DevTree](../projects/07-live.md)
 
 ## Mốc DevTree
 
 Live Directory Tree
 
-## Tiêu chí nghiệm thu
-
-## Đánh giá phase
+Đối chiếu [ca DevTree](../devtree.md) và [bằng chứng](../../curriculum/assessment-rubric.md) độc lập với checklist phiên bản.

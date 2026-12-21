@@ -5,8 +5,7 @@ Rendering, sự kiện bàn phím và trạng thái giao diện terminal.
 **Mốc DevTree** — Interactive Explorer
 
 - [Syllabus](syllabus.md)
-- [Modules](modules/)
-- [Bài tập theo module](exercises/)
-- [Lab thực nghiệm](labs/)
-- [Yêu cầu mốc dự án](project/)
-- [Đánh giá phase](assessment/)
+- [03 · Task Manager](../projects/03-task.md)
+- [04 · DevTree · Disk Analyzer](../projects/04-devtree.md)
+- [07 · Live DevTree](../projects/07-live.md)
+- [08 · Git Worktree Manager](../projects/08-git.md)

@@ -5,7 +5,7 @@ Mục tiêu: hiểu, dự đoán, vận dụng và viết Go idiomatic. Go là m
 
 ## Cách dùng cùng go-learn
 
-Học lần lượt chương 1–16 của PDF. Trong từng chương, đi theo các đề mục, làm bài tập cuối chương rồi đối chiếu bằng chứng trong bảng dưới. Bốn phần dưới đây là cách nhóm chương của giáo trình này. [Tám phase DevTree](curriculum/roadmap.md) cung cấp ngữ cảnh thực hành. Khi một mốc cần kiến thức ở chương sau, ghi lại phần còn thiếu và tiếp tục theo thứ tự sách. Một bài làm có thể cung cấp bằng chứng cho cả chương sách và mốc DevTree.
+Học theo [11 stage dự án](curriculum/roadmap.md). Mỗi phiên bản chỉ định phần đọc cần dùng. Bốn nhóm dưới đây là bản đồ kiến thức. Khi đến mốc rà soát, đối chiếu [đề mục và bài tập từng chương](phases/projects/coverage.md), dạy bù phần thiếu và kiểm tra bằng chứng. Dùng lại kết quả đã có cho cả dự án, chương và năng lực DevTree.
 
 ## Phần sách 1 — Foundation
 | Chương | Trang | Phạm vi | Bằng chứng hoàn thành |

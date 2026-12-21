@@ -5,8 +5,5 @@ Kiểm thử tích hợp, refactoring, đóng gói và phát hành.
 **Mốc DevTree** — DevTree V1.0
 
 - [Syllabus](syllabus.md)
-- [Modules](modules/)
-- [Bài tập theo module](exercises/)
-- [Lab thực nghiệm](labs/)
-- [Yêu cầu mốc dự án](project/)
-- [Đánh giá phase](assessment/)
+- [06 · Task Management API](../projects/06-api.md)
+- [10 · Product Release](../projects/10-release.md)
