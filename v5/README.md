@@ -1,13 +1,13 @@
 # GoLearn V6.1 · Tự học theo chương hoặc dự án
 
-**Học trên nhiều máy** bằng `.\start.ps1` từ gốc repo. Xem [cài đặt Auto Sync, chuyển dữ liệu lần đầu và xử lý xung đột](../README.md#v61--học-trên-nhiều-máy-bằng-auto-sync). Các hướng dẫn lưu cục bộ và xuất JSON bên dưới dành cho bản HTML mở trực tiếp hoặc sao lưu dự phòng.
+**Học trên nhiều máy** bằng `go -C sync-server run .` (Ubuntu) hoặc `.\start.ps1` (Windows) từ gốc repo. Xem [cài đặt Auto Sync, chuyển dữ liệu lần đầu và xử lý xung đột](../README.md#v61--học-trên-nhiều-máy-bằng-auto-sync). Các hướng dẫn lưu cục bộ và xuất JSON bên dưới dành cho bản HTML mở trực tiếp hoặc sao lưu dự phòng.
 
 [Mở V6](dist/index.html) · [116 bài kiến thức và 16 bài ôn](dist/index.html#book) · [36 phiên bản dự án](dist/index.html#projects) · [Bài 1.3 đang học](dist/index.html#make)
 
 Dùng lại thư mục v5 và đường dẫn file cũ để không chuyển nơi lưu dữ liệu trình duyệt. Từ thư mục v5, chạy `npm ci` nếu chưa cài thư viện rồi `npm run build`. HTML offline nằm ở dist/index.html. Tệp build không được theo dõi trong Git. Chạy `npm run dev` để phát triển. Origin của dev server có vùng lưu riêng.
 
 - **Theo stage** học các khái niệm trước khi mở bài dự án tương ứng. **16 chương** đi theo thứ tự sách và kết thúc mỗi chương bằng ba bài tập cùng phần giải thích của bạn. **Project** mở thẳng đề bài, liên kết kiến thức đầu vào, mockup, tiêu chí nghiệm thu và review.
-- Trong bài kiến thức, đọc cơ chế, thử từng bước, dự đoán rồi tải probe.go. Dùng Go 1.27 trong thư mục riêng. Sửa practice.go và tải cùng practice_test.go. Lệnh test trong bài chỉ so stdout một ca. Thử thêm biến thể, giải thích vì sao và ghi bằng chứng thực tế.
+- Trong bài kiến thức, đọc cơ chế, thử từng bước, dự đoán rồi chạy probe.go trong editor. Sửa practice.go và bấm **Chạy test**. Lệnh test trong bài chỉ so stdout một ca. Thử thêm biến thể, giải thích vì sao và ghi bằng chứng thực tế.
 - Bản nháp, quiz, log và ghi chú V6 được lưu theo ID của bài. Học cùng bài từ hai lộ trình vẫn dùng cùng bản nháp. Xuất JSON từng bài trước khi đổi máy hoặc trình duyệt. Không đưa log riêng tư vào nơi công khai. Không nhập JSON V5 vào bài V6.
 - Bài dự án và phòng lab V5 có đường dẫn riêng. Mở lại bài V5 từ phần Bối cảnh để dùng dữ liệu cũ. Mọi dấu đã xem chỉ dùng cho tự học. Phải có bằng chứng trước khi cập nhật hồ sơ chính thức.
 - Đọc [bảng đối chiếu nguồn](../phases/knowledge/README.md) và [giới hạn review](REVIEW.md). Một số công cụ ngoài sách cần cài thêm, tài liệu trực tuyến cần mạng.
@@ -16,8 +16,8 @@ Dùng lại thư mục v5 và đường dẫn file cũ để không chuyển nơ
 
 Mở **Cách tự học không cần AI tutor** ở trang đầu. Dùng chế độ **Tự học** cho lần đầu và **Thử thách** để quay lại phần tự code khi ôn.
 
-1. Dành 15–25 phút cho một lượt. Dự đoán trước khi chạy. Mở **Đối chiếu sau khi thử** để xác định bước đầu tiên khác với dự đoán. Khi có **Kiểm chứng trực tiếp trên Go**, chạy riêng file tải kèm và đọc cả log. Nếu thấy SKIP, ghi rõ điều kiện còn thiếu.
-2. Trong **Tự code**, dùng **Khi kết quả khác dự đoán** nếu bị kẹt. Giữ đúng tên hai file tải về và dùng lệnh test trên trang. Nếu giữ cả probe.go và practice.go trong cùng thư mục, chạy `go run .` có thể gặp lỗi trùng hàm main.
+1. Dành 15–25 phút cho một lượt. Dự đoán trước khi chạy. Mở **Đối chiếu sau khi thử** để xác định bước đầu tiên khác với dự đoán. Khi có **Kiểm chứng trực tiếp trên Go**, bấm **Chạy test** và đọc cả log. Nếu thấy SKIP, ghi rõ điều kiện còn thiếu.
+2. Trong **Tự code**, dùng **Khi kết quả khác dự đoán** nếu bị kẹt. Mở tab test để xem kỳ vọng rồi chạy lại sau khi sửa code.
 3. Trong **Quiz và ôn**, trả lời tình huống mới rồi mở **Đối chiếu lập luận**. Tự so điều kiện, cơ chế và kết quả. Nếu chỉ đoán đúng, ghi lại câu hỏi để làm lại vào ngày hôm sau. Ôn tiếp sau 3, 7, 14 và 30 ngày.
 4. Chuyển sang phiên bản project tương ứng khi tự giải thích được và tự làm được một ca khác. Thực hiện từng ca nghiệm thu trên sản phẩm, ghi lệnh và kết quả thực tế. Lưu vị trí dừng trong ghi chú rồi xuất JSON.
 
@@ -42,7 +42,7 @@ Dùng `$golearn-v5` cho V6, tên cũ được giữ để các lệnh trước �
 - **Tự học** mở mục tiêu và mockup của bài mới. Học từ đầu bằng mục Đọc Makefile hoặc vào thẳng lab theo điểm dừng của bài 1.3.
 - **Thử thách** mở thẳng nhiệm vụ và bản nháp, có gợi ý từng mức.
 - **Cùng tutor** tạo lời nhắn để sao chép. Không gọi dịch vụ AI.
-- Mục đã xem, câu kiểm tra, bài tự giải thích và log lưu riêng trong IndexedDB. Bản thử không cập nhật hồ sơ hoặc lịch ôn. Kiểm tra chuỗi lệnh chỉ phân tích văn bản. Chạy thật trong PowerShell trên bản sao lab.
+- Mục đã xem, câu kiểm tra, bài tự giải thích và log lưu riêng trong IndexedDB. Bản thử không cập nhật hồ sơ hoặc lịch ôn. Kiểm tra chuỗi lệnh chỉ phân tích văn bản. Các nút Make thực thi trong thư mục tạm trên máy.
 - Riêng bài 1.3 dùng Learning Go 2e, chương 1 tr. 12–15. Mẫu local trong src/content.ts là ảnh chụp nội dung Makefile trước lab. So sánh file thực tế khi dạy lại.
 
 ## Chọn bài
@@ -73,7 +73,7 @@ Dùng `$golearn-v5` cho V6, tên cũ được giữ để các lệnh trước �
 Mở [bài mới](dist/index.html#input) hoặc chọn **V1.0 · Nhập tên** trên thanh đầu trang. Mỗi bài có khóa lưu riêng, JSON của bài này không ghi đè bài kia. Mở lại cùng địa chỉ để tiếp tục từng bài.
 
 - Đối chiếu [đề bài](../phases/projects/00-hello.md) với Learning Go 2e, chương 2, 4, 5 và 9. Phần Scanner dựa trên tài liệu chuẩn của Go.
-- Thử luồng nhập, làm mini lab trong module riêng, tự viết chương trình rồi tải [bộ test](hello_input_test.go) vào cạnh main.go. Chạy lệnh trong mục Nghiệm thu. Nếu trình duyệt đổi tên file tải lại, chỉ giữ một bản có tên hello_input_test.go.
+- Nhập dữ liệu vào ô stdin, tự viết chương trình rồi chạy bộ test tám ca trong editor.
 - Quy ước riêng cho bộ test là in “Tên: ” có một dấu cách cuối trước mỗi lần đọc. Khi hết dữ liệu bình thường, giữ lời nhắc cuối và thoát thành công. Test không kiểm tra được vị trí tách hàm, cần tự review.
 
 ## Phát triển
@@ -89,4 +89,4 @@ Dùng [$golearn-v5](../.agents/skills/golearn-v5/SKILL.md) cho từng phiên b�
 
 [Quy trình review](REVIEW.md) áp dụng cho mọi bài. Sau khi build, chạy từ gốc repo `python .agents/skills/golearn-v5/scripts/check_v5.py` nếu có Playwright Python và Chrome. Kiểm tra tự động không thay thế review nội dung.
 
-Sau khi build, chạy thêm `python v5/check_lessons.py` từ gốc repo với Go, Chrome và Playwright. Script tải các ví dụ từ trang, so stdout và thử bộ test với hàm trả kết quả cố định. Chỉ chạy trên nguồn đã review vì script thực thi code Go tải từ bản build cục bộ.
+Sau khi build, chạy thêm `python v5/check_lessons.py` từ gốc repo với Go, Chrome và Playwright. Script đọc các ví dụ từ editor, so stdout và thử bộ test với hàm trả kết quả cố định. Chỉ chạy trên nguồn đã review vì script thực thi code Go trong bản build cục bộ.

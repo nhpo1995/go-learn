@@ -1,3 +1,4 @@
+import { PracticeEditor, emptyMain } from "./v6/PracticeEditor";
 import { courseApp } from "./v6/App";
 import { legacy } from "./v6/course";
 import { current, groups } from "./catalog";
@@ -9,9 +10,19 @@ import {
   inputIntro,
 } from "./InputLesson";
 import { Binary, Dependencies } from "./Visuals";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { boot, enabled, flush, readLesson, receive, saveLesson } from "./sync";
+import {
+  boot,
+  enabled,
+  flush,
+  isStudied,
+  subscribe,
+  version,
+  readLesson,
+  receive,
+  saveLesson,
+} from "./sync";
 import { SyncBar } from "./SyncBar";
 import {
   BookOpen,
@@ -52,11 +63,14 @@ import "./input.css";
 const input = current.route === "input";
 const project = !!current.content;
 const first = project || input ? 0 : 1;
-const key = project
-  ? "golearn:v5:" + current.route
-  : input
-    ? "golearn:v5:hello:input-1.0"
-    : "golearn:v5:hello:1.3";
+const legacyKey = (route: string) =>
+  "golearn:v5:" +
+  (route === "input"
+    ? "hello:input-1.0"
+    : route === "make"
+      ? "hello:1.3"
+      : route);
+const key = legacyKey(current.route);
 const lesson = project
   ? current.project + " " + current.version + " · " + current.title
   : input
@@ -151,6 +165,7 @@ function App({ init, offline }: { init: Data; offline: boolean }) {
     window.scrollTo(0, 0);
   };
   const p = { data, save };
+  useSyncExternalStore(subscribe, version);
   const count = steps.filter((_, i) => data["done" + i] === "1").length;
   const backup = () => {
     const url = URL.createObjectURL(
@@ -219,6 +234,13 @@ function App({ init, offline }: { init: Data; offline: boolean }) {
               <optgroup key={g.name} label={g.name}>
                 {g.versions.map((x) => (
                   <option key={x.route} value={x.route}>
+                    {(
+                      x.route === current.route
+                        ? data.studied
+                        : isStudied(legacyKey(x.route))
+                    )
+                      ? "✅ "
+                      : ""}
                     {x.version} · {x.title}
                   </option>
                 ))}
@@ -443,10 +465,19 @@ function App({ init, offline }: { init: Data; offline: boolean }) {
                   </p>
                   <Binary upgrade />
                   <h3>Kiểm tra trên máy</h3>
-                  <CopyLine text={"go version\ngo version -m .\\hello.exe"} />
+                  <PracticeEditor
+                    {...p}
+                    name="Makefile"
+                    field="versionRecipe"
+                    initial={
+                      "build:\n\tgo version\n\tgo build -o hello.exe .\n\tgo version -m hello.exe\n"
+                    }
+                    files={{ "main.go": data.buildSource ?? emptyMain }}
+                    modes={["make"]}
+                  />
                   <p>
-                    Dòng đầu cho biết Go đang dùng. Dòng sau đọc phiên bản đã
-                    build hello.exe. Hai giá trị có thể trùng nhau.{" "}
+                    So phiên bản Go trên máy với thông tin toolchain ghi trong
+                    binary vừa build.
                   </p>
                   <Field
                     {...p}
@@ -465,6 +496,15 @@ function App({ init, offline }: { init: Data; offline: boolean }) {
               )}
               {step === 5 && <Quiz {...p} />}
             </>
+          )}
+          {step === steps.length - 1 && (
+            <button
+              className="outline"
+              disabled={!!data.studied}
+              onClick={() => save("studied", new Date().toISOString())}
+            >
+              {data.studied ? "✅ Đã học" : "Tôi đã học"}
+            </button>
           )}
           <footer>
             <button disabled={step === 0} onClick={() => go(step - 1)}>

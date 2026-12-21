@@ -3,13 +3,16 @@ import {
   changedElsewhere,
   choose,
   enabled,
+  startCommand,
   lastRoute,
+  isStudied,
   manual,
   migrate,
   status,
   subscribe,
   version,
 } from "./sync";
+import { Check } from "lucide-react";
 import type { Data } from "./Lab";
 import { book, projects, units } from "./v6/course";
 import "./sync.css";
@@ -22,6 +25,24 @@ function label(key: string) {
 function link(key: string) {
   const id = key.slice("golearn:v6:".length);
   return "#" + (projects.some((x) => x.id === id) ? "project-" : "") + id;
+}
+export function LessonStatus({
+  id,
+  fallback = null,
+}: {
+  id: string;
+  fallback?: React.ReactNode;
+}) {
+  const studied = useSyncExternalStore(subscribe, () =>
+    isStudied("golearn:v6:" + id),
+  );
+  return studied ? (
+    <Check className="studied-tick" role="img" aria-label="Đã học">
+      <title>Đã học</title>
+    </Check>
+  ) : (
+    fallback
+  );
 }
 export function Resume() {
   useSyncExternalStore(subscribe, version);
@@ -59,7 +80,7 @@ export function SyncBar({ lesson }: { lesson?: string }) {
     if (location.protocol !== "file:" || lesson) return null;
     return (
       <div className="syncbar">
-        Bản offline · Mở start.ps1 trước khi chuyển dữ liệu.
+        Bản offline · Chạy {startCommand} trước khi chuyển dữ liệu.
         <button onClick={migrate}>Chuyển bản nháp sang Auto Sync</button>
       </div>
     );
@@ -117,7 +138,10 @@ export function SyncBar({ lesson }: { lesson?: string }) {
           <summary>Đến hạn ôn ({due.length})</summary>
           {due.map(([key]) => (
             <p key={key}>
-              <a href={link(key)}>{label(key)}</a>
+              <a href={link(key)}>
+                {label(key)}{" "}
+                <LessonStatus id={key.slice("golearn:v6:".length)} />
+              </a>
             </p>
           ))}
         </details>
@@ -157,7 +181,6 @@ export function ReviewPlan({
   data: Data;
   save: (k: string, v: string) => void;
 }) {
-  if (!enabled) return null;
   const days = [1, 3, 7, 14, 30];
   const index = Number(data.round ?? 0);
   const start = data.studied;

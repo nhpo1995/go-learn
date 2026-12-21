@@ -55,6 +55,7 @@ func (s *server) loop() {
 	}
 }
 func (s *server) handler(addr string, html []byte) http.Handler {
+	runSlot := make(chan struct{}, 1)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -70,6 +71,10 @@ func (s *server) handler(addr string, html []byte) http.Handler {
 		}
 		if r.Method != "POST" || r.Header.Get("Origin") != "http://"+addr || r.Header.Get("Content-Type") != "application/json" || r.Header.Get("X-GoLearn") != "6.1" {
 			http.Error(w, "origin", 403)
+			return
+		}
+		if r.URL.Path == "/api/run" {
+			serveRun(w, r, runSlot)
 			return
 		}
 		var q request
@@ -155,7 +160,7 @@ func main() {
 	}
 	go s.loop()
 	fmt.Println("http://" + host + " • Ctrl+C to stop")
-	srv := http.Server{Handler: s.handler(host, html), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	srv := http.Server{Handler: s.handler(host, html), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 90 * time.Second, IdleTimeout: 60 * time.Second}
 	if *open {
 		if err := exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", "http://"+host+"/").Start(); err != nil {
 			log.Print(err)

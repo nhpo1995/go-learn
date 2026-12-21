@@ -11,7 +11,7 @@ import {
   Layers,
 } from "lucide-react";
 import { enabled, readLesson, saveLesson } from "../sync";
-import { SyncBar, Resume, ReviewPlan } from "../SyncBar";
+import { SyncBar, Resume, ReviewPlan, LessonStatus } from "../SyncBar";
 import {
   units,
   projects,
@@ -111,14 +111,12 @@ function Index() {
             bước” để dự đoán bước tiếp theo.
           </li>
           <li>
-            <b>Mini lab.</b> Tạo thư mục riêng cho từng bài. Ghi dự đoán rồi
-            chạy <code>go run probe.go</code> trong PowerShell. Dán stdout và mở
-            phần đối chiếu. Nếu có lab bổ sung, chạy riêng lệnh dưới file đó.
+            <b>Mini lab.</b> Ghi dự đoán rồi chạy ví dụ trong editor. Đọc đầu ra
+            và đối chiếu. Với lab bổ sung, bấm Chạy test.
           </li>
           <li>
-            <b>Tự code.</b> Sửa ví dụ, tải cả hai file thực hành rồi chạy lệnh
-            test trên trang. Dùng đúng tên file vì thư mục có thể chứa hai hàm
-            main. Khi test xanh, đổi thêm một đầu vào và giải thích kết quả.
+            <b>Tự code.</b> Sửa ví dụ rồi bấm Chạy test. Khi test xanh, đổi thêm
+            một đầu vào và giải thích kết quả.
           </li>
           <li>
             <b>Quiz và ôn.</b> Chọn độ tự tin, tự trả lời tình huống mới rồi đối
@@ -204,7 +202,7 @@ function Index() {
                   {x.title}
                 </>
               )}
-              <ChevronRight />
+              <LessonStatus id={x.id} fallback={<ChevronRight />} />
             </a>
           ))}
         </details>

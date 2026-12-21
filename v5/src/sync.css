@@ -37,3 +37,10 @@
 .reviewplan {
   margin-top: 20px;
 }
+
+svg.studied-tick {
+  color: #15803d;
+  stroke-width: 3;
+  flex-shrink: 0;
+  vertical-align: middle;
+}

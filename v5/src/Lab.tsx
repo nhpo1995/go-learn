@@ -1,5 +1,5 @@
 import { Binary } from "./Visuals";
-import { indentUnit } from "@codemirror/language";
+import { PracticeEditor } from "./v6/PracticeEditor";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -12,8 +12,7 @@ import {
   FileCode2,
   ChevronRight,
 } from "lucide-react";
-import CodeMirror from "@uiw/react-codemirror";
-import { oneDark } from "@codemirror/theme-one-dark";
+
 import { makefile, questions as qs, review as rev } from "./content";
 export type Data = Record<string, string>;
 export type Props = { data: Data; save: (k: string, v: string) => void };
@@ -227,25 +226,25 @@ export function Simulator() {
     </>
   );
 }
+// The lesson snapshot uses a Windows executable. Build the runnable copy for the local GOOS.
+const labMakefile = makefile.replace(
+  ".\\hello.exe",
+  "./hello$(shell go env GOEXE)",
+);
 export function BuildLab({ data, save }: Props) {
   return (
     <>
-      <h3>1. Xem trước trong PowerShell</h3>
-      <p>Từ gốc repo, vào bản sao lab. Giữ nguyên thư mục hello gốc.</p>
-      <details>
-        <summary>Chưa có thư mục lab hoặc thiếu Make?</summary>
-        <p>
-          Tạo thư mục theo đường dẫn dưới đây. Chép main.go, go.mod và Makefile
-          từ practice/hello, tránh ghi đè bài đang làm. Nếu máy không nhận lệnh
-          make, kiểm tra GNU Make trong PATH.
-        </p>
-      </details>
-      <CopyLine
-        text={String.raw`cd practice\labs\makefile-1-3
-go version
-make --version
-Get-Content Makefile
-make -n build`}
+      <h3>1. Xem kế hoạch build</h3>
+      <PracticeEditor
+        data={data}
+        save={save}
+        field="buildSource"
+        name="main.go"
+        initial={
+          'package main\nimport "fmt"\nfunc main(){ fmt.Printf("Tên công cụ: %s\\n", "go vet") }\n'
+        }
+        files={{ Makefile: labMakefile }}
+        modes={["plan", "make", "run"]}
       />
       <p>
         Với file này, <code>-n</code> in kế hoạch mà chưa chạy lệnh. Thấy cả hai
@@ -257,7 +256,9 @@ make -n build`}
         dạng rồi lưu. Printf nhận số đối số linh hoạt nên lời gọi có thể hợp lệ
         về kiểu nhưng sai định dạng. Đây là lỗi vet có thể phát hiện.
       </p>
-      <CopyLine text={"make build\n$LASTEXITCODE"} />
+      <p>
+        Bấm <b>make build</b> và ghi log lỗi.
+      </p>
       <Field
         {...{ data, save }}
         id="before"
@@ -268,11 +269,9 @@ make -n build`}
         Khôi phục đối số, lưu file rồi chạy lại. Đọc mã thoát ngay sau make,
         trước khi chạy chương trình khác.
       </p>
-      <CopyLine
-        text={
-          "make build\n$LASTEXITCODE\nif ($LASTEXITCODE -eq 0) { .\\hello.exe }"
-        }
-      />
+      <p>
+        Bấm <b>make build</b> lần nữa rồi chạy chương trình.
+      </p>
       <Field
         {...{ data, save }}
         id="after"
@@ -354,7 +353,7 @@ function LogCheck({ data }: Props) {
   );
 }
 export function Clean(p: Props) {
-  const code = p.data.draft ?? makefile;
+  const code = p.data.draft ?? labMakefile;
   const [shown, S] = useState(false);
   const rule = /^clean\s*:[^\n]*\n\t\S/m.test(code),
     phony = /^\.PHONY\s*:.*\bclean\b/m.test(code);
@@ -371,11 +370,15 @@ export function Clean(p: Props) {
         Trình soạn thảo dùng Tab để thụt lề. Nhấn Esc rồi Tab để rời editor.
         Thay đổi chỉ lưu trong trình duyệt.
       </p>
-      <CodeMirror
-        value={code}
-        theme={oneDark}
-        extensions={[indentUnit.of("\t")]}
-        onChange={(s) => p.save("draft", s)}
+      <PracticeEditor
+        {...p}
+        field="draft"
+        initial={labMakefile}
+        name="Makefile"
+        files={{
+          "main.go": p.data.buildSource ?? "package main\nfunc main() {}\n",
+        }}
+        modes={["plan", "make", "clean"]}
       />
       <div className="actions">
         <button className="primary" onClick={() => S(!shown)}>
@@ -385,7 +388,7 @@ export function Clean(p: Props) {
           className="outline"
           onClick={() => {
             if (confirm("Thay bản nháp bằng file ban đầu?"))
-              p.save("draft", makefile);
+              p.save("draft", labMakefile);
           }}
         >
           Khôi phục
@@ -411,19 +414,9 @@ export function Clean(p: Props) {
           "Để luôn chạy khi có file tên clean, thêm tên tác vụ vào danh sách .PHONY. Dòng lệnh phải mở đầu bằng Tab thật.",
         ]}
       />
-      <h3>Thử trên máy</h3>
       <p>
-        Đưa phần bạn vừa sửa vào Makefile trong bản sao lab, đọc lại lệnh dọn
-        rồi chạy từng bước. Dừng nếu build đầu tiên lỗi.
-      </p>
-      <CopyLine
-        text={
-          "make build\nTest-Path .\\hello.exe\nmake clean\n$LASTEXITCODE\nTest-Path .\\hello.exe\nGet-Item main.go, go.mod, Makefile\nmake build\n.\\hello.exe"
-        }
-      />
-      <p>
-        Điều kiện đạt lần lượt là có binary, clean trả 0, binary biến mất, ba
-        file nguồn vẫn còn, build lại và chạy được.
+        Bấm <b>Build → clean → build</b>. Sau mỗi bước, kiểm tra binary và ba
+        file nguồn trong log.
       </p>
       <Field
         {...p}

@@ -1,8 +1,7 @@
 import { Mechanism } from "./Mechanism";
 import { useState } from "react";
-import { Download, ArrowRight } from "lucide-react";
-import CodeMirror from "@uiw/react-codemirror";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { ArrowRight } from "lucide-react";
+import { PracticeEditor } from "./v6/PracticeEditor";
 import { CopyLine, Field, Hints, Quiz, type Props } from "./Lab";
 import { catalog, chapters, current as unit, testFile } from "./catalog";
 import "./project.css";
@@ -24,18 +23,6 @@ export const projectIntro = [
   "Kiểm tra hàm riêng trước, rồi chạy từng ca của phiên bản trên dữ liệu thử.",
   "Thử một tình huống khác và ghi lại phần còn vướng.",
 ];
-function FileLink({ name, source }: { name: string; source: string }) {
-  return (
-    <a
-      className="go-file"
-      download={name}
-      href={"data:text/plain;charset=utf-8," + encodeURIComponent(source)}
-    >
-      <Download />
-      {name}
-    </a>
-  );
-}
 function Choice({
   labels,
   index,
@@ -139,32 +126,31 @@ function Lab(p: Props) {
   const [i, set] = useState(0);
   return (
     <>
-      <p>
-        Go 1.27 · PowerShell. Mở thư mục trống cho bài này. Chọn lần lượt A và
-        B, tải hai file vào đây và chạy riêng từng file vì mỗi file có main. Chỉ
-        khởi tạo module một lần. Giữ nguyên tên file khi tải.
-      </p>
-      <CopyLine text={"go mod init example.com/" + unit.route} />
       <Choice labels={["Bản A", "Bản B"]} index={i} set={set} />
-      <pre className="console">{d.programs[i]}</pre>
-      <FileLink name={"probe" + i + ".go"} source={d.programs[i]} />
       <Field
         {...p}
         id="predict"
         label="Dự đoán stdout của A và B. Biểu thức nào làm kết quả đổi?"
       />
-      <CopyLine text={"go run probe" + i + ".go"} />
+      <PracticeEditor
+        key={i}
+        {...p}
+        field={"probe" + i}
+        initial={d.programs[i]}
+        name={"probe" + i + ".go"}
+        resultField={"stdout" + i}
+      />
       <Field
         {...p}
         id={"stdout" + i}
-        label={"Dán riêng stdout bản " + (i ? "B" : "A") + " để so sánh"}
+        label={"Kết quả bản " + (i ? "B" : "A") + " để so sánh"}
       />
       {p.data["stdout" + i]?.trim() && (
         <p className="note" role="status">
           {p.data["stdout" + i].replaceAll("\r", "").trimEnd() === d.outputs[i]
             ? "Khớp stdout mẫu."
             : "Khác mẫu. Kiểm tra file đang chạy, thứ tự dòng và ký tự thừa."}{" "}
-          Đây là đối chiếu văn bản, trình duyệt không chạy Go.
+          So với kết quả mẫu của bài.
         </p>
       )}
       <Field
@@ -216,14 +202,14 @@ function Challenge(p: Props) {
           .map(([arg, want]) => arg + " → " + want)
           .join("\n")}
       </pre>
-      <CodeMirror
-        theme={oneDark}
-        value={draft}
-        minHeight="160px"
-        onChange={(s) => p.save("draft", s)}
-        basicSetup={{ lineNumbers: true, tabSize: 4 }}
+      <PracticeEditor
+        {...p}
+        name="answer.go"
+        field="draft"
+        initial={draft}
+        files={{ "check_test.go": testFile(d) }}
+        modes={["test"]}
       />
-      <FileLink name="answer.go" source={draft} />
       <Hints tips={[d.detail, d.tip]} />
       <h2>Tích hợp và hiển thị</h2>
       <List items={unit.ui} />
@@ -239,12 +225,17 @@ function Acceptance(p: Props) {
     <>
       <h2>Kiểm tra hàm · {d.cases.length} ca</h2>
       <p>
-        Đặt answer.go tải ở Thử thách và file dưới vào cùng module lab. Test chỉ
-        kiểm tra hàm {d.signature.split("(")[0]}. Nếu thấy panic TODO, bạn vẫn
-        đang chạy khung ban đầu.
+        Chạy bộ test với bản nháp ở bước Thử thách. Mỗi ca kiểm tra hàm{" "}
+        {d.signature.split("(")[0]}.
       </p>
-      <FileLink name="check_test.go" source={testFile(d)} />
-      <CopyLine text="go test -v -count=1 -timeout 10s answer.go check_test.go" />
+      <PracticeEditor
+        {...p}
+        field="draft"
+        name="answer.go"
+        initial={`package main\nfunc ${d.signature} { panic("TODO") }\n`}
+        files={{ "check_test.go": testFile(d) }}
+        modes={["test"]}
+      />
       <details>
         <summary>
           Tra số ca khi gặp FAIL · got là thực tế, want là kỳ vọng
@@ -260,6 +251,9 @@ function Acceptance(p: Props) {
         </ol>
       </details>
       <h2>Kiểm tra sản phẩm</h2>
+      <a href={"#project-" + unit.route}>
+        Mở đề dự án và editor ở bước Nghiệm thu
+      </a>
       <p>
         Chuyển sang module dự án. Dùng fixture riêng, ghi kết quả từng ca. Nếu
         thiếu công cụ hoặc hệ điều hành đích, ghi rõ phần chưa thử.

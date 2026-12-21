@@ -6,7 +6,21 @@ GoLearn V6.1 là chương trình tự học Go cho người đã biết Java, d�
 
 ## V6.1 · Học trên nhiều máy bằng Auto Sync
 
-**Mỗi buổi, chạy `.\start.ps1` tại thư mục gốc.** PowerShell khởi động server Go, kiểm tra kho tiến độ và mở [GoLearn trên máy này](http://127.0.0.1:47831/). Giữ cửa sổ PowerShell mở khi học. Khi đổi máy, chờ **Đã đồng bộ** rồi mới dừng server bằng Ctrl+C. Không cần xuất hay nhập JSON hằng ngày.
+**Từ thư mục gốc, chạy `go -C sync-server run .` trên Ubuntu hoặc `.\start.ps1` trên Windows.** Khi server Go đã khởi động, vào [GoLearn trên máy này](http://127.0.0.1:47831/). Giữ terminal mở khi học. Khi đổi máy, chờ **Đã đồng bộ** rồi mới dừng server bằng Ctrl+C. Không cần xuất hay nhập JSON hằng ngày.
+
+Ở bước **Sửa ví dụ bằng tay** của bài kiến thức V6, sửa `practice.go` rồi bấm **Chạy trên máy này** để xem kết quả hoặc lỗi có số dòng. Editor tô màu Go và hỗ trợ **Ctrl + Space** để gợi ý từ khóa, mẫu cú pháp và tên đã khai báo. Mỗi lượt dùng một thư mục tạm và chạy với quyền của người đang mở GoLearn. Bạn có thể thêm file, nhập stdin và đối số CLI, chạy test hoặc chạy target build trong Makefile. File chương trình tạo ra trong lượt chạy sẽ được dọn sau lượt đó.
+
+
+### Khởi động trên Ubuntu
+
+Cài Go, Git và Node.js kèm npm. Để đồng bộ qua GitHub, cài thêm GitHub CLI và đăng nhập bằng `gh auth login`. Từ thư mục gốc của repo, cài thư viện khi mới lấy repo hoặc khi lockfile thay đổi, rồi build giao diện:
+
+```bash
+npm --prefix v5 ci
+npm --prefix v5 run build
+```
+
+Mỗi buổi chạy `go -C sync-server run .` rồi mở [GoLearn trên máy này](http://127.0.0.1:47831/). Khi cập nhật giao diện, build lại rồi khởi động lại server để nạp bản mới.
 
 ### Cài đặt một lần trên mỗi máy Windows
 
@@ -25,7 +39,7 @@ Nếu đã có repo, bỏ qua bước clone. Trong thư mục gốc, kiểm tra 
 
 ### Chuyển dữ liệu từ bản HTML cũ một lần
 
-1. Trên máy cũ, chạy `.\start.ps1`. Mở lại **đúng file** `v5/dist/index.html` từ ổ đĩa bằng trình duyệt và hồ sơ đã học. Tải lại trang cũ để nhận giao diện mới. Đừng xóa dữ liệu trình duyệt.
+1. Trên máy cũ, khởi động GoLearn. Mở lại **đúng file** `v5/dist/index.html` từ ổ đĩa bằng trình duyệt và hồ sơ đã học. Tải lại trang cũ để nhận giao diện mới. Đừng xóa dữ liệu trình duyệt.
 2. Vào trang lộ trình của bản file, chọn **Chuyển bản nháp sang Auto Sync**. Cho phép mở cửa sổ mới nếu trình duyệt hỏi. Đối chiếu số bài rồi xác nhận ở trang `127.0.0.1:47831`. Chỉ xác nhận cửa sổ do chính bạn vừa mở.
 3. Chờ đồng bộ xong, kiểm tra lại ghi chú, quiz và code ở vài bài V5/V6. Bản gốc vẫn còn. Nếu máy thứ hai cũng từng học riêng, thực hiện một lần ở đó, kiểm tra các mục trùng trước khi chọn bản giữ lại.
 4. Từ nay học trên địa chỉ server. Mở file HTML trực tiếp vẫn dùng bộ nhớ riêng và **không tự đồng bộ**. Nếu không tìm thấy bản nháp, kiểm tra đúng hồ sơ, đường dẫn và phiên bản. Xuất/nhập JSON từng bài vẫn dùng được để phục hồi.
@@ -33,7 +47,7 @@ Nếu đã có repo, bỏ qua bước clone. Trong thư mục gốc, kiểm tra 
 ### Từ máy A sang máy B
 
 - **Máy A** lưu ngay vào IndexedDB, chuyển thay đổi cho server sau 30 giây ngừng nhập. Server đồng bộ khi khởi động, mỗi 5 phút và khi web yêu cầu lúc đổi bài. Khi sắp tắt máy, nhấn **Đồng bộ ngay** và đợi trạng thái **Đã đồng bộ** kèm thời gian mới.
-- **Máy B** chạy `.\start.ps1` rồi chọn **Học tiếp**. Nếu đã mở sẵn web, nhấn **Đồng bộ ngay** và chọn **Tải lại bài** khi có cập nhật. Vị trí điều hướng dùng lần cập nhật gần nhất. Mỗi bài giữ riêng bước đã dừng.
+- **Máy B** mở GoLearn rồi chọn **Học tiếp**. Nếu đã mở sẵn web, nhấn **Đồng bộ ngay** và chọn **Tải lại bài** khi có cập nhật. Vị trí điều hướng dùng lần cập nhật gần nhất. Mỗi bài giữ riêng bước đã dừng.
 - **Mất mạng** vẫn có thể học với bộ cài sẵn. Trạng thái chờ gửi hoặc lỗi chưa có nghĩa là máy B đã nhận dữ liệu. Kết nối lại trên máy A, giữ server chạy và đồng bộ lại. Nếu tắt đột ngột, mở lại cùng trình duyệt trên máy A để gửi phần còn trong IndexedDB.
 - **Hai máy cùng sửa** các trường khác nhau sẽ được gộp. Nếu cùng sửa một trường, hệ thống giữ các phương án trên máy phát hiện xung đột và dừng đẩy dữ liệu. Sao chép phần cần giữ, chọn bản mong muốn, chỉnh lại nếu cần rồi đồng bộ. Không dùng force push.
 - **Lỗi xác minh kho** cần kiểm tra mạng, `gh auth status` và quyền ghi. Auto Sync chỉ chấp nhận đúng kho private đã cấu hình, kể cả mã định danh. Nếu cổng 47831 đã được dùng, kiểm tra cửa sổ server đang chạy trước khi khởi động lại.
@@ -45,15 +59,8 @@ Nếu đã có repo, bỏ qua bước clone. Trong thư mục gốc, kiểm tra 
 Ví dụ với **bài 1.3 Makefile**, bạn đã dự đoán điều xảy ra khi vet lỗi. Phần còn lại là thực nghiệm.
 
 1. Tìm **Makefile và quan hệ phụ thuộc** trong **Theo stage** để ôn cơ chế nếu cần. Vào [phòng lab V5](http://127.0.0.1:47831/#make) để làm tiếp.
-2. Trong thư mục gốc, chạy các lệnh dưới đây. Bản sao lab đã có trong Git. Giữ nguyên bài gốc trong `practice/hello`.
-
-   ```powershell
-   Push-Location .\practice\labs\makefile-1-3
-   make -n build
-   Pop-Location
-   ```
-
-3. Làm theo [đề lab 1.3](phases/phase-01-go-foundation/labs/README.md) trong thư mục bản sao. So hai lần `make build` trước và sau khi sửa lỗi thiếu đối số Printf. Ghi log và `$LASTEXITCODE` ngay sau mỗi lần chạy. Sau đó thực hành target `clean`. Lệnh `make -n build` chỉ in kế hoạch.
+2. Mở **Lab · Hai lần build** và bấm **make -n build** để xem kế hoạch.
+3. Sửa đối số của Printf ngay trong main.go. So hai log **make build** trước và sau khi sửa lỗi. Ở bước **Thử thách · clean**, sửa Makefile rồi bấm **Build → clean → build** để kiểm tra binary và file nguồn.
 4. Mở **Project → Hello CLI V0.2 → Nghiệm thu** để kiểm tra từng ca trên code của mình.
 
 ## Cách học một buổi
@@ -63,10 +70,10 @@ Ví dụ với **bài 1.3 Makefile**, bạn đã dự đoán điều xảy ra kh
 | Bước | Việc cần làm |
 | --- | --- |
 | Kiến thức | Chọn chế độ **Tự học**. Đọc cơ chế, xem sơ đồ từng bước và thử giải thích bằng lời của mình. |
-| Mini lab | Ghi dự đoán trước khi chạy `go run probe.go`. Dán stdout, đối chiếu và tìm bước đầu tiên khác dự đoán. Chạy riêng lab bổ sung nếu có. |
-| Tự code | Sửa ví dụ, tải `practice.go` và `practice_test.go` vào cùng thư mục riêng của bài. Chạy đúng lệnh trên web. Nếu kẹt, mở từng gợi ý. |
+| Mini lab | Ghi dự đoán rồi bấm **Chạy trên máy này**, đối chiếu và tìm bước đầu tiên khác dự đoán. Chạy riêng lab bổ sung nếu có. |
+| Tự code | Sửa ví dụ, bấm **Chạy test** và đọc log ngay bên dưới. Nếu kẹt, mở từng gợi ý. |
 | Quiz và ôn | Chọn mức tự tin, tự trả lời tình huống mới rồi mở phần đối chiếu. Dùng chế độ **Thử thách** khi ôn lại. |
-| Project | Tự triển khai trong thư mục dự án, chạy từng ca nghiệm thu, lưu log và ghi một cải tiến có thể kiểm tra lại. |
+| Project | Tự triển khai trong editor ở bước nghiệm thu hoặc trong module riêng, chạy từng ca nghiệm thu, lưu log và ghi một cải tiến có thể kiểm tra lại. |
 
 Mỗi lượt có thể dành 15–25 phút cho một mục tiêu. Test của phần **Tự code** chỉ so stdout một ca. Trước khi chuyển bài, hãy đổi thêm một đầu vào, dự đoán và giải thích kết quả. Ghi câu còn vướng để ôn sau 1, 3, 7, 14 và 30 ngày.
 

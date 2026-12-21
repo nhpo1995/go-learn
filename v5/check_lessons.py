@@ -1,4 +1,4 @@
-"""Verify the offline project's downloadable Go exercises. Requires Chrome, Playwright and Go."""
+"""Verify the offline project's Go editors. Requires Chrome, Playwright and Go."""
 import json
 import os
 import subprocess
@@ -22,11 +22,12 @@ def check(page, folder):
     def click(name):
         page.get_by_role('button', name=name, exact=True).click()
 
-    def download(name):
-        with page.expect_download() as event:
-            page.locator('.go-file').click()
-        assert event.value.suggested_filename == name
-        event.value.save_as(folder / name)
+    def read_editor(name):
+        tab=page.get_by_role("button",name=name,exact=True)
+        if tab.count():
+            tab.click()
+        editor=page.get_by_role("textbox",name=name,exact=True)
+        (folder/name).write_text(editor.evaluate("e=>e.cmTile.root.view.state.doc.toString()"),"utf8")
 
     page.goto(GUIDE + "#make")
     options = page.locator('.lessonSelect option')
@@ -43,18 +44,18 @@ def check(page, folder):
         for i, variant in enumerate(('A', 'B')):
             click('Bản ' + variant)
             name = f'probe{i}.go'
-            download(name)
+            read_editor(name)
             assert (folder / name).read_text('utf8') == lesson['programs'][i]
             result = run(folder, 'run', name)
             assert result.returncode == 0, (key, result.stderr)
             assert result.stdout.rstrip('\n') == lesson['outputs'][i], (key, result.stdout)
 
         click('Thử thách')
-        download('answer.go')
+        read_editor('answer.go')
         answer = folder / 'answer.go'
         assert 'panic("TODO")' in answer.read_text('utf8')
         click('Nghiệm thu')
-        download('check_test.go')
+        read_editor('check_test.go')
         # A constant implementation must compile and fail a behavioral assertion.
         answer.write_text('package main\nfunc ' + lesson['signature'] +
                           ' { return ' + lesson['cases'][0][1] + ' }\n', 'utf8')

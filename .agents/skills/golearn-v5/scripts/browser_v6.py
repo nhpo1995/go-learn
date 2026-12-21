@@ -1,8 +1,7 @@
-"""Exercise offline V6 in a temporary Chrome profile. Write downloads only to temp."""
+"""Exercise offline V6 in a temporary Chrome profile. Read code from the local editors."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
-from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -24,9 +23,10 @@ def check(page, folder):
         page.get_by_role("button",name=label,exact=True).evaluate("b=>b.click()")
 
     def artifact(name):
-        src = page.locator(f'a[download="{name}"]').get_attribute("href")
-        assert src.startswith("data:text/plain"), name
-        return unquote(src.split(",",1)[1])
+        tab=page.get_by_role("button",name=name,exact=True)
+        if tab.count():
+            tab.click()
+        return page.get_by_role("textbox",name=name,exact=True).evaluate("e=>e.cmTile.root.view.state.doc.toString()")
 
     for mode, count in [("course",152),("projects",36),("book",132)]:
         open_route(mode)

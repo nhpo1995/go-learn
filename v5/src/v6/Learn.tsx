@@ -1,6 +1,7 @@
+import { LessonStatus } from "../SyncBar";
 import { useState } from "react";
-import { Download, ArrowRight, ChevronRight } from "lucide-react";
-import { Field, Hints, CopyLine, type Props } from "../Lab";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { Field, Hints, type Props } from "../Lab";
 import {
   unit,
   chapter,
@@ -11,20 +12,9 @@ import {
   target,
   type Unit,
 } from "./course";
+import { PracticeEditor, emptyMain } from "./PracticeEditor";
 import { Mechanism } from "../Mechanism";
 import inputTest from "../../hello_input_test.go?raw";
-
-export function DownloadFile({ name, text }: { name: string; text: string }) {
-  return (
-    <a
-      className="go-file"
-      download={name}
-      href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
-    >
-      <Download /> {name}
-    </a>
-  );
-}
 
 function testSource(u: Unit) {
   return `package main
@@ -65,7 +55,7 @@ export function Links({ items }: { items: { id: string; title: string }[] }) {
           }
         >
           {x.title}
-          <ChevronRight />
+          <LessonStatus id={x.id} fallback={<ChevronRight />} />
         </a>
       ))}
     </div>
@@ -191,7 +181,7 @@ const labs = import.meta.glob<string>("../../../phases/knowledge/labs/*.go", {
 });
 export function Knowledge({ step, ...p }: Props & { step: number }) {
   const u = unit!,
-    draft = p.data.draft ?? u.programs[0];
+    probe = u.programs[0];
   const flipped = u.id.split("").reduce((n, x) => n + x.charCodeAt(0), 0) % 2;
   const options = [u.right, u.wrong];
   const trial = p.data.run?.trim();
@@ -230,20 +220,19 @@ export function Knowledge({ step, ...p }: Props & { step: number }) {
       {step === 1 && (
         <>
           <h2>Ví dụ cô lập</h2>
-          <pre>{u.programs[0]}</pre>
-          <p>
-            Đặt file trong thư mục trống riêng cho bài này. Dùng Go 1.27 và
-            PowerShell. Giữ nguyên tên tải xuống. Mỗi chương trình chỉ cô lập
-            một hiện tượng.
-          </p>
-          <DownloadFile name="probe.go" text={u.programs[0]} />
           <Field
             {...p}
             id="predict"
             label="Dự đoán stdout và giải thích bước quyết định."
           />
-          <CopyLine text="go run probe.go" />
-          <Field {...p} id="run" label="Dán riêng stdout để đối chiếu." />
+          <PracticeEditor
+            {...p}
+            field="probe"
+            name="probe.go"
+            initial={probe}
+            resultField="run"
+          />
+          <Field {...p} id="run" label="Kết quả vừa chạy để đối chiếu." />
           {trial && (
             <div role="status" className="note">
               {trial === u.expected[0]
@@ -261,14 +250,14 @@ export function Knowledge({ step, ...p }: Props & { step: number }) {
             <section>
               <h3>Kiểm chứng trực tiếp trên Go</h3>
               <p>{u.extension}</p>
-              <DownloadFile
+              <PracticeEditor
+                {...p}
+                field="extensionCode"
                 name={u.id + "_test.go"}
-                text={
+                initial={
                   labs["../../../phases/knowledge/labs/" + u.id + "_test.go"]
                 }
-              />
-              <CopyLine
-                text={"go test -v -count=1 -timeout 45s " + u.id + "_test.go"}
+                modes={["test"]}
               />
               <Field
                 {...p}
@@ -288,31 +277,24 @@ export function Knowledge({ step, ...p }: Props & { step: number }) {
             <code>{u.expected[1]}</code>. Giữ đúng định dạng, không in cứng kết
             quả. Các yêu cầu thử thêm và giải thích được tự đánh giá riêng.
           </div>
-          <label className="field">
-            practice.go
-            <textarea
-              className="goedit"
-              spellCheck={false}
-              rows={Math.max(10, draft.split("\n").length)}
-              value={draft}
-              onChange={(e) => p.save("draft", e.target.value)}
-            />
-          </label>
+          <PracticeEditor
+            key={u.id}
+            {...p}
+            field="draft"
+            initial={probe}
+            input
+            workspace
+            modes={["run", "test", "make"]}
+            files={{
+              "practice_test.go": testSource(u),
+              Makefile: "build:\n\tgo build .\n",
+            }}
+          />
           <Hints tips={[u.flow.join(" → "), u.edge]} />
           <details>
             <summary>Khi kết quả khác dự đoán</summary>
             <p>{u.debug}</p>
           </details>
-          <div className="actions">
-            <DownloadFile name="practice.go" text={draft} />
-            <DownloadFile name="practice_test.go" text={testSource(u)} />
-          </div>
-          <p>
-            Đặt hai file cùng thư mục. Test gọi go run practice.go trên máy của
-            bạn và so stdout. Nếu đã sửa file, tải lại bản mới và thay đúng file
-            thử.
-          </p>
-          <CopyLine text="go test -v -count=1 -timeout 45s practice.go practice_test.go" />
           <Field
             {...p}
             id="logs"
@@ -393,6 +375,16 @@ export function Synthesis({ step, ...p }: Props & { step: number }) {
             <section key={t}>
               <h3>Bài {i + 1}</h3>
               <p>{t}</p>
+              <PracticeEditor
+                {...p}
+                field={"exercise" + i}
+                initial={emptyMain}
+                name="main.go"
+                workspace
+                input
+                modes={["run", "test", "make"]}
+                files={{ Makefile: "build:\n\tgo build ./...\n" }}
+              />
               <Field
                 {...p}
                 id={"ex" + i}
@@ -502,20 +494,27 @@ export function Product({ step, ...p }: Props & { step: number }) {
         <>
           <div className="note">{x.scope}</div>
           <p>
-            Dùng module dự án riêng. Chạy các ca bên dưới trên sản phẩm. Không
-            dùng kết quả bài hàm nhỏ thay log tích hợp.
+            Viết và chạy CLI trực tiếp ở đây. Với dự án cần dịch vụ, thiết bị
+            hoặc dữ liệu thật, bạn có thể nghiệm thu trong module riêng.
           </p>
-          {x.route === "input" && (
-            <>
-              <DownloadFile name="hello_input_test.go" text={inputTest} />
-              <p>
-                Bộ test bổ sung dùng prompt “Tên: ” trước mỗi lượt đọc, kể cả
-                lượt gặp EOF.
-              </p>
-            </>
-          )}
-          <CopyLine
-            text={"go fmt ./...\ngo vet ./...\ngo test -count=1 ./..."}
+          <PracticeEditor
+            {...p}
+            name="main.go"
+            field="productCode"
+            initial={emptyMain}
+            workspace
+            input
+            modes={
+              x.route === "make"
+                ? ["run", "test", "plan", "make", "clean"]
+                : ["run", "test", "make"]
+            }
+            files={{
+              Makefile: "build:\n\tgo build .\n",
+              ...(x.route === "input"
+                ? { "hello_input_test.go": inputTest }
+                : {}),
+            }}
           />
           {x.accept.map((t, i) => (
             <section key={t}>

@@ -185,8 +185,15 @@
 .v6 main .meta {
   flex-wrap: wrap;
 }
-.v6 main pre,
-.goedit {
+.practice-editor .cm-editor {
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.practice-editor .cm-scroller {
+  font-family: "JetBrains Mono", monospace;
+}
+.v6 main pre {
   background: #142338;
   color: #e8f3ff;
   border-radius: 13px;

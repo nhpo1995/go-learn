@@ -8,6 +8,9 @@ import {
 } from "idb-keyval";
 import type { Data } from "./Lab";
 
+export const startCommand = /Windows/i.test(navigator.userAgent)
+  ? ".\\start.ps1"
+  : "go -C sync-server run .";
 export const origin = "http://127.0.0.1:47831";
 export const enabled = location.origin === origin;
 export const profile = "golearn:v6:profile";
@@ -127,8 +130,7 @@ export function flush(force = false) {
   chain = chain
     .then(() => drain(force))
     .catch(() => {
-      message =
-        "Chưa kết nối được Auto Sync hoặc chưa lưu được. Kiểm tra start.ps1 và thử lại.";
+      message = `Chưa kết nối được Auto Sync hoặc chưa lưu được. Kiểm tra terminal chạy ${startCommand} và thử lại.`;
       notify();
     });
   return chain;
@@ -171,7 +173,40 @@ function enqueue(key: string, base: Data, data: Data) {
   timer = window.setTimeout(() => flush(), 30000);
   return write;
 }
+const locallyStudied = new Set<string>();
+function rememberStudied(key: string, data: Data) {
+  if (lessonMarked(data)) locallyStudied.add(key);
+  else locallyStudied.delete(key);
+}
+
+function lessonMarked(data: Data) {
+  return (
+    !!data.studied ||
+    Object.keys(data).some(
+      (name) => /^seen[0-3]$/.test(name) && data[name] === "1",
+    )
+  );
+}
+
+export function isStudied(key: string) {
+  const edit = unsent.get(key);
+  if (edit && "studied" in edit.Changes) return lessonMarked(edit.Changes);
+  const remote = current.Data?.[key];
+  return remote ? lessonMarked(remote) : locallyStudied.has(key);
+}
+
 export async function boot() {
+  try {
+    for (const [key, data] of await entries<string, Data>())
+      if (
+        typeof key === "string" &&
+        key.startsWith("golearn:") &&
+        data?.studied
+      )
+        locallyStudied.add(key);
+  } catch {
+    /* The server snapshot can still supply progress. */
+  }
   if (!enabled) return;
   await flush();
   window.addEventListener("pagehide", () => {
@@ -204,7 +239,7 @@ async function poll() {
       notify();
     }
   } catch {
-    message = "Chưa kết nối được Auto Sync. Mở lại start.ps1.";
+    message = `Chưa kết nối được Auto Sync. Chạy lại ${startCommand}.`;
     notify();
   }
 }
@@ -223,7 +258,13 @@ export async function readLesson(key: string): Promise<Data> {
   return initial;
 }
 export function saveLesson(key: string, data: Data) {
-  if (!enabled) return set(key, data);
+  if (!enabled)
+    return set(key, data).then(() => {
+      if (locallyStudied.has(key) !== lessonMarked(data)) {
+        rememberStudied(key, data);
+        notify();
+      }
+    });
   const prior = saved.get(key) ?? {};
   saved.set(key, data);
   return enqueue(key, prior, data);

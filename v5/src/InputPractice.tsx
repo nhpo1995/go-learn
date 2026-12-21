@@ -1,36 +1,13 @@
 import { CopyLine, Field, Hints, type Props } from "./Lab";
-import CodeMirror from "@uiw/react-codemirror";
-import { oneDark } from "@codemirror/theme-one-dark";
-import { Download } from "lucide-react";
+import { PracticeEditor, emptyMain } from "./v6/PracticeEditor";
 import testSource from "../hello_input_test.go?raw";
-function download(name: string, source: string) {
-  const url = URL.createObjectURL(
-    new Blob([source], { type: "text/plain;charset=utf-8" }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 export function Mini(p: Props) {
   return (
     <>
-      <h2>1. Chuẩn bị nơi thử riêng</h2>
+      <h2>Quan sát hai luồng nhập</h2>
       <p>
-        Từ gốc repo, chạy một lần trong PowerShell. Nếu thư mục đã có module,
-        chỉ cần vào đó. Giữ nguyên bài Makefile và hello cũ.
-      </p>
-      <CopyLine
-        text={String.raw`New-Item -ItemType Directory -Path practice/labs/hello-input
-Set-Location practice/labs/hello-input
-go mod init example.com/hello-input`}
-      />
-      <h2>2. Quan sát hai luồng nhập</h2>
-      <p>
-        Tạo main.go có package main và hàm main như bài 1.1. Dùng các package{" "}
-        <code>bufio</code>, <code>os</code> và <code>fmt</code>. Tạo một Scanner
-        trước vòng lặp để các lần đọc cùng dùng một bộ đệm.
+        Viết main.go với một Scanner trước vòng lặp để các lần đọc dùng cùng một
+        bộ đệm.
       </p>
       <div className="note">
         <b>Thẻ API</b>
@@ -69,14 +46,17 @@ go mod init example.com/hello-input`}
         id="predict"
         label="Dự đoán trước khi chạy · Dòng đầu rỗng rồi đến An Binh. Có bao nhiêu lần Scan trả true?"
       />
-      <CopyLine
-        text={'@("", "An Binh") | go run .\ncmd.exe /d /c "go run . < NUL"'}
-      />
       <p>
-        Dòng lệnh đầu cấp hai dòng rồi đóng luồng. Lệnh thứ hai dùng NUL để cấp
-        luồng rỗng ngay từ đầu. Dùng dữ liệu ASCII để tránh khác biệt bảng mã
-        PowerShell.
+        Ở ô stdin, nhập một dòng trống rồi nhập An Binh. Chạy lần nữa với stdin
+        rỗng để so với EOF.
       </p>
+      <PracticeEditor
+        {...p}
+        field="scannerCode"
+        name="main.go"
+        initial={emptyMain}
+        input
+      />
       <Field
         {...p}
         id="observe"
@@ -178,32 +158,15 @@ export function Challenge(p: Props) {
           Với Scanner, Scan chỉ trả bool. Đọc lỗi qua phương thức Err riêng.
         </p>
       </details>
-      <CodeMirror
-        theme={oneDark}
-        value={code}
-        onChange={(v) => p.save("draft", v)}
-        basicSetup={{ lineNumbers: true }}
+      <PracticeEditor
+        {...p}
+        field="draft"
+        initial={code}
+        name="main.go"
+        input
+        modes={["run", "test"]}
+        files={{ "hello_input_test.go": testSource }}
       />
-      <div className="actions">
-        <button className="primary" onClick={() => download("main.go", code)}>
-          <Download />
-          Tải main.go
-        </button>
-        <button
-          className="outline"
-          onClick={() => {
-            if (confirm("Thay bản nháp bằng khung ban đầu?"))
-              p.save("draft", starter);
-          }}
-        >
-          Đặt lại
-        </button>
-      </div>
-      <p className="caption">
-        Editor lưu bản nháp trên trình duyệt. Bạn cũng có thể viết trực tiếp
-        trong IDE. Lưu lab cũ ở ngoài module trước khi thay main.go. Chỉ giữ một
-        hàm main.
-      </p>
       <Hints
         tips={[
           "Hãy tách câu hỏi “Có dòng không?” và “Dòng có tên không?”.",
@@ -225,7 +188,7 @@ export function Challenge(p: Props) {
         <summary>Kiểm tra lập luận</summary>
         <p>
           Scanner đã dừng thì Scan tiếp tục trả false. Nhánh này phải kết thúc
-          việc đọc. Thử lại với NUL và xác nhận chỉ còn một lời nhắc.
+          việc đọc. Thử lại với ô stdin rỗng và xác nhận chỉ còn một lời nhắc.
         </p>
       </details>
     </>
@@ -234,31 +197,16 @@ export function Challenge(p: Props) {
 export function Acceptance(p: Props) {
   return (
     <>
-      <h2>Kiểm tra trên Windows</h2>
-      <p>
-        Ở thư mục practice/labs/hello-input, chạy từng lệnh. Sau khi thấy lời
-        nhắc, nhấn Enter rồi nhập họ tên thật có khoảng trắng. Kiểm tra CLI hỏi
-        lại và chỉ chào một lần.
-      </p>
-      <CopyLine
-        text={
-          "go fmt ./...\ngo vet ./...\ngo build -o hello.exe .\n.\\hello.exe"
-        }
+      <h2>Kiểm tra tám luồng nhập</h2>
+      <PracticeEditor
+        {...p}
+        field="draft"
+        initial={starter}
+        name="main.go"
+        input
+        modes={["run", "test"]}
+        files={{ "hello_input_test.go": testSource }}
       />
-      <h3>Bộ test tự động</h3>
-      <p>
-        Đặt file dưới đây cạnh main.go trong cùng module. Bộ test build một
-        binary tạm và chạy chương trình của bạn với tám luồng nhập. Mỗi lần chạy
-        có giới hạn hai giây.
-      </p>
-      <button
-        className="primary"
-        onClick={() => download("hello_input_test.go", testSource)}
-      >
-        <Download />
-        Tải hello_input_test.go
-      </button>
-      <CopyLine text={"go test -v -count=1 -run '^TestHelloInput$' ."} />
       <div className="matrix">
         {[
           ["simple", "NHP → Xin chào, NHP!"],
