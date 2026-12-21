@@ -1,6 +1,6 @@
 # Learning Go — Learning progress
 Ngày khởi tạo: 2026-12-15
-Revision: 5
+Revision: 6
 Nguồn: Learning Go 2e, Jon Bodner
 
 ## Trạng thái
@@ -19,8 +19,10 @@ Bài 1.2, trang 5–7: go fmt, tự chèn dấu chấm phẩy và phân tích l�
 
 - Bài 1.2: đã quan sát định dạng, tái hiện lỗi xuống dòng sau chuỗi và xác nhận build được khi thêm dấu phẩy cuối. Đọc đúng chẩn đoán thiếu đối số %s, tự đưa ra cách sửa và báo đã pass.
 
+- Bài 1.3 (2026-12-17): sau phần giảng về phụ thuộc trong Makefile, người học dự đoán đúng `go build .` sẽ không chạy nếu `go vet .` trả mã lỗi, vì `build` phụ thuộc vào `vet`. Chưa có kết quả chạy lab.
+
 ## Điểm tiếp tục
-Bài 1.3: người học nhận ra any trong chữ ký Printf. Tutor đã giải thích ...any. Bỏ qua Go Playground theo yêu cầu người học. Đang học Makefiles (trang 12–13), chờ dự đoán make build khi go vet báo lỗi.
+Bài 1.3: người học nhận ra any trong chữ ký Printf. Tutor đã giải thích ...any. Bỏ qua Go Playground theo yêu cầu người học. Đang học Makefiles (trang 12–13). Tiếp tục [lab kiểm tra chuỗi build](phases/phase-01-go-foundation/labs/README.md) trên [bản sao riêng](practice/labs/makefile-1-3/). Chờ người học đối chiếu hai lần `make build` trước và sau khi sửa lỗi thiếu đối số, rồi thực hành target `clean`.
 
 ## Lịch ôn bài 1.1 và 1.2
 Các mốc chưa thực hiện: 2026-12-16 (+1), 2026-12-18 (+3), 2026-12-22 (+7), 2026-12-29 (+14), 2027-01-14 (+30).
