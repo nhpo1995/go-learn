@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := run
 
-.PHONY: vet build run
+.PHONY: vet build run clean
 
 vet:
 	go vet .
@@ -11,5 +11,5 @@ build: vet
 run: build
 	.\hello.exe
 
-clear:
+clean:
 	go clean .
