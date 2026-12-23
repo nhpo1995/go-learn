@@ -1,11 +1,12 @@
 # Learning Go — Learning progress
 Ngày khởi tạo: 2026-12-15
-Revision: 13
+Revision: 14
 Nguồn: Learning Go 2e, Jon Bodner
 
 ## Trạng thái
 - Phase 1, chương 2 đang học. Bài 1.1 COMPLETED ngày 2026-12-15.
 - Bài 1.2 COMPLETED ngày 2026-12-15. Bài 1.3 COMPLETED ngày 2026-12-23. Chương 1 COMPLETED ngày 2026-12-23, người học đã xác nhận. Chương hoàn thành: 1/16. Chương 2 IN_PROGRESS, bài 2.1 COMPLETED ngày 2026-12-23, bài 2.2 IN_PROGRESS. Chương 3–16 NOT_STARTED.
+- Từ ngày 2026-12-24, chương 2 trở đi dùng số bài của web trong [bài soạn sẵn](phases/knowledge/02.json). "Bài 2.2" trước đó gộp bài 2.2 và 2.3 mới, kèm một phần bài 2.5. Chương 1 giữ số bài cũ.
 
 ## Nội dung tutor đã trình bày
 Bài 1.1, trang in 1–4: môi trường Go, module/package, package main và hàm main, go mod init, go run và go build. Phần bổ sung gồm so sánh với Java và vai trò của runtime, GC trong executable.
@@ -16,7 +17,11 @@ Bài 1.3, trang 8–15: Makefile (target, phụ thuộc, .PHONY, clean), cam k�
 
 Bài 2.1, trang 17: zero value của int, float64, bool, string; so sánh với Java.
 
-Bài 2.2, trang 18–22: literal, bool, số nguyên, số thực, tự đổi kiểu giữa các biến. Chưa giảng toán tử bit.
+Bài 2.2 (literal, bool): đã giảng, giảng lại theo khung thống nhất ngày 2026-12-24.
+
+Bài 2.3 (số nguyên, số thực, overflow): đã trình bày số nguyên và số thực theo cách chia cũ. Chưa giảng toán tử bit. Cần giảng lại theo khung.
+
+Bài 2.5 (ép kiểu, chia số): đã trình bày sơ bộ. Cần giảng lại theo khung khi tới bài.
 
 ## Người học đã thể hiện
 - Giải thích cả go run và go build đều biên dịch. Giải thích đúng GC vẫn hoạt động trên máy đích vì executable đã kèm Go runtime.
@@ -42,7 +47,11 @@ Bài 2.2, trang 18–22: literal, bool, số nguyên, số thực, tự đổi k
 - .PHONY: người học nói đúng rằng khi không có file trùng tên thì lệnh vẫn chạy, nhưng chưa rõ nguyên nhân. Tutor đã giải thích Make coi target là file cần tạo và so sánh giờ sửa file. Chưa có câu trả lời xác nhận đã hiểu. Hỏi lại tình huống: dự án có thư mục `test`, target `test` không khai báo .PHONY, `make test` có chạy không và vì sao?
 
 ## Điểm tiếp tục
-Bài 2.2 đã giảng, chờ người học đọc và xác nhận "xong 2.2". Sau đó đưa câu kiểm tra, ví dụ so sánh `float64(total) / float64(count)` với `float64(total / count)` khi total = 7, count = 2. Chưa có bằng chứng cho bài 2.2. Chỉ chuyển bài khi người học xác nhận.
+Bài 2.2 đã giảng, chờ người học làm hai câu. Chưa có bằng chứng cho bài 2.2.
+- Dự đoán: với n = 10, `n != 0 && 10/n > 1` in gì, vì sao?
+- Tự code: in true nếu total / count lớn hơn 3, không panic khi count = 0. Thử total = 10 với count bằng 0 và 2.
+
+Sau đó sang bài 2.3. Chỉ chuyển bài khi người học xác nhận. Để dành cho bài 2.5: so sánh `float64(total) / float64(count)` với `float64(total / count)` khi total = 7, count = 2.
 
 ## Lịch ôn
 - Bài 1.1 và 1.2: đã gộp ôn các mốc +1 và +3 ngày 2026-12-21. Mốc +7 (hẹn 2026-12-22) ôn ngày 2026-12-23: giải thích đúng lỗi do Go tự chèn dấu chấm phẩy và cách sửa; phần 1.1 chỉ ôn qua câu hỏi về file đã build khi cập nhật Go. Mốc tiếp theo: 2026-12-29 (+14), 2027-01-14 (+30).
@@ -55,3 +64,4 @@ Bài 2.2 đã giảng, chờ người học đọc và xác nhận "xong 2.2". S
 - 2026-12-23: hoàn thành bài 1.3 và lab Makefile, ôn mốc +7 của bài 1.1 và 1.2.
 - 2026-12-23: người học đồng ý đóng chương 1 (bỏ qua Playground), bắt đầu chương 2.
 - 2026-12-23: hoàn thành bài 2.1.
+- 2026-12-24: thống nhất khung giảng, dùng bài soạn sẵn làm giáo án và đổi số bài chương 2 theo web.

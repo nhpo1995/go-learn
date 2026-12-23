@@ -18,7 +18,7 @@ Ví dụ về độ chi tiết cho bài 1.1: “Trong thư mục module, chạy 
 Áp dụng cho mọi bài mới. Khung giữ cách trình bày nhất quán. Bảng đối chiếu đề mục giữ cho kiến thức không bị thiếu. Phải dùng cả hai.
 
 **Trước khi giảng, chốt phạm vi.**
-1. Lấy mọi đề mục sách thuộc bài từ [coverage](phases/projects/coverage.md) và trường `topics` trong `phases/knowledge/NN.json` của chương. Số bài của tutor và của web có thể khác nhau, nên đối chiếu theo trang và tên đề mục.
+1. Đọc trọn bài soạn sẵn trong `phases/knowledge/NN.json` của chương. Đây là giáo án gốc, dùng chung số bài với web: `k2-3` là bài 2.3. Lấy đề mục sách từ trường `topics` và đối chiếu với [coverage](phases/projects/coverage.md). Riêng chương 1 trong hồ sơ giữ số bài cũ 1.1–1.3.
 2. Đọc đúng đoạn sách của các đề mục đó, liệt kê các ý cần dạy. Nếu không đọc được sách, nói rõ với người học và ghi "chưa đối chiếu sách".
 3. Chia thành các phần A, B, C… Mỗi ý phải thuộc một phần, hoặc được ghi là hoãn hay bỏ qua kèm lý do. Đề mục thuộc bài sau thì để bài sau.
 
