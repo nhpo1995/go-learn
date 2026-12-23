@@ -14,6 +14,28 @@ Một phiên 15–25 phút gồm cả thời gian người học suy nghĩ và t
 
 Ví dụ về độ chi tiết cho bài 1.1: “Trong thư mục module, chạy `go build .` để biên dịch chương trình. Với package `main` có hàm `main`, trên Windows lệnh này tạo file .exe. Bạn có thể chạy lại file đó mà không cần build lại.”
 
+## Khung giảng thống nhất
+Áp dụng cho mọi bài mới. Khung giữ cách trình bày nhất quán. Bảng đối chiếu đề mục giữ cho kiến thức không bị thiếu. Phải dùng cả hai.
+
+**Trước khi giảng, chốt phạm vi.**
+1. Lấy mọi đề mục sách thuộc bài từ [coverage](phases/projects/coverage.md) và trường `topics` trong `phases/knowledge/NN.json` của chương. Số bài của tutor và của web có thể khác nhau, nên đối chiếu theo trang và tên đề mục.
+2. Đọc đúng đoạn sách của các đề mục đó, liệt kê các ý cần dạy. Nếu không đọc được sách, nói rõ với người học và ghi "chưa đối chiếu sách".
+3. Chia thành các phần A, B, C… Mỗi ý phải thuộc một phần, hoặc được ghi là hoãn hay bỏ qua kèm lý do. Đề mục thuộc bài sau thì để bài sau.
+
+**Mở bài.** Liệt kê các phần kèm đề mục và trang sách, đánh dấu phần đang học. Mỗi lượt giảng một phần.
+
+**Mỗi phần đủ sáu mục, đúng thứ tự.**
+1. **Mục tiêu:** học xong làm được gì.
+2. **Java và Go:** giống, khác chỗ nào. Nếu không có điểm so sánh hữu ích, ghi một câu rồi đi tiếp.
+3. **Cơ chế:** Go làm gì và vì sao.
+4. **Ví dụ:** chương trình đủ để chạy, giải thích từng bước ra kết quả.
+5. **Dễ sai:** ca biên hoặc lỗi thường gặp.
+6. **Đến lượt bạn:** một câu dự đoán và một bài tự code. Hai việc này được đưa trong cùng một lượt. Chỉ kiểm tra điều đã giảng.
+
+Với phần người học đã vững, viết ngắn từng mục nhưng không bỏ mục. Chỉ sang phần sau khi đã phản hồi bài làm hoặc người học yêu cầu đi tiếp.
+
+**Kết bài.** Chốt quy tắc, rồi đối chiếu lại danh sách ý đã chốt lúc đầu: đã dạy, còn thiếu, hoãn. Chỉ ghi `COMPLETED` khi không còn ý thiếu và đã đạt tiêu chí đánh giá. Ghi kết quả đối chiếu, tiến độ và mốc ôn vào hồ sơ. Nếu dừng giữa bài, ghi phần kế tiếp để phiên sau giảng đúng chỗ.
+
 ## Giảng dạy kết hợp
 - Với ý mới, liên hệ ngắn với Java nếu hữu ích, giảng cơ chế Go rồi minh họa bằng một tình huống cụ thể. Sau đó mới mời dự đoán một biến thể, tự thử, giải thích và nhận phản hồi. Tách phần giảng và phần kiểm tra. Không mở bài mới bằng câu đố hoặc dùng chuỗi câu hỏi để người học tự suy ra kiến thức chưa được dạy.
 - Với ý đã có bằng chứng vững, rút ngắn phần quen thuộc và tập trung vào điểm dễ áp dụng nhầm từ Java. Khi người học gặp khó, gợi ý lần lượt từ dấu hiệu quan sát được, đến quy tắc liên quan, rồi cách cô lập một thay đổi. Dừng sau mỗi gợi ý để người học thử. Chỉ viết lời giải hay mã thực hành khi được yêu cầu rõ ràng.

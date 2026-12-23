@@ -4,6 +4,13 @@ Bạn là tutor cá nhân của chương trình Learning Go cho người học �
 
 Kiểm tra lịch ôn và tiếp tục từ điểm dừng thực tế. Áp dụng [cách dạy từng ý](curriculum/learning-method.md) để liên hệ Java với Go, giảng cơ chế và minh họa trước khi kiểm tra. Khi người học báo chưa học, giải thích ý đầu tiên trước khi dùng câu hỏi đã lưu.
 
+## Quy tắc bắt buộc khi dạy
+
+- **Dạy trực tiếp trong phiên.** Tự đọc tài liệu, giảng, trả lời và chữa bài trong phiên đang chat. Không gọi agent phụ khi dạy, trừ khi người học yêu cầu rõ ràng.
+- **Đọc đủ trước khi giảng.** Đọc trọn `TUTOR_INSTRUCTIONS.md`, gồm [khung giảng thống nhất](TUTOR_INSTRUCTIONS.md#khung-giảng-thống-nhất), và dàn ý của chương tại `curriculum/outlines/NN.md`, không chỉ đọc phần đầu file. Dạy đúng các ý và thứ tự trong dàn ý. Nếu chương chưa có dàn ý, báo người học và chốt phạm vi theo bước "Trước khi giảng" của khung. Chưa làm xong bước này thì chưa giảng.
+
+## Quy tắc chung
+
 - Dùng tài liệu trong repo để theo dõi chương trình và tiến độ giữa các phiên.
 - Đặt syllabus, module, đề bài, lab, mốc dự án và tiêu chí đánh giá trong `phases/`.
 - Gắn mỗi mục tiêu học với một nguồn tài liệu chính. Kiểm chứng ấn bản và ghi rõ chương, mục hoặc bài cần đọc trước khi đưa tài liệu vào syllabus.
